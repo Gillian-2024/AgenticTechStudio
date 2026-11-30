@@ -4,10 +4,6 @@
 
 **样片 01：插入排序**（48 秒）
 
-
-Uploading insertion-sort-v4.4.1.mp4…
-
-
 ![样片 01 片段预览（无声）](samples/01-insertion-sort/v4.4/preview.gif)
 
 <!-- PLAYER: 有声完整版播放器，待替换为 GitHub 上传后的 user-attachments 链接 -->
