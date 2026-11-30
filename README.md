@@ -40,40 +40,37 @@
 ## 流水线
 
 ```mermaid
-flowchart TD
-    subgraph L1["课程层（一次性，按季更新）"]
-        A1["知识点清单<br/>132 个，按学科分级"] --> A3
-        A2["MGA 抽样筛选<br/>1000 分片 → 5,709 条故事"] --> A3
-        A3["知识点 × 素材对照<br/>现成 / 可迁移 / 缺失"] --> A4
-        A4["课程地图<br/>13 季，排先后与依赖"] --> A5
-        A5["季大纲<br/>钩子句、主比喻、角色、术语表"] --> A6
-        A6["季大纲事实核对<br/>对照 RFC 等一手来源"]
+flowchart TB
+    subgraph L1["① 课程层（按季做一次）"]
+        direction LR
+        A1["知识点清单<br/>132 个"] --> A3["知识点 × 素材<br/>现成/迁移/缺失"]
+        A2["MGA 抽样<br/>5,709 条故事"] --> A3
+        A3 --> A4["课程地图<br/>13 季"] --> A5["季大纲<br/>钩子·比喻·术语"] --> A6["大纲事实核对<br/>RFC 等一手来源"]
     end
 
-    subgraph L2["单集生产（每集一遍）"]
-        B1["剧本<br/>concept-explainer + hook-pacing"] --> G1
-        G1{"准确性关卡 fact-gate<br/>四张表 + 独立审查 + 小白复述"}
-        G1 -- "有 ❌（修一轮仍不过）" --> A5
+    subgraph L2["② 剧本与配音"]
+        direction LR
+        B1["剧本<br/>hook-pacing"] --> G1{"准确性关卡<br/>fact-gate"}
         G1 -- "⚠️ 改措辞" --> B1
-        G1 -- "全部 ✅" --> B2
-        B2["配音时间线<br/>build_timeline.py"] --> G2
-        G2{"节奏检查<br/>pacing_report.py"}
+        G1 -- "✅" --> B2["配音时间线"] --> G2{"节奏检查"}
         G2 -- "不过" --> B1
-        G2 -- "通过" --> B3
-        B3["动画<br/>character-rig + voice-beat-sync"] --> B4
-        B4["音效 + 封面<br/>mix_sfx.sh、cover_build.py"] --> G3
-        G3{"验收（非动画角色）<br/>qa_check.js + keyframes.js"}
-        G3 -- "缺陷（只修一轮）" --> B3
-        G3 -- "通过" --> B5
-        B5["导出 MP4<br/>render_frames.js + ffmpeg"] --> B6
-        B6{"人工看片"}
-        B6 -- "微调" --> B3
-        B6 -- "定稿" --> B7["发布<br/>仓库内可在线看 + README 进展"]
     end
 
-    A6 --> B1
-    B7 -. "踩到的坑写回 skill / 验收清单" .-> B1
+    subgraph L3["③ 画面与发布"]
+        direction LR
+        B3["动画<br/>character-rig"] --> B4["音效 + 封面"] --> G3{"验收<br/>非动画角色"}
+        G3 -- "缺陷·修一轮" --> B3
+        G3 -- "通过" --> B5["导出 MP4"] --> B6{"人工看片"}
+        B6 -- "微调" --> B3
+        B6 -- "定稿" --> B7["发布"]
+    end
+
+    L1 -- "大纲定稿" --> L2
+    L2 -- "节奏通过" --> L3
+    L3 -. "踩坑写回 skill" .-> L2
 ```
+
+> 回退规则：准确性关卡修一轮仍有 ❌，退回季大纲重想；验收只修一轮；每轮踩到的坑写回 skill 和验收清单。
 
 | 环节 | 做什么 | 产物 | 工具 |
 |---|---|---|---|
