@@ -2,6 +2,12 @@
 
 拿开源数据集里的现成故事当剧本，让 AI 从剧本一路做到成片，产出一组面向小白、有趣的 AI / 计算机科普短视频。主打一个全 AI Native 流程的跑通（决策记录见 [ADR-0002](decisions/0002-ai-native-pipeline-as-core.md)）。
 
+**样片 01：插入排序**（48 秒，点封面直接看）
+
+[![样片 01 封面：插入排序](samples/01-insertion-sort/v4.4/cover.png)](samples/01-insertion-sort/v4.4/insertion-sort-v4.4.1.mp4)
+
+▶ [播放成片](samples/01-insertion-sort/v4.4/insertion-sort-v4.4.1.mp4) · [制作过程](samples/01-insertion-sort/README.md)
+
 ## 在做什么
 
 字节跳动 Seed 开源的 MGA 数据集里，有大量把技术知识改写成冒险故事的文本。比如「主人公闯进电脑内部，每一层内存就是一道关卡」。
