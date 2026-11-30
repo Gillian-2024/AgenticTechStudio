@@ -414,7 +414,7 @@
         '</g>' +
         // 电话簿：抱在胸前，可翻开（open 0..1），翻开后内页可写一行（如 域名 → 门牌）
         '<g data-part="book" transform="translate(0,-60)">' +
-        '<g data-part="bookClosed"><rect x="-46" y="-38" width="92" height="64" rx="6" fill="' + C.red + '" stroke="' + k + '" stroke-width="4"/>' +
+        '<g data-part="bookClosed"><rect x="-46" y="-38" width="92" height="64" rx="6" fill="' + C.sandDark + '" stroke="' + k + '" stroke-width="4"/>' +
         '<rect x="-46" y="20" width="92" height="12" rx="3" fill="' + C.paper + '" stroke="' + k + '" stroke-width="3"/>' +
         '<text data-part="bookTitle" x="0" y="0" text-anchor="middle" font-size="20" fill="' + C.paper + '" style="' + FONT + '">' + K._.esc(o.bookTitle) + '</text></g>' +
         '<g data-part="bookOpen"><path d="M0 -30 Q-40 -40 -92 -30 V30 Q-40 22 0 32 Q40 22 92 30 V-30 Q40 -40 0 -30 Z" fill="' + C.paper + '" stroke="' + k + '" stroke-width="4" stroke-linejoin="round"/>' +
