@@ -27,10 +27,12 @@
 | 2026-11-24 | 在 24 万行中筛出 1,021 条 AI/CS 故事体样本，选定「插入排序」做首条样片（[筛选](research/mga-story-samples.md)） |
 | 2026-11-26 | 样片 01「插入排序」迭代三版定稿：v1 对比 Claude / GPT-6，v2 配音先行，v3 按技能包重做（[样片](samples/01-insertion-sort/README.md)） |
 | 2026-11-26 | 沉淀技能包：讲解方法、配音节拍、角色骨架三个 skill，加动画质量规范与验收脚本 |
+| 2026-11-30 | 参考真人信息流广告的开头钩子规则，改编成科普版 `hook-pacing` skill：前 3 秒抛出认知反差，节奏写成可测的数字；附完整指令模板 |
+| 2026-11-30 | 新增节奏检查脚本，量出 v3 的问题：每句之间停 0.8 秒、语速每秒 3.6–4.3 字、人声占比 87%，开头钩子在第 8 秒才出现，都不达标 |
 
 正在进行：
 
-- [ ] 打磨短视频节奏（开头钩子、剪辑密度）
+- [ ] 样片 01 v4：按 `hook-pacing` 重写开头 15 秒，收紧句间停顿
 - [ ] 技术练习：自己在服务器上搭一条加密隧道，弄懂路由与加密原理
 - [ ] 速通补齐必要的技术基础
 
@@ -39,10 +41,10 @@
 | 环节 | 做什么 | 产物 | 工具 |
 |---|---|---|---|
 | 素材 | 从 MGA 筛出 AI/CS 故事 | 候选故事 | `scripts/filter_mga_stories.py` |
-| 剧本 | 重写故事、核对事实（用程序把算法跑一遍） | `script-vN.md` 分镜表 | `concept-explainer` skill |
+| 剧本 | 重写故事、核对事实（用程序把算法跑一遍）；开头 3 秒抛出认知反差 | `script-vN.md` 分镜表 | `concept-explainer`、`hook-pacing` skill |
 | 配音 | 配音先行，按实际时长排时间线，带逐字时间戳 | `timeline.json`、`voiceover.m4a` | `scripts/build_timeline.py`、`voice-beat-sync` skill |
 | 动画 | 代码渲染 HTML 动画，动作踩在词上 | `index.html`（确定性 `seek(t)`） | `character-rig` skill、[动画质量规范](research/motion-quality-spec.md) |
-| 验收 | 由动画以外的角色检查：状态、字幕、节拍、截图 | `qa-report.json` | `scripts/qa_check.js`、`scripts/keyframes.js` |
+| 验收 | 由动画以外的角色检查：状态、字幕、节拍、节奏、截图 | `qa-report.json` | `scripts/qa_check.js`、`scripts/pacing_report.py`、`scripts/keyframes.js` |
 | 导出 | 逐帧截图 + ffmpeg 合成 | MP4 | `scripts/render_frames.js` |
 
 验收只修一轮，不做无限打磨。每轮踩到的坑都写回规范的验收清单。
@@ -67,7 +69,7 @@ decisions/           关键决策记录（ADR）
 research/            调研结论与动画质量规范
 scripts/             筛选、配音时间线、渲染、验收脚本
 assets/              可复用角色（mouse-rig）与配音节拍工具
-.claude/skills/      讲解方法、配音节拍、角色骨架三个 skill
+.claude/skills/      讲解方法、配音节拍、角色骨架、钩子节奏四个 skill
 samples/             样片（剧本、动画、配音）
 ```
 
