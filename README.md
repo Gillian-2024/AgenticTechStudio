@@ -29,11 +29,11 @@
 |---|---|
 | 11-24 | 立项；核对 MGA 数据集（[调研](research/mga-dataset.md)）、选定代码渲染路线（[调研](research/video-generation-paths.md)）；筛出 1,021 条 AI/CS 故事，选「插入排序」做首条样片（[筛选](research/mga-story-samples.md)） |
 | 11-26 | 样片 01 迭代到 v3（[样片](samples/01-insertion-sort/README.md)）；沉淀讲解、配音节拍、角色骨架三个 skill 和验收脚本 |
-| 11-30 | 新增开头钩子 skill `hook-pacing` 与节奏检查脚本；样片 01 定稿 v4.4.1：开头第一句抛反差、段落间留气口、加音效和封面，演示改为「出列—右挪—插入」，成片可在线看（[看片](samples/01-insertion-sort/README.md)）；转向课程先行：列出 132 个知识点，从 MGA 全部 1000 个分片均匀抽样筛出 5,709 条故事，逐个知识点标注素材「现成 / 可迁移 / 缺失」（[知识点](research/curriculum-topics.md)、[抽样](research/mga-sampling.md)、[对照表](research/mga-topic-coverage.md)）；排出 13 季 100 集课程地图，写好第一季「计算机网络」8 集大纲（[地图](curriculum/map.md)、[S01](curriculum/s01-network/outline.md)） |
+| 11-30 | 新增开头钩子 skill `hook-pacing` 与节奏检查脚本；样片 01 定稿 v4.4.1：开头第一句抛反差、段落间留气口、加音效和封面，演示改为「出列—右挪—插入」，成片可在线看（[看片](samples/01-insertion-sort/README.md)）；转向课程先行：列出 132 个知识点，从 MGA 全部 1000 个分片均匀抽样筛出 5,709 条故事，逐个知识点标注素材「现成 / 可迁移 / 缺失」（[知识点](research/curriculum-topics.md)、[抽样](research/mga-sampling.md)、[对照表](research/mga-topic-coverage.md)）；排出 13 季 100 集课程地图，写好第一季「计算机网络」8 集大纲，主角定名小老鼠「比特」；第一季 46 条事实说法逐条对照 RFC 等一手来源核实，改 7 处措辞（[地图](curriculum/map.md)、[S01](curriculum/s01-network/outline.md)、[核对](curriculum/s01-network/fact-check.md)） |
 
 正在进行：
 
-- [ ] 第一季：补完事实核对，写准确性约束 skill，批量写剧本
+- [ ] 第一季：写准确性约束 skill，批量写 8 集剧本
 - [ ] 技术练习：自己在服务器上搭一条加密隧道，弄懂路由与加密原理
 - [ ] 速通补齐必要的技术基础
 
