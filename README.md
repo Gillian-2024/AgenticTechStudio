@@ -31,11 +31,11 @@ https://github.com/user-attachments/assets/d10df2fb-7a2c-4e20-aaba-bd4314350cec
 |---|---|
 | 11-24 | 立项；核对 MGA 数据集（[调研](research/mga-dataset.md)）、选定代码渲染路线（[调研](research/video-generation-paths.md)）；筛出 1,021 条 AI/CS 故事，选「插入排序」做首条样片（[筛选](research/mga-story-samples.md)） |
 | 11-26 | 样片 01 迭代到 v3（[样片](samples/01-insertion-sort/README.md)）；沉淀讲解、配音节拍、角色骨架三个 skill 和验收脚本 |
-| 11-30 | 新增开头钩子 skill `hook-pacing` 与节奏检查脚本；样片 01 定稿 v4.4.1：开头第一句抛反差、段落间留气口、加音效和封面，演示改为「出列—右挪—插入」，成片可在线看（[看片](samples/01-insertion-sort/README.md)）；转向课程先行：列出 132 个知识点，从 MGA 全部 1000 个分片均匀抽样筛出 5,709 条故事，逐个知识点标注素材「现成 / 可迁移 / 缺失」（[知识点](research/curriculum-topics.md)、[抽样](research/mga-sampling.md)、[对照表](research/mga-topic-coverage.md)）；排出 13 季 100 集课程地图，写好第一季「计算机网络」8 集大纲，主角定名小老鼠「比特」；第一季 46 条事实说法逐条对照 RFC 等一手来源核实，改 7 处措辞；新增准确性关卡 `fact-gate` skill，画出全流程图；第一季 8 集剧本初稿完成，过独立复核和小白复述测试；定义编剧、复核员、小白测试员、动画师、验收员五个固定角色（[地图](curriculum/map.md)、[S01](curriculum/s01-network/outline.md)、[核对](curriculum/s01-network/fact-check.md)） |
+| 11-30 | 新增开头钩子 skill `hook-pacing` 与节奏检查脚本；样片 01 定稿 v4.4.1：开头第一句抛反差、段落间留气口、加音效和封面，演示改为「出列—右挪—插入」，成片可在线看（[看片](samples/01-insertion-sort/README.md)）；转向课程先行：列出 132 个知识点，从 MGA 全部 1000 个分片均匀抽样筛出 5,709 条故事，逐个知识点标注素材「现成 / 可迁移 / 缺失」（[知识点](research/curriculum-topics.md)、[抽样](research/mga-sampling.md)、[对照表](research/mga-topic-coverage.md)）；排出 13 季 100 集课程地图，写好第一季「计算机网络」8 集大纲，主角定名小老鼠「比特」；第一季 46 条事实说法逐条对照 RFC 等一手来源核实，改 7 处措辞；新增准确性关卡 `fact-gate` skill，画出全流程图；第一季 8 集剧本初稿完成，过独立复核和小白复述测试；定义编剧、复核员、小白测试员、动画师、验收员五个固定角色；人工审核接入任务清单，每条带一键跳转链接（[地图](curriculum/map.md)、[S01](curriculum/s01-network/outline.md)、[核对](curriculum/s01-network/fact-check.md)） |
 
 正在进行：
 
-- [ ] 第一季：批量写 8 集剧本
+- [ ] 第一季：8 集剧本待人审；E06/E07 二次复核中；之后 8 集并行做动画，季末加番外「按下回车之后」
 - [ ] 技术练习：自己在服务器上搭一条加密隧道，弄懂路由与加密原理
 - [ ] 速通补齐必要的技术基础
 
@@ -67,7 +67,7 @@ flowchart TB
         D2 --> C3{"验收通过？<br/><small>qa-inspector</small>"}
         C3 -- "否：修一轮" --> D1
         C3 -- "是" --> D3["导出 MP4"]
-        D3 --> C4{"人工审视频<br/><small>满意吗？</small>"}
+        D3 --> C4{"人工审视频<br/><small>审核任务</small>"}
         C4 -- "否：微调" --> D1
         C4 -- "是" --> D4["发布"]
     end
@@ -76,7 +76,7 @@ flowchart TB
     L2 ==>|节奏达标| L3
 ```
 
-> 小字是负责的角色（定义在 `.claude/agents/`）或脚本；写的和查的永远不是同一个角色。主会话负责派活、汇总、提交，需要人审的环节发审核任务。
+> 小字是负责的角色（定义在 `.claude/agents/`）或脚本；写的和查的永远不是同一个角色。主会话负责派活、汇总、提交，需要人审的环节发审核任务，带一键跳转链接（[做法](docs/review-tasks.md)）。
 >
 > 图外规则：准确性关卡修一轮仍不过，退回季大纲重想；验收只修一轮；每集踩到的坑写回对应 skill 和验收清单。
 
@@ -110,6 +110,7 @@ flowchart TB
 README.md            项目说明（本文件）
 curriculum/          课程地图与各季大纲
 decisions/           关键决策记录（ADR）
+docs/                流程说明（人工审核任务）
 research/            调研结论与动画质量规范
 scripts/             筛选、配音时间线、渲染、验收脚本
 assets/              可复用角色（mouse-rig）与配音节拍工具
