@@ -4,7 +4,7 @@
 
 ![片段预览（无声）](v4.4/preview.gif)
 
-<!-- PLAYER -->
+https://github.com/user-attachments/assets/d10df2fb-7a2c-4e20-aaba-bd4314350cec
 
 [下载完整 MP4](v4.4/insertion-sort-v4.4.1.mp4)（8 MB）· [封面](v4.4/cover.png)
 
