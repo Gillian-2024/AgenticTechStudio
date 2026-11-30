@@ -19,7 +19,6 @@ https://github.com/user-attachments/assets/d10df2fb-7a2c-4e20-aaba-bd4314350cec
 | 第一季「计算机网络」 | 🟡 8 集剧本定稿；共用角色素材包已做好；8 集正在并行做动画（[大纲](curriculum/s01-network/outline.md)） |
 | 第二季起 | ⏳ 未开始 |
 | 技术练习：自建加密隧道，弄懂路由与加密原理 | ⏳ 未开始 |
-| 速通补齐必要的技术基础 | ⏳ 未开始 |
 
 ## 怎么做的
 
