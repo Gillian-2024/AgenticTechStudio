@@ -29,24 +29,61 @@
 |---|---|
 | 11-24 | 立项；核对 MGA 数据集（[调研](research/mga-dataset.md)）、选定代码渲染路线（[调研](research/video-generation-paths.md)）；筛出 1,021 条 AI/CS 故事，选「插入排序」做首条样片（[筛选](research/mga-story-samples.md)） |
 | 11-26 | 样片 01 迭代到 v3（[样片](samples/01-insertion-sort/README.md)）；沉淀讲解、配音节拍、角色骨架三个 skill 和验收脚本 |
-| 11-30 | 新增开头钩子 skill `hook-pacing` 与节奏检查脚本；样片 01 定稿 v4.4.1：开头第一句抛反差、段落间留气口、加音效和封面，演示改为「出列—右挪—插入」，成片可在线看（[看片](samples/01-insertion-sort/README.md)）；转向课程先行：列出 132 个知识点，从 MGA 全部 1000 个分片均匀抽样筛出 5,709 条故事，逐个知识点标注素材「现成 / 可迁移 / 缺失」（[知识点](research/curriculum-topics.md)、[抽样](research/mga-sampling.md)、[对照表](research/mga-topic-coverage.md)）；排出 13 季 100 集课程地图，写好第一季「计算机网络」8 集大纲，主角定名小老鼠「比特」；第一季 46 条事实说法逐条对照 RFC 等一手来源核实，改 7 处措辞（[地图](curriculum/map.md)、[S01](curriculum/s01-network/outline.md)、[核对](curriculum/s01-network/fact-check.md)） |
+| 11-30 | 新增开头钩子 skill `hook-pacing` 与节奏检查脚本；样片 01 定稿 v4.4.1：开头第一句抛反差、段落间留气口、加音效和封面，演示改为「出列—右挪—插入」，成片可在线看（[看片](samples/01-insertion-sort/README.md)）；转向课程先行：列出 132 个知识点，从 MGA 全部 1000 个分片均匀抽样筛出 5,709 条故事，逐个知识点标注素材「现成 / 可迁移 / 缺失」（[知识点](research/curriculum-topics.md)、[抽样](research/mga-sampling.md)、[对照表](research/mga-topic-coverage.md)）；排出 13 季 100 集课程地图，写好第一季「计算机网络」8 集大纲，主角定名小老鼠「比特」；第一季 46 条事实说法逐条对照 RFC 等一手来源核实，改 7 处措辞；新增准确性关卡 `fact-gate` skill，画出全流程图（[地图](curriculum/map.md)、[S01](curriculum/s01-network/outline.md)、[核对](curriculum/s01-network/fact-check.md)） |
 
 正在进行：
 
-- [ ] 第一季：写准确性约束 skill，批量写 8 集剧本
+- [ ] 第一季：批量写 8 集剧本
 - [ ] 技术练习：自己在服务器上搭一条加密隧道，弄懂路由与加密原理
 - [ ] 速通补齐必要的技术基础
 
 ## 流水线
 
+```mermaid
+flowchart TD
+    subgraph L1["课程层（一次性，按季更新）"]
+        A1["知识点清单<br/>132 个，按学科分级"] --> A3
+        A2["MGA 抽样筛选<br/>1000 分片 → 5,709 条故事"] --> A3
+        A3["知识点 × 素材对照<br/>现成 / 可迁移 / 缺失"] --> A4
+        A4["课程地图<br/>13 季，排先后与依赖"] --> A5
+        A5["季大纲<br/>钩子句、主比喻、角色、术语表"] --> A6
+        A6["季大纲事实核对<br/>对照 RFC 等一手来源"]
+    end
+
+    subgraph L2["单集生产（每集一遍）"]
+        B1["剧本<br/>concept-explainer + hook-pacing"] --> G1
+        G1{"准确性关卡 fact-gate<br/>四张表 + 独立审查 + 小白复述"}
+        G1 -- "有 ❌（修一轮仍不过）" --> A5
+        G1 -- "⚠️ 改措辞" --> B1
+        G1 -- "全部 ✅" --> B2
+        B2["配音时间线<br/>build_timeline.py"] --> G2
+        G2{"节奏检查<br/>pacing_report.py"}
+        G2 -- "不过" --> B1
+        G2 -- "通过" --> B3
+        B3["动画<br/>character-rig + voice-beat-sync"] --> B4
+        B4["音效 + 封面<br/>mix_sfx.sh、cover_build.py"] --> G3
+        G3{"验收（非动画角色）<br/>qa_check.js + keyframes.js"}
+        G3 -- "缺陷（只修一轮）" --> B3
+        G3 -- "通过" --> B5
+        B5["导出 MP4<br/>render_frames.js + ffmpeg"] --> B6
+        B6{"人工看片"}
+        B6 -- "微调" --> B3
+        B6 -- "定稿" --> B7["发布<br/>仓库内可在线看 + README 进展"]
+    end
+
+    A6 --> B1
+    B7 -. "踩到的坑写回 skill / 验收清单" .-> B1
+```
+
 | 环节 | 做什么 | 产物 | 工具 |
 |---|---|---|---|
-| 素材 | 从 MGA 筛出 AI/CS 故事 | 候选故事 | `scripts/filter_mga_stories.py` |
-| 剧本 | 重写故事、核对事实（用程序把算法跑一遍）；开头 3 秒抛出认知反差 | `script-vN.md` 分镜表 | `concept-explainer`、`hook-pacing` skill |
-| 配音 | 配音先行，按实际时长排时间线，带逐字时间戳 | `timeline.json`、`voiceover.m4a` | `scripts/build_timeline.py`、`voice-beat-sync` skill |
+| 课程 | 列知识点、MGA 抽样、对照素材、排课程地图和季大纲 | `curriculum/`、`research/` | `scripts/mga_sample.py`、`scripts/map_topics.py` |
+| 剧本 | 改编素材、开头 3 秒抛出认知反差 | `script-vN.md` 分镜表 | `concept-explainer`、`hook-pacing` skill |
+| 准确性 | 说法逐条核对一手来源，标比喻边界和简化；独立审查 + 小白复述 | 剧本内四张表 | `fact-gate` skill |
+| 配音 | 配音先行，按实际时长排时间线，带逐字时间戳 | `timeline.json`、`voiceover.m4a` | `scripts/build_timeline.py`、`scripts/pacing_report.py`、`voice-beat-sync` skill |
 | 动画 | 代码渲染 HTML 动画，动作踩在词上；配音效与封面 | `index.html`（确定性 `seek(t)`） | `character-rig` skill、[动画质量规范](research/motion-quality-spec.md) |
-| 验收 | 由动画以外的角色检查：状态、字幕、节拍、节奏、截图 | `qa-report.json` | `scripts/qa_check.js`、`scripts/pacing_report.py`、`scripts/keyframes.js` |
-| 导出 | 逐帧截图 + ffmpeg 合成 | MP4 | `scripts/render_frames.js` |
+| 验收 | 由动画以外的角色检查：状态、字幕、节拍、截图 | `qa-report.json` | `scripts/qa_check.js`、`scripts/keyframes.js` |
+| 导出 | 逐帧截图 + ffmpeg 合成，嵌入封面 | MP4 | `scripts/render_frames.js` |
 
 验收只修一轮，不做无限打磨。每轮踩到的坑都写回规范的验收清单。
 
@@ -71,7 +108,7 @@ decisions/           关键决策记录（ADR）
 research/            调研结论与动画质量规范
 scripts/             筛选、配音时间线、渲染、验收脚本
 assets/              可复用角色（mouse-rig）与配音节拍工具
-.claude/skills/      讲解方法、配音节拍、角色骨架、钩子节奏四个 skill
+.claude/skills/      讲解方法、配音节拍、角色骨架、钩子节奏、准确性关卡五个 skill
 samples/             样片（剧本、动画、配音）
 ```
 
