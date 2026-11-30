@@ -1,0 +1,46 @@
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;background:#2a2238;overflow:hidden;font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif}
+#stage{position:absolute;left:0;top:0;width:1080px;height:1920px;transform-origin:0 0;overflow:hidden;background:#f8ecd6;font-variant-numeric:tabular-nums}
+.abs{position:absolute;left:0;top:0}
+#bg{width:1080px;height:1920px;transform-origin:475px 1000px}
+#dots{position:absolute;left:-300px;top:-300px;width:1680px;height:2520px;opacity:.5;
+ background-image:radial-gradient(circle,#ead7b6 3px,transparent 3.5px);background-size:56px 56px}
+.blob{position:absolute;border-radius:50%}
+#world{width:1080px;height:1920px;transform-origin:0 0}
+#floor{position:absolute;left:-1400px;top:820px;width:7600px;height:900px;background:#ecc58f;border-top:10px solid #d9a86c}
+.board{position:absolute;top:870px;height:6px;width:300px;border-radius:3px;background:#e0b57c}
+.zone{position:absolute;top:448px;height:396px;border-radius:34px;background:rgba(63,154,95,.14);border:5px dashed #3f9a5f}
+.shadow{position:absolute;top:812px;width:150px;height:22px;margin-left:-75px;border-radius:50%;background:rgba(122,84,46,.28)}
+#mice,#mice2{position:absolute;left:0;top:820px;width:0;height:0}
+.hl{position:absolute;top:432px;width:210px;height:406px;margin-left:-105px;border-radius:40px;transform-origin:50% 100%}
+.hl.ins{border:7px solid #ff7a2f;box-shadow:0 0 0 8px rgba(255,122,47,.18)}
+.hl.cmp{border:6px dashed #3b2a5e}
+#arrow{position:absolute;left:0;top:0;width:0;height:0}
+#arrow div{position:absolute;left:-28px;top:-30px;width:0;height:0;border-left:28px solid transparent;border-right:28px solid transparent;border-top:38px solid #ff7a2f}
+#check{position:absolute;width:110px;height:110px;margin:-55px 0 0 -55px;border-radius:50%;background:#3f9a5f;color:#fff8ee;font-size:80px;font-weight:900;display:flex;align-items:center;justify-content:center;border:6px solid #fff8ee}
+#cards{width:1080px;height:1920px}
+.card{position:absolute;left:0;top:0;border-radius:20px;background:#fffaf0;border:5px solid #3b2a5e;
+ box-shadow:0 12px 0 rgba(59,42,94,.18);font-weight:900;display:flex;align-items:center;justify-content:center;color:#3b2a5e}
+.card i{position:absolute;left:14px;top:4px;font-style:normal;font-size:36px}
+#title{position:absolute;left:60px;width:830px;top:240px;text-align:center;font-size:150px;font-weight:900;color:#3b2a5e;letter-spacing:14px}
+#title u{display:block;margin:12px auto 0;width:540px;height:14px;border-radius:7px;background:#ff7a2f;text-decoration:none;transform-origin:0 50%}
+#rules{position:absolute;left:60px;width:830px;top:230px;display:flex;flex-direction:column;align-items:center;gap:18px}
+.chip{padding:16px 32px;border-radius:26px;background:#fffaf0;border:5px solid #3b2a5e;font-size:44px;font-weight:700;color:#3b2a5e;white-space:nowrap;box-shadow:0 8px 0 rgba(59,42,94,.15)}
+.chip b{color:#ff7a2f}
+#legend{position:absolute;left:60px;width:830px;top:560px;display:flex;justify-content:center;gap:30px;font-size:34px;font-weight:700;color:#3b2a5e}
+#legend span{display:inline-block;width:34px;height:28px;border-radius:8px;margin-right:12px;vertical-align:-4px;border:4px solid}
+#cmp{position:absolute;left:60px;width:830px;top:250px;text-align:center;font-size:64px;line-height:1.25;font-weight:900;color:#3b2a5e}
+#cmp b{color:#ff7a2f}
+#cmp em{font-style:normal;color:#3b2a5e}
+#cmp s{text-decoration:none;color:#c9b79a}
+#cmp g{color:#3f9a5f}
+#arr{position:absolute;left:60px;width:830px;top:430px;text-align:center;font-size:50px;font-weight:700;color:#8a6a48;letter-spacing:4px}
+#arr b{color:#ff7a2f}
+#zlab,#zlab2{position:absolute;left:0;top:0;font-size:38px;font-weight:700;color:#3f9a5f;white-space:nowrap}
+#endcard{position:absolute;left:475px;top:240px;padding:26px 50px;white-space:nowrap;border-radius:30px;background:#3b2a5e;color:#fdf3e1;text-align:center}
+#endcard h2{font-size:80px;letter-spacing:10px}
+#endcard p{font-size:38px;color:#ffc79e;margin-top:6px}
+#sub{position:absolute;left:475px;bottom:500px;width:max-content;max-width:830px;padding:14px 36px;border-radius:22px;background:rgba(47,36,66,.86);color:#fdf3e1;font-size:44px;line-height:1.4;text-align:center;white-space:nowrap}
+#bar{position:absolute;left:0;bottom:0;height:8px;background:#ff7a2f}
+</style>

@@ -57,9 +57,21 @@ const EXPECTED_END = {
   const fails = [];
   for (const s of shots) {
     const mid = (s.vo_start + s.vo_end) / 2;
-    await seek(mid);
-    const want = s.line.replace(/\s+/g, "");
-    if (!(await text()).includes(want)) fails.push(`shot ${s.shot}: subtitle missing at ${mid.toFixed(2)}s`);
+    if (s.subs) {
+      // subtitle cards (scripts/subtitles.py): each card shown mid-way through its own span, no 。，、；：
+      for (const c of s.subs) {
+        const m = (c.t0 + c.t1) / 2;
+        await seek(m);
+        if (!(await text()).includes(c.text.replace(/\s+/g, ""))) fails.push(`shot ${s.shot}: subtitle card "${c.text}" missing at ${m.toFixed(2)}s`);
+        if (/[。，、；：]/.test(c.text)) fails.push(`shot ${s.shot}: subtitle card has forbidden punctuation: ${c.text}`);
+        if (c.text.replace(/\s/g, "").length > 14) fails.push(`shot ${s.shot}: subtitle card over 14 chars: ${c.text}`);
+      }
+      await seek(mid);
+    } else if (s.line) {
+      await seek(mid);
+      const want = s.line.replace(/\s+/g, "");
+      if (!(await text()).includes(want)) fails.push(`shot ${s.shot}: subtitle missing at ${mid.toFixed(2)}s`);
+    }
     await page.screenshot({ path: path.join(outDir, `shot${String(s.shot).padStart(2, "0")}-mid.png`) });
 
     if (EXPECTED_END[s.shot] && hasState) {

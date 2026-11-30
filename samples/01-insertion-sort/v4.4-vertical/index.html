@@ -1,0 +1,774 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>插入排序：小老鼠排队 v4.4.1 竖屏</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;background:#2a2238;overflow:hidden;font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif}
+#stage{position:absolute;left:0;top:0;width:1080px;height:1920px;transform-origin:0 0;overflow:hidden;background:#f8ecd6;font-variant-numeric:tabular-nums}
+.abs{position:absolute;left:0;top:0}
+#bg{width:1080px;height:1920px;transform-origin:475px 1000px}
+#dots{position:absolute;left:-300px;top:-300px;width:1680px;height:2520px;opacity:.5;
+ background-image:radial-gradient(circle,#ead7b6 3px,transparent 3.5px);background-size:56px 56px}
+.blob{position:absolute;border-radius:50%}
+#world{width:1080px;height:1920px;transform-origin:0 0}
+#floor{position:absolute;left:-1400px;top:820px;width:7600px;height:900px;background:#ecc58f;border-top:10px solid #d9a86c}
+.board{position:absolute;top:870px;height:6px;width:300px;border-radius:3px;background:#e0b57c}
+.zone{position:absolute;top:448px;height:396px;border-radius:34px;background:rgba(63,154,95,.14);border:5px dashed #3f9a5f}
+.shadow{position:absolute;top:812px;width:150px;height:22px;margin-left:-75px;border-radius:50%;background:rgba(122,84,46,.28)}
+#mice,#mice2{position:absolute;left:0;top:820px;width:0;height:0}
+.hl{position:absolute;top:432px;width:210px;height:406px;margin-left:-105px;border-radius:40px;transform-origin:50% 100%}
+.hl.ins{border:7px solid #ff7a2f;box-shadow:0 0 0 8px rgba(255,122,47,.18)}
+.hl.cmp{border:6px dashed #3b2a5e}
+#arrow{position:absolute;left:0;top:0;width:0;height:0}
+#arrow div{position:absolute;left:-28px;top:-30px;width:0;height:0;border-left:28px solid transparent;border-right:28px solid transparent;border-top:38px solid #ff7a2f}
+#check{position:absolute;width:110px;height:110px;margin:-55px 0 0 -55px;border-radius:50%;background:#3f9a5f;color:#fff8ee;font-size:80px;font-weight:900;display:flex;align-items:center;justify-content:center;border:6px solid #fff8ee}
+#cards{width:1080px;height:1920px}
+.card{position:absolute;left:0;top:0;border-radius:20px;background:#fffaf0;border:5px solid #3b2a5e;
+ box-shadow:0 12px 0 rgba(59,42,94,.18);font-weight:900;display:flex;align-items:center;justify-content:center;color:#3b2a5e}
+.card i{position:absolute;left:14px;top:4px;font-style:normal;font-size:36px}
+#title{position:absolute;left:60px;width:830px;top:240px;text-align:center;font-size:150px;font-weight:900;color:#3b2a5e;letter-spacing:14px}
+#title u{display:block;margin:12px auto 0;width:540px;height:14px;border-radius:7px;background:#ff7a2f;text-decoration:none;transform-origin:0 50%}
+#rules{position:absolute;left:60px;width:830px;top:230px;display:flex;flex-direction:column;align-items:center;gap:18px}
+.chip{padding:16px 32px;border-radius:26px;background:#fffaf0;border:5px solid #3b2a5e;font-size:44px;font-weight:700;color:#3b2a5e;white-space:nowrap;box-shadow:0 8px 0 rgba(59,42,94,.15)}
+.chip b{color:#ff7a2f}
+#legend{position:absolute;left:60px;width:830px;top:560px;display:flex;justify-content:center;gap:30px;font-size:34px;font-weight:700;color:#3b2a5e}
+#legend span{display:inline-block;width:34px;height:28px;border-radius:8px;margin-right:12px;vertical-align:-4px;border:4px solid}
+#cmp{position:absolute;left:60px;width:830px;top:250px;text-align:center;font-size:64px;line-height:1.25;font-weight:900;color:#3b2a5e}
+#cmp b{color:#ff7a2f}
+#cmp em{font-style:normal;color:#3b2a5e}
+#cmp s{text-decoration:none;color:#c9b79a}
+#cmp g{color:#3f9a5f}
+#arr{position:absolute;left:60px;width:830px;top:430px;text-align:center;font-size:50px;font-weight:700;color:#8a6a48;letter-spacing:4px}
+#arr b{color:#ff7a2f}
+#zlab,#zlab2{position:absolute;left:0;top:0;font-size:38px;font-weight:700;color:#3f9a5f;white-space:nowrap}
+#endcard{position:absolute;left:475px;top:240px;padding:26px 50px;white-space:nowrap;border-radius:30px;background:#3b2a5e;color:#fdf3e1;text-align:center}
+#endcard h2{font-size:80px;letter-spacing:10px}
+#endcard p{font-size:38px;color:#ffc79e;margin-top:6px}
+#sub{position:absolute;left:475px;bottom:500px;width:max-content;max-width:830px;padding:14px 36px;border-radius:22px;background:rgba(47,36,66,.86);color:#fdf3e1;font-size:44px;line-height:1.4;text-align:center;white-space:nowrap}
+#bar{position:absolute;left:0;bottom:0;height:8px;background:#ff7a2f}
+
+#mat{width:1920px;height:1080px;transform-origin:0 0}
+#felt{position:absolute;left:330px;top:100px;width:1260px;height:1360px;border-radius:120px;background:#3f9a5f;border:14px solid #2f7a4a}
+#felt:after{content:"";position:absolute;left:40px;top:40px;right:40px;bottom:40px;border-radius:90px;border:4px dashed rgba(255,250,240,.25)}
+#hand{position:absolute;left:0;top:0;width:180px;height:260px;transform-origin:90px 0}
+#snap{position:absolute;left:0;top:0;width:220px;height:300px;border-radius:30px;border:8px solid #ff7a2f;transform-origin:110px 150px}
+#peek{position:absolute;left:0;top:0;width:0;height:0}
+#ding{position:absolute;left:0;top:0;width:0;height:0}
+.ray{position:absolute;left:-7px;top:-40px;width:14px;height:80px;border-radius:7px;background:#ff7a2f;transform-origin:7px 40px}
+</style>
+</head>
+<body>
+<div id="stage">
+ <div id="bg" class="abs"><div id="dots"></div></div>
+ <div id="world" class="abs">
+  <div id="floor"></div>
+  <div id="zone" class="zone"></div>
+  <div id="zone2" class="zone"></div>
+  <div id="hls"></div>
+  <div id="shadows"></div>
+  <div id="mice"></div>
+  <div id="mice2"></div>
+  <div id="arrow"><div></div></div>
+  <div id="check">✓</div>
+ </div>
+ <div id="mat" class="abs"><div id="felt"></div></div>
+ <div id="cards" class="abs"></div>
+ <div id="snap"></div>
+ <svg id="hand" viewBox="0 0 180 260"><path d="M40 250 L40 120 Q40 96 62 96 L62 40 Q62 18 80 18 Q98 18 98 40 L98 92 Q118 84 132 98 Q150 92 158 112 L158 250 Z" fill="#f4c9a4" stroke="#3b2a5e" stroke-width="7" stroke-linejoin="round"/><path d="M40 150 Q10 130 6 104 Q4 86 22 90 Q36 96 44 124" fill="#f4c9a4" stroke="#3b2a5e" stroke-width="7" stroke-linejoin="round"/><path d="M98 92 L98 130 M132 98 L132 132" stroke="#3b2a5e" stroke-width="5" stroke-linecap="round"/><rect x="34" y="210" width="130" height="50" fill="#ff7a2f" stroke="#3b2a5e" stroke-width="7"/></svg>
+ <div id="peekclip" style="position:absolute;left:0;top:0;width:1080px;height:1460px;overflow:hidden"><div id="peek"></div></div>
+ <div id="ding"></div>
+ <div id="hud" class="abs" style="width:1080px;height:1920px">
+  <div id="title">插入排序<u></u></div>
+  <div id="rules">
+   <div class="chip">① <b>出列</b></div>
+   <div class="chip">② 比它大的 → <b>往右挪</b></div>
+   <div class="chip">③ <b>插进空位</b></div>
+  </div>
+  <div id="legend">
+   <div><span style="background:#ffe2cc;border-color:#ff7a2f"></span>正在插入</div>
+   <div><span style="background:#d7f0d9;border-color:#3f9a5f"></span>已排好</div>
+   <div><span style="background:#fffaf0;border-color:#3b2a5e"></span>还没轮到</div>
+  </div>
+  <div id="zlab">已排好</div><div id="zlab2">已排好</div>
+  <div id="cmp"></div><div id="arr"></div>
+  <div id="endcard"><h2>插入排序</h2><p>左边一直排好 新来的找位置插进去</p></div>
+  <div id="sub"></div>
+  <div id="bar"></div>
+ </div>
+</div>
+<script>
+// Voice beats: find when a word is spoken in timeline.json, so actions land on it.
+//
+// Usage in an animation page (after embedding TIMELINE = <timeline.json>):
+//   const beats = VoiceBeats(TIMELINE);
+//   beats.at(9, "6")          -> time the first "6" is spoken in shot 9
+//   beats.at(9, "5", 0)       -> nth occurrence (0-based)
+//   beats.all(9, ["6","5","4"]) -> [t6, t5, t4], each searched after the previous
+//   beats.progress(t, a, b)   -> 0..1 between two beat times, clamped
+//
+// Matching is on the concatenated spoken characters, so multi-character phrases
+// ("跳过", "停在") work even though edge-tts reports Chinese one character at a time.
+(function (global) {
+  function VoiceBeats(timeline) {
+    const shots = {};
+    for (const s of timeline.shots) shots[s.shot] = s;
+
+    function find(shotNo, phrase, fromT) {
+      const s = shots[shotNo];
+      if (!s || !s.words || !s.words.length) throw new Error("no words for shot " + shotNo);
+      const ws = s.words.filter((w) => w.t >= (fromT ?? -Infinity));
+      const text = ws.map((w) => w.text).join("");
+      // Map character index in the joined string back to the word that holds it.
+      const owner = [];
+      ws.forEach((w, i) => { for (let k = 0; k < w.text.length; k++) owner.push(i); });
+      const idx = text.indexOf(phrase);
+      if (idx < 0) throw new Error(`"${phrase}" not spoken in shot ${shotNo}`);
+      return ws[owner[idx]].t;
+    }
+
+    return {
+      at(shotNo, phrase, nth = 0) {
+        let t = -Infinity;
+        for (let i = 0; i <= nth; i++) t = find(shotNo, phrase, i === 0 ? undefined : t + 1e-3);
+        return t;
+      },
+      all(shotNo, phrases) {
+        let t;
+        return phrases.map((p) => (t = find(shotNo, p, t === undefined ? undefined : t + 1e-3)));
+      },
+      progress(t, a, b) {
+        return b <= a ? (t >= b ? 1 : 0) : Math.min(1, Math.max(0, (t - a) / (b - a)));
+      },
+    };
+  }
+  global.VoiceBeats = VoiceBeats;
+})(typeof window !== "undefined" ? window : globalThis);
+
+</script>
+<script>
+/* MouseRig — reusable, parameterized mouse character for code-rendered explainer videos.
+ * Extracted from samples/01-insertion-sort/v2. Plain browser JS, no deps, global `MouseRig`.
+ * Everything is a pure function of its inputs: no Date.now, no Math.random, no state between calls.
+ *
+ * Usage:
+ *   host.innerHTML = MouseRig.svg('m1', {body:'#c7bfd6', scale:1});
+ *   const el = document.getElementById('m1');
+ *   MouseRig.pose(el, MouseRig.compose(base, MouseRig.jumpOver(u,{from:0,to:-190}), MouseRig.idleBreath(t,7)));
+ * Coordinates: origin = point between the feet on the floor; y negative = up. Units = px at scale 1.
+ */
+(function (G) {
+  'use strict';
+  const INK = '#3b2a5e';
+  const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+  const c01 = (x) => clamp(x, 0, 1);
+  const lerp = (a, b, k) => a + (b - a) * k;
+  const eio = (x) => { x = c01(x); return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; };
+  const eo = (x) => { x = c01(x); return 1 - Math.pow(1 - x, 3); };
+  const ei = (x) => { x = c01(x); return x * x * x; };
+  const bump = (x) => (x <= 0 || x >= 1 ? 0 : Math.sin(Math.PI * x)); // 0→1→0
+  const seg = (u, a, b) => c01((u - a) / (b - a));
+  // seeded hash → [0,1)
+  function hash(n) { let x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); }
+
+  const SIGN_STYLE = {
+    idle: { fill: '#fffaf0', stroke: INK },
+    active: { fill: '#ffe2cc', stroke: '#ff7a2f' },
+    sorted: { fill: '#d7f0d9', stroke: '#3f9a5f' },
+  };
+
+  const DEFAULT = {
+    x: 0, y: 0, squash: 0, lean: 0, headTilt: 0, headTurn: 0,
+    eyes: 'open', blink: 0, mouth: 'smile', chestPuff: 0,
+    signText: '', signState: 'idle', signTilt: 0, signLagX: 0, signLagY: 0, signRaise: 1, signFlip: 1,
+    tailPhase: 0,
+  };
+  const STRING_KEYS = { eyes: 1, mouth: 1, signText: 1, signState: 1 };
+  // channels combined by multiplication rather than addition
+  const MUL_KEYS = { signRaise: 1, signFlip: 1 };
+
+  /* ---------------- markup ---------------- */
+  function svg(id, opts) {
+    const o = Object.assign({ body: '#c7bfd6', ear: '#f5b3c3', belly: '#fff4e4', feet: '#e9a5b8', tail: '#e69aae',
+      stick: '#9a6a3a', ink: INK, scale: 1, sign: true }, opts || {});
+    const s = o.scale, k = o.ink, c = o.body;
+    return '<svg id="' + id + '" class="mouse-rig" data-rig="mouse" width="' + 320 * s + '" height="' + 480 * s +
+      '" viewBox="-160 -440 320 480" style="overflow:visible;position:absolute;left:0;top:0" data-scale="' + s + '">' +
+      '<g data-part="body">' +
+      '<g data-part="tail"><path d="M-52 -36 C-110 -26 -120 -96 -152 -84" stroke="' + o.tail + '" stroke-width="9" fill="none" stroke-linecap="round"/></g>' +
+      '<ellipse cx="-28" cy="-6" rx="20" ry="9" fill="' + o.feet + '" stroke="' + k + '" stroke-width="4"/>' +
+      '<ellipse cx="28" cy="-6" rx="20" ry="9" fill="' + o.feet + '" stroke="' + k + '" stroke-width="4"/>' +
+      '<g data-part="chest"><ellipse cx="0" cy="-62" rx="66" ry="56" fill="' + c + '" stroke="' + k + '" stroke-width="5"/>' +
+      '<ellipse cx="0" cy="-52" rx="40" ry="32" fill="' + o.belly + '" opacity=".65"/></g>' +
+      (o.sign ? '<g data-part="arm"><rect x="-5" y="-176" width="10" height="176" rx="5" fill="' + o.stick + '"/>' +
+        '<g data-part="sign" transform="translate(0,-222)"><rect data-part="signRect" x="-64" y="-54" width="128" height="108" rx="18" fill="#fffaf0" stroke="' + k + '" stroke-width="6"/>' +
+        '<text data-part="signText" x="0" y="25" text-anchor="middle" font-size="74" font-weight="900" fill="' + k + '" style="font-variant-numeric:tabular-nums;font-family:inherit"></text></g></g>' : '') +
+      '<g data-part="head">' +
+      '<g data-part="ears"><circle cx="-46" cy="-40" r="30" fill="' + c + '" stroke="' + k + '" stroke-width="5"/><circle cx="-46" cy="-40" r="15" fill="' + o.ear + '"/>' +
+      '<circle cx="46" cy="-40" r="30" fill="' + c + '" stroke="' + k + '" stroke-width="5"/><circle cx="46" cy="-40" r="15" fill="' + o.ear + '"/></g>' +
+      '<ellipse cx="0" cy="0" rx="56" ry="47" fill="' + c + '" stroke="' + k + '" stroke-width="5"/>' +
+      '<g data-part="face">' +
+      '<g data-part="eyes">' +
+      '<g data-eye="open"><circle cx="-20" cy="-6" r="8" fill="' + k + '"/><circle cx="20" cy="-6" r="8" fill="' + k + '"/><circle cx="-17" cy="-9" r="2.6" fill="#fffaf0"/><circle cx="23" cy="-9" r="2.6" fill="#fffaf0"/></g>' +
+      '<g data-eye="wide"><circle cx="-20" cy="-7" r="11" fill="#fffaf0" stroke="' + k + '" stroke-width="3"/><circle cx="20" cy="-7" r="11" fill="#fffaf0" stroke="' + k + '" stroke-width="3"/><circle cx="-20" cy="-7" r="5" fill="' + k + '"/><circle cx="20" cy="-7" r="5" fill="' + k + '"/></g>' +
+      '<g data-eye="happy"><path d="M-30 -4 q10 -12 20 0 M10 -4 q10 -12 20 0" stroke="' + k + '" stroke-width="5" fill="none" stroke-linecap="round"/></g>' +
+      '<g data-eye="closed"><path d="M-29 -5 h18 M11 -5 h18" stroke="' + k + '" stroke-width="5" fill="none" stroke-linecap="round"/></g>' +
+      '</g>' +
+      '<circle cx="-34" cy="14" r="9" fill="#f08aa6" opacity=".45"/><circle cx="34" cy="14" r="9" fill="#f08aa6" opacity=".45"/>' +
+      '<circle cx="0" cy="12" r="8" fill="#e5708f"/>' +
+      '<g data-part="mouth">' +
+      '<path data-mouth="smile" d="M-9 24 q9 8 18 0" stroke="' + k + '" stroke-width="3.5" fill="none" stroke-linecap="round"/>' +
+      '<ellipse data-mouth="o" cx="0" cy="27" rx="6" ry="7" fill="' + k + '"/>' +
+      '<path data-mouth="flat" d="M-8 26 h16" stroke="' + k + '" stroke-width="3.5" fill="none" stroke-linecap="round"/>' +
+      '</g>' +
+      '<path d="M-24 14 l-34 -5 M-24 20 l-34 6 M24 14 l34 -5 M24 20 l34 6" stroke="' + k + '" stroke-width="3" stroke-linecap="round"/>' +
+      '</g></g>' +
+      '<circle data-part="hand" cx="0" cy="-78" r="11" fill="' + c + '" stroke="' + k + '" stroke-width="4"/>' +
+      '</g></svg>';
+  }
+
+  /* ---------------- pose application ---------------- */
+  function parts(el) {
+    if (el.__rigParts) return el.__rigParts; // DOM cache only; no animation state
+    const q = (n) => el.querySelector('[data-part="' + n + '"]');
+    const p = { body: q('body'), tail: q('tail'), chest: q('chest'), arm: q('arm'), sign: q('sign'), signRect: q('signRect'),
+      signText: q('signText'), head: q('head'), face: q('face'), eyes: q('eyes'), mouth: q('mouth'), hand: q('hand'),
+      eye: {}, mouthV: {} };
+    el.querySelectorAll('[data-eye]').forEach((g) => (p.eye[g.getAttribute('data-eye')] = g));
+    el.querySelectorAll('[data-mouth]').forEach((g) => (p.mouthV[g.getAttribute('data-mouth')] = g));
+    el.__rigParts = p;
+    return p;
+  }
+  const f = (n, d) => Number(n).toFixed(d == null ? 2 : d);
+
+  function pose(el, pIn) {
+    const p = Object.assign({}, DEFAULT, pIn || {});
+    const P = parts(el), s = Number(el.getAttribute('data-scale')) || 1;
+    // root placement: feet at (x,y) in parent pixels
+    el.style.transform = 'translate(' + f(p.x - 160 * s, 1) + 'px,' + f(-440 * s, 1) + 'px)';
+    // squash: + compress, − stretch; area-preserving-ish (sx = sy^-0.5), pivot at feet
+    const sq = clamp(p.squash, -1, 1), sy = 1 - 0.3 * sq, sx = Math.pow(sy, -0.5);
+    P.body.setAttribute('transform', 'translate(0,' + f(p.y, 1) + ') rotate(' + f(p.lean) + ') scale(' + f(sx, 3) + ',' + f(sy, 3) + ')');
+    // head: turn shifts face, tilt rotates, chest puff lifts it
+    const puff = c01(p.chestPuff), turn = clamp(p.headTurn, -1, 1);
+    P.head.setAttribute('transform', 'translate(' + f(turn * 7, 1) + ',' + f(-128 - puff * 10, 1) + ') rotate(' + f(p.headTilt - puff * 6) + ')');
+    P.face.setAttribute('transform', 'translate(' + f(turn * 7, 1) + ',0)');
+    P.chest.setAttribute('transform', 'translate(0,-62) scale(' + f(1 + 0.16 * puff, 3) + ',' + f(1 + 0.1 * puff, 3) + ') translate(0,62)');
+    // eyes + blink (blink squashes the active eye shape vertically)
+    const eyes = p.eyes in P.eye ? p.eyes : 'open';
+    for (const k in P.eye) P.eye[k].setAttribute('opacity', k === eyes ? 1 : 0);
+    const b = c01(p.blink), ey = eyes === 'closed' || eyes === 'happy' ? 1 : Math.max(0.08, 1 - b);
+    P.eyes.setAttribute('transform', 'translate(0,-6) scale(1,' + f(ey, 3) + ') translate(0,6)');
+    const mouth = p.mouth in P.mouthV ? p.mouth : 'smile';
+    for (const k in P.mouthV) P.mouthV[k].setAttribute('opacity', k === mouth ? 1 : 0);
+    // sign: lag offsets + tilt, raise (0 lowered … 1 up), flip (scaleX for card-flip reveals)
+    if (P.arm) {
+      const r = c01(p.signRaise);
+      P.arm.setAttribute('transform', 'translate(' + f(38 + p.signLagX, 1) + ',' + f(-80 + (1 - r) * 70 + p.signLagY, 1) + ') rotate(' + f(p.signTilt + (1 - r) * 40) + ')');
+      P.sign.setAttribute('transform', 'translate(0,-222) scale(' + f(Math.max(0.02, Math.abs(p.signFlip)), 3) + ',1)');
+      const st = SIGN_STYLE[p.signState] || SIGN_STYLE.idle;
+      P.signRect.setAttribute('fill', st.fill); P.signRect.setAttribute('stroke', st.stroke);
+      if (P.signText.textContent !== String(p.signText)) P.signText.textContent = String(p.signText);
+    }
+    // tail: tailPhase is a rotation in degrees around the tail root
+    P.tail.setAttribute('transform', 'rotate(' + f(clamp(p.tailPhase, -50, 50)) + ' -52 -36)');
+    return p;
+  }
+
+  /* ---------------- composition ---------------- */
+  // pose = base + Σ deltas. Numbers add (signRaise/signFlip multiply); strings: last non-empty wins.
+  function compose(base) {
+    const out = Object.assign({}, DEFAULT, base || {});
+    for (let i = 1; i < arguments.length; i++) {
+      const d = arguments[i]; if (!d) continue;
+      for (const k in d) {
+        if (STRING_KEYS[k]) { if (d[k]) out[k] = d[k]; }
+        else if (MUL_KEYS[k]) out[k] = out[k] * d[k];
+        else out[k] = (out[k] || 0) + d[k];
+      }
+    }
+    return out;
+  }
+
+  /* ---------------- actions: pure fns of local progress u∈[0,1] → pose delta ---------------- */
+  // Phase table (fractions of duration). Recommended duration 0.9–1.1 s; chained repeats may shrink to 0.55 s.
+  const JUMP_PH = { antic: 0.22, land: 0.72, settle: 0.86 };
+  function jumpBody(u, o) {
+    const from = o.from || 0, to = o.to == null ? -190 : o.to, H = o.height == null ? 70 : o.height, dir = Math.sign(to - from) || 1;
+    let x = from, y = 0, sq = 0, lean = 0;
+    if (u <= 0) return { x, y, sq, lean };
+    if (u >= 1) return { x: to, y, sq, lean };
+    if (u < JUMP_PH.antic) { // anticipation: crouch, lean back against travel
+      const a = eo(u / JUMP_PH.antic); sq = 0.8 * a; lean = -6 * a * dir;
+    } else if (u < JUMP_PH.land) { // launch + arc: stretch on takeoff, hang near apex, stretch into contact
+      const q = (u - JUMP_PH.antic) / (JUMP_PH.land - JUMP_PH.antic);
+      x = lerp(from, to, eio(q)); y = -H * Math.sin(Math.PI * q);
+      sq = -(0.67 * Math.max(0, 1 - q * 2.5) + 0.33 * Math.max(0, (q - 0.7) / 0.3));
+      lean = lerp(-10, 8, q) * dir;
+    } else if (u < JUMP_PH.settle) { // land squash, recovering
+      const a = (u - JUMP_PH.land) / (JUMP_PH.settle - JUMP_PH.land); x = to; sq = 0.87 * (1 - eo(a)); lean = 8 * (1 - a) * dir;
+    } else { // overshoot (small stretch) → settle
+      const a = (u - JUMP_PH.settle) / (1 - JUMP_PH.settle); x = to; sq = -0.17 * bump(a);
+    }
+    return { x, y, sq, lean };
+  }
+  // Secondary channels are derived from the body itself sampled slightly earlier (lag), so they start later and settle later.
+  function jumpOver(u, opts) {
+    const o = opts || {}, B = jumpBody(u, o), Bs = jumpBody(u - 0.09, o), Bt = jumpBody(u - 0.2, o);
+    const tuck = 60 * bump(seg(u, 0.15, 0.8)); // sign pulled down to clear neighbours mid-air
+    return {
+      x: B.x, y: B.y, squash: B.sq, lean: B.lean,
+      headTurn: u > 0 && u < 0.8 ? Math.sign((o.to == null ? -190 : o.to) - (o.from || 0)) : 0,
+      eyes: B.y < -20 ? 'wide' : '', mouth: B.y < -20 ? 'o' : '',
+      signTilt: clamp((Bs.x - B.x) * 0.16 + (B.y - Bs.y) * 0.05, -28, 28),
+      signLagY: clamp((B.y - Bs.y) * 0.5, -10, 40) + tuck,
+      tailPhase: clamp((Bt.x - B.x) * 0.22 + (B.y - Bt.y) * 0.15, -45, 45),
+    };
+  }
+  // Neighbour being jumped over: ducks and slides the other way (use with the same u and swapped from/to).
+  function duck(u, opts) {
+    const o = opts || {}, from = o.from || 0, to = o.to == null ? 190 : o.to;
+    const q = seg(u, JUMP_PH.antic, JUMP_PH.land), w = bump(q);
+    return { x: u < JUMP_PH.antic ? from : lerp(from, to, eio(q)), squash: 0.5 * w + 0.13 * eo(u / JUMP_PH.antic) * (u < JUMP_PH.antic ? 1 : 0),
+      lean: 9 * w * Math.sign(to - from), signLagX: 40 * w, signTilt: 30 * w, headTurn: -Math.sign(to - from) * (u < 0.85 ? 1 : 0) };
+  }
+  // Flinch (0.4–0.6 s): fast recoil back + wide eyes, slower recovery.
+  function flinch(u, opts) {
+    const dir = (opts && opts.dir) || 1, hit = u < 0.18 ? eo(u / 0.18) : 1 - eio((u - 0.18) / 0.82);
+    return { x: -14 * hit * dir, squash: 0.35 * hit, lean: -12 * hit * dir, headTilt: -8 * hit * dir,
+      eyes: hit > 0.3 ? 'wide' : '', mouth: hit > 0.3 ? 'o' : '', signLagX: -10 * hit * dir, signTilt: -10 * hit * dir,
+      tailPhase: 20 * Math.sin(Math.PI * 3 * u) * (1 - u) };
+  }
+  // Head shake "no" (0.9–1.2 s): sin oscillation under an envelope.
+  function shakeHead(u, times) {
+    const n = times || 3, env = bump(u);
+    return { headTilt: Math.sin(u * Math.PI * 2 * n) * 14 * env, headTurn: Math.sin(u * Math.PI * 2 * n) * 0.4 * env,
+      eyes: env > 0.2 ? 'closed' : '', mouth: env > 0.2 ? 'flat' : '', signTilt: -Math.sin((u - 0.08) * Math.PI * 2 * n) * 4 * env };
+  }
+  // Chest puff / proud (hold 1.5–3 s): eased in, held, eased out.
+  function puffChest(u) {
+    const w = eio(u / 0.2) * (1 - eio((u - 0.8) / 0.2));
+    return { chestPuff: w, lean: -3 * w, eyes: w > 0.5 ? 'happy' : '', squash: -0.1 * w };
+  }
+  // Cheer (0.55 s per hop; pass u over N hops via u = k/N): crouch → hop → land.
+  function cheer(u, hops) {
+    const n = hops || 1, k = c01(u) * n, fr = k - Math.floor(k);
+    if (u <= 0 || u >= 1) return {};
+    let sq = -0.27;
+    if (fr < 0.12) sq = 0.6 * (1 - fr / 0.12); else if (fr > 0.9) sq = 0.67 * ((fr - 0.9) / 0.1);
+    return { y: -75 * Math.sin(Math.PI * fr), squash: sq, eyes: 'happy', mouth: 'o', signLagY: -12 * Math.sin(Math.PI * (fr - 0.1)),
+      tailPhase: 18 * Math.sin(Math.PI * 2 * fr) };
+  }
+  // Look at a side (dir −1 left / +1 right) for the window u∈[0,1]; ease in/out over ~0.22 of the window.
+  function lookAt(u, dir) {
+    const w = eio(u / 0.2) * (1 - eio((u - 0.8) / 0.2));
+    return { headTurn: w * (dir || 1), headTilt: 3 * w * (dir || 1) };
+  }
+  // Idle breathing: always on, tiny, seeded so neighbours never sync.
+  function idleBreath(t, seed) {
+    const s = seed || 0, ph = hash(s) * 6.283, sp = 2.1 + hash(s + 1) * 0.5;
+    return { squash: -0.05 * Math.sin(t * sp + ph), headTurn: 0.12 * Math.sin(t * 0.9 + s * 1.7), signTilt: 2 * Math.sin(t * 1.7 + ph),
+      tailPhase: 6 * Math.sin(t * 2.1 + ph * 2) };
+  }
+  // Blink: deterministic schedule (period 2.8–4.2 s per seed), 0.12 s close/open.
+  function blinkAt(t, seed) {
+    const s = seed || 0, per = 2.8 + hash(s + 3) * 1.4, off = hash(s + 5) * per, ph = ((t + off) % per + per) % per;
+    return { blink: ph < 0.12 ? bump(ph / 0.12) : 0 };
+  }
+  // Local progress of an action window: returns u, or null outside [t0, t0+d] (pass to compose → skipped).
+  function local(t, t0, d) { return t < t0 || t > t0 + d ? null : (t - t0) / d; }
+  function shadow(p) { const h = 1 - Math.min(0.5, -p.y / 300); return { x: p.x, scaleX: h * Math.pow(1 - 0.3 * clamp(p.squash, -1, 1), -0.5), scaleY: h, opacity: 0.4 + 0.6 * h }; }
+
+  G.MouseRig = { svg, pose, compose, DEFAULT, jumpOver, duck, flinch, shakeHead, puffChest, cheer, lookAt, idleBreath, blinkAt,
+    local, shadow, hash, ease: { eio, eo, ei, bump, lerp, clamp, c01 }, JUMP_PHASES: JUMP_PH };
+})(typeof window !== 'undefined' ? window : this);
+
+</script>
+<script>
+const TIMELINE={"total":48.434,"voice":"zh-CN-XiaoyiNeural","hook_shots":5,"breath_after":[7,10,13,15,16],"rates":{"hook":"+20%","body":"+12%"},"shots":[{"shot":1,"segment":"hook","start":0.0,"end":2.298,"vo_start":0.25,"vo_end":2.198,"line":"这个算法，你打扑克时就在用。","visual":"交代：桌面全景，一只手正把一张牌插进扇形手牌里；镜头已在缓推","breath_after":false,"clip_start":0.158,"words":[{"t":0.25,"d":0.219,"text":"这个"},{"t":0.479,"d":0.365,"text":"算法"},{"t":1.062,"d":0.094,"text":"你"},{"t":1.156,"d":0.115,"text":"打"},{"t":1.281,"d":0.292,"text":"扑克"},{"t":1.573,"d":0.188,"text":"时"},{"t":1.771,"d":0.115,"text":"就"},{"t":1.885,"d":0.146,"text":"在"},{"t":2.031,"d":0.167,"text":"用"}],"subs":[{"t0":0.25,"t1":2.198,"text":"这个算法 你打扑克时就在用"}]},{"shot":2,"segment":"hook","start":2.298,"end":4.271,"vo_start":2.398,"vo_end":4.171,"line":"不信？你看你怎么理牌。","visual":"抛问：推近手牌，乱序的 7 3 9 2 5 摊开","breath_after":false,"clip_start":2.306,"words":[{"t":2.398,"d":0.115,"text":"不"},{"t":2.513,"d":0.26,"text":"信"},{"t":3.233,"d":0.115,"text":"你"},{"t":3.348,"d":0.177,"text":"看"},{"t":3.525,"d":0.083,"text":"你"},{"t":3.619,"d":0.156,"text":"怎么"},{"t":3.785,"d":0.385,"text":"理牌"}],"subs":[{"t0":2.398,"t1":4.171,"text":"不信？ 你看你怎么理牌"}]},{"shot":3,"segment":"hook","start":4.271,"end":6.771,"vo_start":4.371,"vo_end":6.579,"line":"拿起一张，往左找，插进去。","visual":"揭晓：特写，牌一张张弧线插入，每插一张「咔」地落位，变成 2 3 5 7 9","breath_after":false,"clip_start":4.279,"words":[{"t":4.371,"d":0.323,"text":"拿起"},{"t":4.704,"d":0.104,"text":"一"},{"t":4.808,"d":0.219,"text":"张"},{"t":5.246,"d":0.167,"text":"往"},{"t":5.412,"d":0.125,"text":"左"},{"t":5.548,"d":0.229,"text":"找"},{"t":5.975,"d":0.24,"text":"插"},{"t":6.215,"d":0.365,"text":"进去"}],"subs":[{"t0":4.371,"t1":6.58,"text":"拿起一张 往左找 插进去"}]},{"shot":4,"segment":"hook","start":6.771,"end":8.471,"vo_start":6.871,"vo_end":8.371,"line":"对，这就是插入排序。","visual":"反应：手牌齐齐弹一下；画面边缘一只小老鼠探头，眨眼","breath_after":false,"clip_start":6.779,"words":[{"t":6.871,"d":0.229,"text":"对"},{"t":7.34,"d":0.156,"text":"这"},{"t":7.496,"d":0.104,"text":"就"},{"t":7.6,"d":0.073,"text":"是"},{"t":7.683,"d":0.24,"text":"插入"},{"t":7.933,"d":0.438,"text":"排序"}],"subs":[{"t0":6.871,"t1":8.371,"text":"对 这就是插入排序"}]},{"shot":5,"segment":"hook","start":8.471,"end":9.902,"vo_start":8.571,"vo_end":9.852,"line":"那电脑是怎么做到的？","visual":"收口：小老鼠看向画面右侧（视线交接），尾音上扬；0.1 秒气口","breath_after":false,"clip_start":8.479,"words":[{"t":8.571,"d":0.125,"text":"那"},{"t":8.706,"d":0.354,"text":"电脑"},{"t":9.071,"d":0.104,"text":"是"},{"t":9.185,"d":0.188,"text":"怎么"},{"t":9.383,"d":0.302,"text":"做到"},{"t":9.685,"d":0.167,"text":"的"}],"subs":[{"t0":8.571,"t1":9.852,"text":"那电脑是怎么做到的？"}]},{"shot":6,"segment":"body","start":9.902,"end":11.702,"vo_start":9.952,"vo_end":11.448,"line":"请六只小老鼠来演示。","visual":"六只老鼠依次跑进场；扑克牌飞上去变成它们举的数字牌 5 2 4 6 1 3（match-cut）","breath_after":false,"clip_start":9.857,"words":[{"t":9.952,"d":0.212,"text":"请"},{"t":10.175,"d":0.268,"text":"六只"},{"t":10.454,"d":0.156,"text":"小"},{"t":10.611,"d":0.29,"text":"老鼠"},{"t":10.912,"d":0.1,"text":"来"},{"t":11.024,"d":0.424,"text":"演示"}],"subs":[{"t0":9.952,"t1":11.448,"text":"请六只小老鼠来演示"}]},{"shot":7,"segment":"body","start":11.702,"end":16.292,"vo_start":11.852,"vo_end":15.892,"line":"规则：新来的先出列，比它大的往右挪，空位就是它的。","visual":"推近第二只；规则三短句随旁白逐句出现（出列 / 往右挪 / 插进空位）","breath_after":true,"clip_start":11.757,"words":[{"t":11.852,"d":0.458,"text":"规则"},{"t":12.555,"d":0.223,"text":"新"},{"t":12.778,"d":0.112,"text":"来"},{"t":12.89,"d":0.078,"text":"的"},{"t":12.979,"d":0.19,"text":"先"},{"t":13.169,"d":0.368,"text":"出列"},{"t":13.761,"d":0.134,"text":"比"},{"t":13.894,"d":0.123,"text":"它"},{"t":14.028,"d":0.145,"text":"大"},{"t":14.174,"d":0.067,"text":"的"},{"t":14.252,"d":0.156,"text":"往"},{"t":14.408,"d":0.179,"text":"右"},{"t":14.586,"d":0.223,"text":"挪"},{"t":14.999,"d":0.346,"text":"空位"},{"t":15.357,"d":0.123,"text":"就"},{"t":15.479,"d":0.067,"text":"是"},{"t":15.557,"d":0.179,"text":"它"},{"t":15.736,"d":0.156,"text":"的"}],"subs":[{"t0":11.852,"t1":13.761,"text":"规则 新来的先出列"},{"t0":13.761,"t1":15.892,"text":"比它大的往右挪 空位就是它的"}]},{"shot":8,"segment":"body","start":16.292,"end":19.264,"vo_start":16.692,"vo_end":19.114,"line":"2 出列，5 往右挪，2 插进去！","visual":"2 往前一步出列；5 往右滑一格；2 走进空位 → 2 5 4 6 1 3","breath_after":false,"clip_start":16.598,"words":[{"t":16.692,"d":0.145,"text":"2"},{"t":16.849,"d":0.391,"text":"出列"},{"t":17.496,"d":0.089,"text":"5"},{"t":17.585,"d":0.134,"text":"往"},{"t":17.73,"d":0.19,"text":"右"},{"t":17.92,"d":0.234,"text":"挪"},{"t":18.366,"d":0.145,"text":"2"},{"t":18.511,"d":0.201,"text":"插"},{"t":18.724,"d":0.391,"text":"进去"}],"subs":[{"t0":16.692,"t1":19.115,"text":"2 出列 5 往右挪 2 插进去！"}]},{"shot":9,"segment":"body","start":19.264,"end":22.901,"vo_start":19.414,"vo_end":22.751,"line":"4 出列，5 往右挪；2 比 4 小，就插这儿。","visual":"4 出列；5 右滑；4 看向 2、点头；走进空位 → 2 4 5 6 1 3","breath_after":false,"clip_start":19.32,"words":[{"t":19.414,"d":0.279,"text":"4"},{"t":19.693,"d":0.413,"text":"出列"},{"t":20.352,"d":0.112,"text":"5"},{"t":20.463,"d":0.134,"text":"往"},{"t":20.608,"d":0.201,"text":"右"},{"t":20.809,"d":0.234,"text":"挪"},{"t":21.278,"d":0.446,"text":"2 比 4"},{"t":21.724,"d":0.29,"text":"小"},{"t":22.216,"d":0.134,"text":"就"},{"t":22.361,"d":0.212,"text":"插"},{"t":22.573,"d":0.179,"text":"这儿"}],"subs":[{"t0":19.414,"t1":21.278,"text":"4 出列 5 往右挪"},{"t0":21.278,"t1":22.752,"text":"2 比 4 小 就插这儿"}]},{"shot":10,"segment":"body","start":22.901,"end":25.17,"vo_start":23.051,"vo_end":24.77,"line":"6 比 5 大，原地不动。","visual":"6 挺胸，打勾","breath_after":true,"clip_start":22.957,"words":[{"t":23.051,"d":0.525,"text":"6 比 5"},{"t":23.576,"d":0.257,"text":"大"},{"t":24.089,"d":0.335,"text":"原地"},{"t":24.435,"d":0.123,"text":"不"},{"t":24.558,"d":0.212,"text":"动"}],"subs":[{"t0":23.051,"t1":24.77,"text":"6 比 5 大 原地不动"}]},{"shot":11,"segment":"body","start":25.17,"end":27.852,"vo_start":25.57,"vo_end":27.702,"line":"1 出列，前面四只全往右挪！","visual":"1 出列；6 5 4 2 依次右滑，越滑越快，最后一只落在「挪」；1 走到最前面 → 1 2 4 5 6 3","breath_after":false,"clip_start":25.475,"words":[{"t":25.57,"d":0.156,"text":"1"},{"t":25.726,"d":0.379,"text":"出列"},{"t":26.329,"d":0.279,"text":"前面"},{"t":26.619,"d":0.29,"text":"四只"},{"t":26.92,"d":0.335,"text":"全往"},{"t":27.255,"d":0.179,"text":"右"},{"t":27.434,"d":0.268,"text":"挪"}],"subs":[{"t0":25.57,"t1":27.702,"text":"1 出列 前面四只全往右挪！"}]},{"shot":12,"segment":"body","silent":true,"start":27.852,"end":29.052,"vo_start":27.852,"vo_end":27.852,"line":"","visual":"无旁白：1 落地后，其余老鼠齐刷刷转头看它、目瞪口呆；镜头拉回全景","words":[],"subs":[]},{"shot":13,"segment":"body","start":29.052,"end":33.307,"vo_start":29.202,"vo_end":32.907,"line":"3 出列，6、5、4 往右挪，插在 2 后面。","visual":"3 出列；6、5、4 依次右滑，每只踩在念到的数字上；3 走进 2 后面的空位 → 1 2 3 4 5 6","breath_after":true,"clip_start":29.107,"words":[{"t":29.202,"d":0.29,"text":"3"},{"t":29.492,"d":0.413,"text":"出列"},{"t":30.162,"d":0.268,"text":"6"},{"t":30.653,"d":0.223,"text":"5"},{"t":31.088,"d":0.201,"text":"4"},{"t":31.289,"d":0.134,"text":"往"},{"t":31.434,"d":0.19,"text":"右"},{"t":31.624,"d":0.246,"text":"挪"},{"t":32.081,"d":0.179,"text":"插"},{"t":32.26,"d":0.1,"text":"在"},{"t":32.371,"d":0.134,"text":"2"},{"t":32.505,"d":0.402,"text":"后面"}],"subs":[{"t0":29.202,"t1":32.907,"text":"3 出列 6 5 4 往右挪 插在 2 后面"}]},{"shot":14,"segment":"body","silent":true,"start":33.307,"end":34.507,"vo_start":33.307,"vo_end":33.307,"line":"","visual":"无旁白：最后一只落位，六只老鼠一起变绿、跳起欢呼（「叮」一声）","words":[],"subs":[]},{"shot":15,"segment":"body","start":34.507,"end":39.047,"vo_start":34.657,"vo_end":38.647,"line":"发现没？左边一直是排好的，新来的找位置插进去。","visual":"回放「已排好」区域从左向右变长","breath_after":true,"clip_start":34.562,"words":[{"t":34.657,"d":0.335,"text":"发现"},{"t":34.992,"d":0.179,"text":"没"},{"t":35.667,"d":0.435,"text":"左边"},{"t":36.114,"d":0.212,"text":"一直"},{"t":36.337,"d":0.089,"text":"是"},{"t":36.437,"d":0.19,"text":"排"},{"t":36.627,"d":0.212,"text":"好"},{"t":36.839,"d":0.19,"text":"的"},{"t":37.252,"d":0.312,"text":"新来"},{"t":37.565,"d":0.078,"text":"的"},{"t":37.654,"d":0.134,"text":"找"},{"t":37.788,"d":0.268,"text":"位置"},{"t":38.067,"d":0.212,"text":"插"},{"t":38.279,"d":0.368,"text":"进去"}],"subs":[{"t0":34.657,"t1":37.565,"text":"发现没？ 左边一直是排好的"},{"t0":37.565,"t1":38.647,"text":"新来的找位置插进去"}]},{"shot":16,"segment":"body","start":39.047,"end":43.413,"vo_start":39.447,"vo_end":43.013,"line":"要是本来就排好了？看一眼左边，谁都不用挪。","visual":"换一排新老鼠 1 2 3 4 5 6；每只依次往左看一眼、点头、变绿","breath_after":true,"clip_start":39.353,"words":[{"t":39.447,"d":0.279,"text":"要是"},{"t":39.737,"d":0.279,"text":"本来"},{"t":40.028,"d":0.112,"text":"就"},{"t":40.139,"d":0.156,"text":"排"},{"t":40.296,"d":0.201,"text":"好"},{"t":40.496,"d":0.19,"text":"了"},{"t":41.183,"d":0.19,"text":"看"},{"t":41.373,"d":0.067,"text":"一"},{"t":41.44,"d":0.145,"text":"眼"},{"t":41.596,"d":0.413,"text":"左边"},{"t":42.221,"d":0.19,"text":"谁"},{"t":42.411,"d":0.112,"text":"都"},{"t":42.533,"d":0.234,"text":"不用"},{"t":42.768,"d":0.246,"text":"挪"}],"subs":[{"t0":39.447,"t1":41.373,"text":"要是本来就排好了？"},{"t0":41.373,"t1":43.014,"text":"看一眼左边 谁都不用挪"}]},{"shot":17,"segment":"body","silent":true,"start":43.413,"end":44.413,"vo_start":43.413,"vo_end":43.413,"line":"","visual":"无旁白：新一排老鼠鞠躬退场，镜头横移回原来那排","words":[],"subs":[]},{"shot":18,"segment":"body","start":44.413,"end":48.434,"vo_start":44.563,"vo_end":47.934,"line":"原来算法的插入排序，你早在理牌的时候就会了。","visual":"回到原来那排，老鼠举牌排成「插入排序」；收尾字卡","breath_after":false,"clip_start":44.466,"words":[{"t":44.563,"d":0.379,"text":"原来"},{"t":44.954,"d":0.335,"text":"算法"},{"t":45.289,"d":0.078,"text":"的"},{"t":45.378,"d":0.268,"text":"插入"},{"t":45.657,"d":0.469,"text":"排序"},{"t":46.349,"d":0.1,"text":"你"},{"t":46.461,"d":0.156,"text":"早"},{"t":46.617,"d":0.134,"text":"在"},{"t":46.762,"d":0.29,"text":"理牌"},{"t":47.052,"d":0.089,"text":"的"},{"t":47.153,"d":0.279,"text":"时候"},{"t":47.443,"d":0.123,"text":"就"},{"t":47.566,"d":0.19,"text":"会"},{"t":47.755,"d":0.179,"text":"了"}],"subs":[{"t0":44.563,"t1":46.349,"text":"原来算法的插入排序"},{"t0":46.349,"t1":47.934,"text":"你早在理牌的时候就会了"}]}]};
+</script>
+<script>
+(function(){
+const TOTAL=TIMELINE.total, S=n=>TIMELINE.shots[n-1];
+const BT=VoiceBeats(TIMELINE);
+const W=(shot,ph,n)=>BT.at(shot,ph,n||0);   // time a phrase is spoken
+const R=MouseRig;
+const stage=document.getElementById('stage');
+function fit(){const s=Math.min(innerWidth/1080,innerHeight/1920);stage.style.transform='scale('+s+')';stage.style.left=(innerWidth-1080*s)/2+'px';stage.style.top=(innerHeight-1920*s)/2+'px';}
+// vertical layout: world/hook coords stay in the 1920x1080 design space, mapped into the safe box (x 60-890, y 200-1460)
+const SX=475, SYW=900, KW=.64, SYH=800, KH=.62;
+addEventListener('resize',fit);fit();
+const $=id=>document.getElementById(id);
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x)), c01=x=>clamp(x,0,1);
+const lerp=(a,b,k)=>a+(b-a)*k;
+const eio=x=>{x=c01(x);return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;};
+const eo=x=>{x=c01(x);return 1-Math.pow(1-x,3);};
+const eback=x=>{x=c01(x);const c=1.7;return 1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,2);};
+const bump=x=>(x<=0||x>=1?0:Math.sin(Math.PI*x));
+const INK='#3b2a5e';
+const win=(t,a,b,r)=>eio((t-a)/r)*(1-eio((t-b+r)/r));
+
+/* ---------------- background ---------------- */
+const BLOBS=[[180,330,360,'#ffe1bd',7.3],[930,260,320,'#fbd6c6',8.9],[880,1150,280,'#ffe8c9',6.1],[200,1500,240,'#f6dcc0',9.7]];
+const blobEls=BLOBS.map(b=>{const d=document.createElement('div');d.className='blob';
+ d.style.cssText='left:'+(b[0]-b[2])+'px;top:'+(b[1]-b[2])+'px;width:'+2*b[2]+'px;height:'+2*b[2]+'px;background:radial-gradient(circle,'+b[3]+' 0%,'+b[3]+' 45%,rgba(248,236,214,0) 70%)';
+ $('bg').appendChild(d);return d;});
+for(let i=0;i<22;i++){const d=document.createElement('div');d.className='board';d.style.left=(-1200+i*340+(i%2)*90)+'px';d.style.top=(870+(i%3)*70)+'px';$('world').insertBefore(d,$('zone'));}
+
+/* ---------------- mice ---------------- */
+const VALS=[5,2,4,6,1,3];
+const FUR={5:'#c7bfd6',2:'#d6b896',4:'#b4c3d6',6:'#dcbccb',1:'#c3cfa9',3:'#d6c79c'};
+const FUR2={1:'#d9c3a5',2:'#bcc9b7',3:'#cdbfdc',4:'#e0c2b4',5:'#b9c7d9',6:'#d8cfa2'};
+const DX=190, FLOOR=820, slotX=i=>960+(i-2.5)*DX;
+const DEMO_OFF=2700, slotX2=i=>slotX(i)+DEMO_OFF;
+function mkMouse(host,id,body){const w=document.createElement('div');w.innerHTML=R.svg(id,{body});const el=w.firstChild;$(host).appendChild(el);
+ const sh=document.createElement('div');sh.className='shadow';$('shadows').appendChild(sh);return {el,sh};}
+const mice={},demo={};
+VALS.forEach(v=>mice[v]=mkMouse('mice','m'+v,FUR[v]));
+[1,2,3,4,5,6].forEach(v=>demo[v]=mkMouse('mice2','d'+v,FUR2[v]));
+// hook peeker (no sign)
+$('peek').innerHTML=R.svg('pk',{body:'#c7bfd6',sign:false,scale:.95});
+const peekEl=$('pk');
+
+/* ---------------- beat-timed insertions: step out -> bigger ones slide right -> walk into the gap ---------------- */
+// Each event: v steps out (lands on 「出列」), each bigger mouse slides one slot right (lands on its word), v steps back in (lands on intoT).
+const OUT_D=.45, IN_D=.45;
+const mkEv=(v,outT,shifts,intoT)=>({v,outT,shifts:shifts.map(([w,land,d])=>({v:w,land,d,t0:land-d})),intoT});
+const EV=[
+ mkEv(2,W(8,'出列'),[[5,W(8,'挪'),.55]],W(8,'插')),
+ mkEv(4,W(9,'出列'),[[5,W(9,'挪'),.55]],W(9,'插')),
+ mkEv(1,W(11,'出列'),[[6,W(11,'四只'),.5],[5,W(11,'全往'),.4],[4,W(11,'右'),.32],[2,W(11,'挪'),.25]],W(11,'挪')+.3),
+ mkEv(3,W(13,'出列'),[[6,W(13,'6'),.45],[5,W(13,'5'),.42],[4,W(13,'4'),.4]],W(13,'插'))];
+EV.forEach(e=>{e.t0=e.outT-OUT_D*.8;e.t1=e.intoT+IN_D*.25;});
+// logical array: changes when the inserter lands in its slot
+function orderAt(t){const o=VALS.slice();for(const e of EV){if(t<e.intoT)break;const j=o.indexOf(e.v),k=j-e.shifts.length;o.splice(j,1);o.splice(k,0,e.v);}return o;}
+function evAt(t){for(const e of EV)if(t>=e.t0&&t<e.t1)return e;return null;}
+// physical placement: {x, fwd 0..1, slide bob} for every mouse
+function placeAt(t){const e=evAt(t);const base=e?(()=>{const o=VALS.slice();for(const f of EV){if(f===e)break;const j=o.indexOf(f.v),k=j-f.shifts.length;o.splice(j,1);o.splice(k,0,f.v);}return o;})():orderAt(t);
+ const P={};base.forEach((v,i)=>P[v]={x:slotX(i),fwd:0,slide:0,dir:0,idx:i});
+ if(!e)return {P,e};
+ const j=base.indexOf(e.v);let moved=0;
+ e.shifts.forEach(sh=>{const u=c01((t-sh.t0)/sh.d),q=P[sh.v];q.x+=DX*eio(u);q.slide=bump(u);q.dir=1;moved+=eio(u);});
+ const iq=P[e.v];
+ const out=eo((t-e.t0)/OUT_D), back=eio((t-(e.intoT-IN_D*.75))/IN_D);
+ iq.fwd=out*(1-back);
+ // stays out in front, tracking the gap as it opens (walks a beat behind each slide)
+ let lagMoved=0;e.shifts.forEach(sh=>{lagMoved+=eio((t-sh.t0-.12)/sh.d);});
+ iq.x=slotX(j)-DX*Math.max(lagMoved,e.shifts.length*back);
+ iq.walk=e.shifts.some(sh=>t>sh.t0+.12&&t<sh.t0+.12+sh.d)||(back>0&&back<1)?1:0;iq.dir=-1;
+ return {P,e};}
+
+const OUTL=[ // [inserter, compared, show, hide]
+ ...EV.flatMap(e=>e.shifts.map(sh=>[e.v,sh.v,sh.t0-.25,sh.land+.12])),
+ [4,2,W(9,'2 比 4')-.05,W(9,'插')-.2],
+ [6,5,W(10,'6')-.1,W(10,'不动')+.3],
+ [3,2,W(13,'插')-.35,S(13).end-.2]];
+const ACTIVE=[[W(7,'出列'),S(8).end-.15,2],[S(9).start+.1,S(9).end-.25,4],[S(10).start+.1,S(10).end-.3,6],[S(11).start+.1,S(12).end-.3,1],[S(13).start+.1,S(13).end-.2,3]];
+function activeAt(t){for(const a of ACTIVE)if(t>=a[0]&&t<a[1])return a;return null;}
+const ZONE_EV=[[W(7,'出列'),2],[S(9).start+.1,3],[S(10).start+.1,4],[S(11).start+.1,5],[S(13).start+.1,6]];
+const RP0=W(15,'左边'), RP1=W(15,'插'), RPstep=k=>RP0+k*(RP1-RP0)/5;
+const CHEER0=S(14).start+.08;   // silent shot 14: everyone cheers
+function zoneN(t){let n=0,prev=0,k=1;for(const [et,v] of ZONE_EV){if(t>=et){prev=n;n=v;k=eio((t-et)/.6);}}
+ let z=lerp(prev,n,k);
+ if(t>=RP0-.4&&t<S(15).end+.5){
+  if(t<RP0)z=lerp(6,1,eio((t-RP0+.4)/.4));else{let m=1;for(let s=1;s<6;s++)if(t>=RPstep(s))m=s+1;const ls=RPstep(m-1);z=m===1?1:lerp(m-1,m,eio((t-ls)/.35));}}
+ return z;}
+const LOOKS=[ // [t0,t1,mouse,dir]
+ [W(7,'出列'),S(7).end-.2,2,-1],[W(7,'出列')+.1,S(7).end-.2,5,1],
+ ...EV.map(e=>[e.t0,e.intoT,e.v,-1]),
+ [W(9,'2 比 4')-.1,W(9,'插'),2,1],
+ [W(10,'6')-.1,W(10,'不动'),6,-1],[W(10,'6'),W(10,'不动'),5,1]];
+const NOD4=[W(9,'小')-.05,.5];
+const PUFF6=[W(10,'大')-.1,1.15];
+const CHECK6=W(10,'不动')+.05;
+const STARE=[S(12).start+.02,S(12).end-.05];   // silent shot 12: others stare at 1
+const FLIP0=W(18,'插入')-.1;
+const CH={1:'★',2:'插',3:'入',4:'排',5:'序',6:'★'};
+
+/* shot 6: run-in from the right (the peeker looked right) + cards become signs */
+const RUN0=W(6,'六只')-.15, RUN_D=1.0, runStart=i=>RUN0+(5-i)*.1;
+const runOff=i=>{const k=c01((t_run-runStart(i))/RUN_D);return (1-eo(k))*1800;};let t_run=0;
+function runXs(t){const k=c01((t-RUN0)/(RUN_D+.5));const off=(1-eo(k))*1800;return [0,1,2,3,4,5].map(i=>slotX(i)+off);}
+const FLY0=W(6,'老鼠')-.1, FLY_D=.62, flyStart=k=>FLY0-.05+k*.04, flyEnd=k=>flyStart(k)+FLY_D;
+
+/* shot 16 demo row */
+const D_LOOK0=W(16,'看'), D_END=W(16,'挪');
+const DSTEP=(D_END-D_LOOK0)/5.2;
+const dLook=j=>D_LOOK0+.05+(j-1)*DSTEP;
+const dGreen=i=>i===0?D_LOOK0:dLook(i)+.45;
+function zone2N(t){if(t<S(16).start-.5)return 0;let n=1;
+ for(let j=1;j<=5;j++){const tn=dGreen(j);if(t>=tn)n=lerp(j,j+1,eio((t-tn)/.3));}
+ return n;}
+const BOW0=S(17).start+.02;
+
+const GAPS=TIMELINE.shots.slice(0,-1).map((s,i)=>{const n=TIMELINE.shots[i+1];return s.line?[s.vo_end+.08,n.line?n.vo_start:n.start]:null;}).filter(g=>g&&g[1]-g[0]>.6);
+function gapAt(t){for(const g of GAPS)if(t>=g[0]&&t<g[1])return {u:(t-g[0])/(g[1]-g[0]),g};return null;}
+/* ---------------- camera (world) ---------------- */
+const CAM=[ // [t0,dur,scale,cx,cy]
+ [S(7).start+.1,1.1,1.3,slotX(.5),600],
+ [W(7,'空位')+.05,1.0,1,960,540],
+ [S(8).start+.05,.8,1.42,slotX(.5),610],
+ [S(9).start+.1,.9,1.3,slotX(1),610],
+ [S(10).start+.1,.9,1.38,slotX(2.5),610],
+ [S(11).start+.02,.5,1.3,slotX(3.6),610],
+ [S(12).start+.05,.95,1,960,540],
+ [S(13).start+.05,.8,1.26,slotX(4.3),600],
+ [S(13).end-.55,.9,1,960,540],
+ [S(15).start+.1,1.6,1.06,960,560],
+ [S(16).start-.1,1.3,1,960+DEMO_OFF,540],
+ [S(17).start+.3,.9,1,960,540],
+ [S(18).start+.1,1.4,1.04,960,560]];
+// vertical: soften push-ins so the whole row stays inside the safe box (timings unchanged)
+CAM.forEach(k=>{k[2]=1+(k[2]-1)*.15;if(k[3]<960+DEMO_OFF/2)k[3]=960+(k[3]-960)*.3;});
+const FOLLOW=[[EV[2].t0,EV[2].t1+.3,1],[EV[3].t0,EV[3].t1+.3,3]];
+function camAt(t){let s=1,cx=960,cy=540;
+ for(const k of CAM){if(t<k[0])break;const e=eio((t-k[0])/k[1]);s=lerp(s,k[2],e);cx=lerp(cx,k[3],e);cy=lerp(cy,k[4],e);}
+ const gp=gapAt(t);if(gp)s*=1+.035*Math.sin(Math.PI*.5*gp.u)*(1-eio((gp.u-.75)/.25));
+ for(const f of FOLLOW){const w=win(t,f[0],f[1],.4);if(w>0){const fx=mainPose(f[2],t-.12).x;cx=lerp(cx,fx,w*.25);}}
+ return {s,cx,cy};}
+
+/* ---------------- main-row pose ---------------- */
+function mainPose(v,t){
+ const L=placeAt(t), Q=L.P[v], idx=Q.idx, seed=v*7+1;
+ let slideD=null;
+ if(Q.slide>0)slideD={y:-12*Q.slide,lean:7*Q.slide*Q.dir,squash:-.1*Q.slide,signLagX:-14*Q.slide,signTilt:-8*Q.slide,tailPhase:-14*Q.slide};
+ if(L.e&&v===L.e.v&&Q.fwd>0){const st=Math.sin(t*14);slideD={y:-8*Math.abs(st)*(Q.walk||0),lean:-5*Q.fwd*(Q.walk||0),eyes:'',tailPhase:10*st};}
+ let look=null;for(const l of LOOKS){if(l[2]===v&&t>=l[0]&&t<=l[1]){look=R.lookAt((t-l[0])/(l[1]-l[0]),l[3]);break;}}
+ // shot 12: everyone but 1 snaps round to stare, jaw dropped; 1 puffs a little
+ let stare=null;const su=R.local(t,STARE[0]+(v===1?0:idx*.05),STARE[1]-STARE[0]-(v===1?0:idx*.05));
+ if(su!=null){if(v===1)stare=R.puffChest(su);else{const w=eio(su/.18)*(1-eio((su-.85)/.15));
+  stare={headTurn:-w,headTilt:-5*w,eyes:w>.3?'wide':'',mouth:w>.3?'o':'',squash:.18*bump(c01(su/.25)),lean:-4*w};}}
+ const nd=v===4?R.local(t,NOD4[0],NOD4[1]):null;
+ const pf=v===6?R.local(t,PUFF6[0],PUFF6[1]):null;
+ const ch=R.local(t,CHEER0+idx*.06,1.1);
+ const rp=replayHop(v,idx,t);
+ const ru=(t-RUN0)/(RUN_D+.5);
+ let run=null;
+ if(ru<1){const k=c01(ru);run={x:runXs(t)[VALS.indexOf(v)]-slotX(VALS.indexOf(v)),y:-Math.abs(Math.sin(k*Math.PI*5))*34*(1-k),lean:-12*(1-k),squash:-.15*(1-k),eyes:'wide',headTurn:-1*(1-k)};}
+ else if(ru<1.35){const a=(ru-1)/.35;run={squash:.5*Math.sin(Math.PI*a)*(1-a*.5),lean:6*Math.sin(Math.PI*a)};}
+ const p=R.compose({x:slotX(idx)},R.idleBreath(t,seed),R.blinkAt(t,seed),look,stare,
+  nd!=null?{headTilt:9*bump(nd),squash:.15*bump(nd)}:null,pf!=null?R.puffChest(pf):null,
+  ch!=null?R.cheer(ch,2):null,rp,run,slideD,gapSettle(t,idx));
+ p.x=Q.x+(run&&run.x?run.x:0);p._fwd=Q.fwd;
+ p._z=Q.fwd>0?4:Q.slide>0?1:2;p._idx=idx;
+ return p;}
+function gapSettle(t,idx){const gp=gapAt(t);if(!gp)return null;const d=gp.g[1]-gp.g[0];const u=(t-gp.g[0]-idx*.05)/(d*.6);
+ if(u<=0||u>=1)return null;return {y:-14*Math.sin(Math.PI*u),squash:u<.15?.3*(u/.15):-.08*Math.sin(Math.PI*u),signLagY:-6*Math.sin(Math.PI*(u-.1)),eyes:'happy'};}
+function replayHop(v,idx,t){const s=RPstep(idx);if(idx===0)return null;const u=R.local(t,s-.1,.5);return u!=null?R.cheer(u,1):null;}
+
+function mainSign(v,t,idx,act,nZ){
+ let text='',state='idle',raise=1,flip=1;
+ const k=VALS.indexOf(v);
+ if(t>=flyEnd(k))text=String(v);
+ if(t<flyEnd(k))flip=0;
+ raise=1;
+ if(t>=W(7,'出列')-.6&&idx<Math.round(nZ))state='sorted';
+ if(act&&act[2]===v)state='active';
+ if(t>=CHEER0+idx*.06)state='sorted';
+ if(t>=RP0-.4&&t<S(15).end){state=idx<Math.floor(zoneN(t)+.5)?'sorted':'idle';}
+ const q=(t-FLIP0-idx*.12)/.45;
+ if(q>=0&&t>=flyEnd(k)){flip=Math.cos(Math.PI*c01(q));if(q>=.5)text=CH[v];}
+ return {signText:text||' ',signState:state,signRaise:raise,signFlip:flip===0?.02:flip,_noStick:t<flyEnd(k)};}
+
+/* ---------------- demo row ---------------- */
+function demoPose(v,t){const i=v-1,seed=v*13+5;let look=null,nod=null,bow=null;
+ if(i>=1){const t0=dLook(i);const u=R.local(t,t0,Math.min(.75,DSTEP*1.6));if(u!=null){look=R.lookAt(u,-1);
+   const nu=R.local(t,t0+.3,.3);if(nu!=null)nod={headTilt:8*Math.sin(Math.PI*nu),squash:.18*Math.sin(Math.PI*nu)};}}
+ const bu=R.local(t,BOW0+i*.04,.5);
+ if(bu!=null){const b=bump(bu);bow={squash:.35*b,headTilt:16*b,eyes:b>.3?'happy':'',signLagY:20*b};}
+ const ex=c01((t-BOW0-.45-i*.03)/.7);
+ const p=R.compose({x:slotX2(i)+eio(ex)*1500},R.idleBreath(t,seed),R.blinkAt(t,seed),look,nod,bow,
+  ex>0&&ex<1?{y:-Math.abs(Math.sin(ex*Math.PI*4))*30,lean:10,headTurn:1}:null);
+ p.signText=String(v);p.signState=t>=dGreen(i)?'sorted':'idle';
+ p._z=2;return p;}
+
+function applyMouse(m,p){R.pose(m.el,p);
+ const Pp=m.el.__rigParts;if(Pp&&Pp.arm){const fl=Math.abs(p.signFlip==null?1:p.signFlip);Pp.sign.setAttribute('visibility',fl<.08?'hidden':'visible');
+  Pp.arm.setAttribute('visibility',p._noStick?'hidden':'visible');}m.el.style.zIndex=p._z||2;const fw=p._fwd||0;
+ if(fw>0)m.el.style.transform+=' translate(0px,'+(70*fw).toFixed(1)+'px) scale('+(1+.12*fw).toFixed(3)+')';m.el.style.transformOrigin='160px 440px';m.sh.style.marginTop=(70*fw)+'px';
+ const s=R.shadow(p);m.sh.style.left=s.x+'px';m.sh.style.transform='scale('+s.scaleX.toFixed(3)+','+s.scaleY.toFixed(3)+')';m.sh.style.opacity=s.opacity;}
+
+const hlEls=[0,1].map(k=>{const d=document.createElement('div');d.className='hl '+(k?'cmp':'ins');$('hls').appendChild(d);return d;});
+function renderOutline(t,P){let cur=null,w=0;for(const o of OUTL){const ww=win(t,o[2],o[3],.18);if(ww>w){w=ww;cur=o;}}
+ hlEls.forEach((el,k)=>{if(!cur||w<.01){el.hidden=true;return;}el.hidden=false;const v=cur[k],p=P[v];
+  const pop=eback((t-cur[2])/.35);el.style.left=(p.x+19)+'px';el.style.opacity=w;
+  el.style.transform='scale('+(.85+.15*pop).toFixed(3)+')';});}
+
+/* ---------------- hook: hand of cards (shots 1-5) ---------------- */
+// Hook cards: 7 3 9 2 5 (5 is the card the hand is inserting in shot 1) + one spare in the hand for shot 6.
+const HV=[7,3,9,2,5];
+const HSUIT={7:'♠',3:'♥',9:'♣',2:'♦',5:'♥'};
+const cardEls=[];
+for(let k=0;k<6;k++){const d=document.createElement('div');d.className='card';d.innerHTML='<i></i><span></span>';$('cards').appendChild(d);cardEls.push(d);}
+// shot 3 sorting moves (insertion sort on 7 3 9 2 5): 3 lands on 「张」, 2 on 「找」, 5 on 「插」
+const HORD=[[7,3,9,2,5],[3,7,9,2,5],[2,3,7,9,5],[2,3,5,7,9]];
+const HMOV=[3,2,5], HD=.42, HLF=.75;
+const HE=[W(3,'张'),W(3,'找'),W(3,'插')].map((l,k)=>({v:HMOV[k],t0:l-HLF*HD,d:HD,land:l}));
+function handOrder(t){let o=HORD[0],act=null;
+ HE.forEach((e,k)=>{if(act)return;if(t>=e.t0+e.d)o=HORD[k+1];else if(t>=e.t0)act={e,u:(t-e.t0)/e.d,from:o,to:HORD[k+1]};});
+ return {o,act};}
+const INS0=S(1).vo_start, INS1=W(1,'扑克')-.06;            // shot 1: card 5 slides into the fan, lands on 「扑克」
+const HAND_REST=[730,1150];
+function hookCam(t){const K=[[0,S(1).end,1.07,960,590],[S(2).start,.45,1.22,960,560],[S(3).start,.001,1.5,960,560],
+  [S(4).start+.05,.6,1.04,960,560],[S(5).start+.1,1.3,1.0,1000,560],[S(6).start,.3,1,960,560]];
+ let s=1,cx=960,cy=600;for(const k of K){if(t<k[0])break;const e=k[1]<.01?1:(k===K[0]?(t-k[0])/k[1]:eio((t-k[0])/k[1]));s=lerp(s,k[2],c01(e));cx=lerp(cx,k[3],c01(e));cy=lerp(cy,k[4],c01(e));}
+ return {s:KH*(1+(s-1)*.35),cx,cy};}
+const fanPos=slot=>{const a=(slot-2)*11*Math.PI/180;return {x:960+560*Math.sin(a),y:1180-560*Math.cos(a),r:(slot-2)*11};};
+const rowPos=slot=>({x:960+(slot-2)*178,y:470,r:0});
+const BOUNCE=W(4,'对');
+// world-space (hook coords) layout of the 5 hook cards before they fly
+function hookCardW(v,t){const C=handOrder(t);const fb=eio((t-S(2).start-.05)/.55);   // fan → flat row
+ const at=slot=>{const f=fanPos(slot),r=rowPos(slot);return {x:lerp(f.x,r.x,fb),y:lerp(f.y,r.y,fb),r:lerp(f.r,r.r,fb)};};
+ let slot=C.o.indexOf(v),p=at(slot),sy=1,lift=0;
+ if(C.act){const a=C.act.from.indexOf(v),b=C.act.to.indexOf(v),u=C.act.u,pa=at(a),pb=at(b);
+  if(v===C.act.e.v){if(u<.2){p=pa;lift=-30*eo(u/.2);sy=1-.06*eo(u/.2);}
+   else if(u<HLF){const q=(u-.2)/(HLF-.2);p={x:lerp(pa.x,pb.x,eio(q)),y:lerp(pa.y,pb.y,eio(q)),r:0};lift=-30-170*Math.sin(Math.PI*q);p.r=-12*Math.sin(Math.PI*q);}
+   else{const q=(u-HLF)/(1-HLF);p=pb;sy=1-.14*Math.sin(Math.PI*q);}}
+  else{const q=c01((u-.2)/(HLF-.2));p={x:lerp(pa.x,pb.x,eio(q)),y:lerp(pa.y,pb.y,eio(q)),r:lerp(pa.r,pb.r,eio(q))};}}
+ // shot 1: card 5 travels from the hand into the end of the fan
+ if(v===5&&t<INS1+.25){const u=c01((t-INS0)/(INS1-INS0)),f=fanPos(4);
+  const hx=lerp(1480,1420,eo(t/INS0)),hy=lerp(860,700,eo(t/INS0));
+  if(t<INS0)p={x:hx,y:hy,r:28};else if(t<INS1){p={x:lerp(1420,f.x,eio(u)),y:lerp(700,f.y,eio(u))-90*Math.sin(Math.PI*u),r:lerp(28,f.r,eio(u))};}
+  else{const q=(t-INS1)/.25;sy=1-.12*Math.sin(Math.PI*c01(q));}}
+ // messy spread in shot 2, tidied while sorting in shot 3
+ const messy=fb*(1-eio((t-S(3).start-.1)/1.9));
+ p.r+=messy*((slot-2)*6+(slot%2?5:-4));p.y+=messy*(slot%2?24:-18);
+ const bk=(t-BOUNCE-slot*.06)/.45;if(bk>0&&bk<1){lift-=60*Math.sin(Math.PI*bk);sy*=bk<.15?.9:1.04;}
+ return {x:p.x,y:p.y+lift,r:p.r,sy};}
+function toScreen(p,hc){return {x:SX+(p.x-hc.cx)*hc.s,y:SYH+(p.y-hc.cy)*hc.s,s:hc.s};}
+// hand: holds card 5 in shot 1, picks each card in shot 3, tosses the spare card in shot 6
+const SPARE=[960+3*178,470];
+const ATTACH=[[ -1,INS1+.05,()=>null,'c5'],
+ ...HE.map(e=>[e.t0-.1,e.t0+e.d*.85,null,'c'+e.v])];
+function handTarget(key,t,hc){if(key==='spare'){const ps=toScreen({x:SPARE[0],y:SPARE[1]},hc);return ps;}
+ const v=+key.slice(1);const p=toScreen(hookCardW(v,t),hc);return p;}
+function handAt(t,hc){
+ for(const a of ATTACH)if(t>=a[0]&&t<=a[1]){const p=handTarget(a[3],t,hc);return {x:p.x,y:p.y,s:hc.s,grip:1};}
+ let prev=null,next=null;for(const a of ATTACH){if(a[1]<t)prev=a;else if(a[0]>t&&!next)next=a;}
+ const rest={x:HAND_REST[0],y:HAND_REST[1]};
+ if(prev&&next&&next[0]-prev[1]<.7){const a=handTarget(prev[3],prev[1],hc),b=handTarget(next[3],next[0],hc),k=eio((t-prev[1])/(next[0]-prev[1]));
+  return {x:lerp(a.x,b.x,k),y:lerp(a.y,b.y,k)-40*Math.sin(Math.PI*k),s:hc.s,grip:0};}
+ if(next&&next[0]-t<.4){const b=handTarget(next[3],next[0],hc),k=eio(1-(next[0]-t)/.4);return {x:lerp(rest.x,b.x,k),y:lerp(rest.y,b.y,k),s:hc.s,grip:0};}
+ if(prev&&t-prev[1]<.5){const a=handTarget(prev[3],prev[1],hc),k=eio((t-prev[1])/.5);return {x:lerp(a.x,rest.x,k),y:lerp(a.y,rest.y,k),s:hc.s,grip:0};}
+ return {x:rest.x,y:rest.y,s:hc.s,grip:0};}
+let lastSnap=null;
+function renderCards(t,P){
+ const show=t<flyEnd(5)+.05;$('cards').hidden=!show;const hOut=c01((t-S(4).start-.1)/.7);$('hand').style.display=hOut>=1?'none':'';$('mat').hidden=!(t<S(6).end);
+ $('mat').style.opacity=1-eio((t-RUN0+.15)/.5);
+ if(!show){return;}
+ const hc=hookCam(t);
+ $('mat').style.transform='translate('+SX+'px,'+SYH+'px) scale('+hc.s+') translate('+(-hc.cx)+'px,'+(-hc.cy)+'px)';
+ const sorted=HORD[3];
+ for(let k=0;k<6;k++){const el=cardEls[k];
+  // card k ends up on mouse VALS[k]; before that it is a hook card (k<5: sorted hand order), k=5 = spare in the hand
+  const hv=k<5?sorted[k]:null;
+  let base,sy=1;
+  if(hv!=null){const w=hookCardW(hv,t);base=toScreen(w,hc);base.r=w.r;sy=w.sy;}
+  else{base=toScreen({x:SPARE[0],y:SPARE[1]},hc);base.r=0;sy=eback((t-RUN0)/.4);}
+  let sx=base.x,syy=base.y,w=150*hc.s,h=210*hc.s,fs=96*hc.s,rot=base.r,op=1,flipX=1,label=hv!=null?hv:'',suit=hv!=null?HSUIT[hv]:'';
+  if(hv==null){op=c01((t-RUN0)/.25);w*=Math.max(.02,sy);h*=Math.max(.02,sy);sy=1;}
+  const fu=(t-flyStart(k))/FLY_D;
+  if(fu>0){const kk=eio(fu),v=VALS[k],pm=P[v],cam=camAt(t),tx=SX+(pm.x+38-cam.cx)*cam.s*KW,ty=SYW+(FLOOR-302-cam.cy)*cam.s*KW;
+   sx=lerp(sx,tx,kk);syy=lerp(syy,ty,kk)-160*Math.sin(Math.PI*c01(fu));w=lerp(w,128*cam.s*KW,kk);h=lerp(h,108*cam.s*KW,kk);fs=lerp(fs,74*cam.s*KW,kk);
+   rot=lerp(rot,0,kk)+5*Math.sin(Math.PI*c01(fu));flipX=Math.abs(Math.cos(Math.PI*c01(fu*1.6)));if(fu*1.6>=1)flipX=1;if(fu*1.6>=.5){label=v;suit='';}}
+  el.style.width=w+'px';el.style.height=h+'px';el.style.fontSize=fs+'px';el.style.borderRadius=(18*Math.min(1.3,w/128))+'px';
+  const sp=el.querySelector('span'),ic=el.querySelector('i');if(sp.textContent!==String(label))sp.textContent=String(label);
+  if(ic.textContent!==suit){ic.textContent=suit;ic.style.color=(suit==='♥'||suit==='♦')?'#d9483a':INK;}
+  ic.style.fontSize=(36*w/150)+'px';
+  el.style.zIndex=k;
+  el.style.transform='translate('+(sx-w/2).toFixed(1)+'px,'+(syy-h/2).toFixed(1)+'px) rotate('+rot.toFixed(2)+'deg) scale('+Math.max(.04,flipX).toFixed(3)+','+sy.toFixed(3)+')';
+  el.style.opacity=fu>=1?0:op;el.style.visibility=(flipX<.35||fu>=1||op<=0)?'hidden':'visible';}
+ // "click" snap flash on each landing
+ const snaps=[[INS1,5],...HE.map(e=>[e.land,e.v])];let sn=null;for(const s of snaps)if(t>=s[0]-.02&&t<s[0]+.32)sn=s;
+ const se=$('snap');if(sn){const p=toScreen(hookCardW(sn[1],t),hc),u=(t-sn[0])/.32;se.hidden=false;
+  se.style.transform='translate('+(p.x-110)+'px,'+(p.y-150)+'px) scale('+(hc.s*(.7+.6*eo(u)))+')';se.style.opacity=1-u;}else se.hidden=true;
+ // hand
+ const hd=handAt(t,hc);if(hOut>0){hd.x+=420*eio(hOut);hd.y+=520*eio(hOut);}const he=$('hand');
+ he.style.transform='translate('+(hd.x-90).toFixed(1)+'px,'+(hd.y+40*hd.s).toFixed(1)+'px) scale('+hd.s.toFixed(3)+') rotate('+(-8+6*Math.sin(t*2.3))+'deg)';
+}
+
+/* ---------------- hook peeker mouse (shots 4-5) ---------------- */
+const PK_IN=S(4).start+.3, PK_BLINK=W(4,'排序'), PK_LOOK=W(5,'电脑')-.15, PK_OUT=S(6).start+.15;
+function renderPeek(t){const el=$('peek');
+ const rise=eback((t-PK_IN)/.45)*(1-eio((t-PK_OUT)/.35));el.hidden=rise<=.001;if(el.hidden)return;
+ el.style.transform='translate(110px,'+(1460+330-360*rise).toFixed(1)+'px)';
+ const b=(t>=PK_BLINK&&t<PK_BLINK+.14)?bump((t-PK_BLINK)/.14):0;
+ const look=t>=PK_LOOK?eio((t-PK_LOOK)/.35):0;
+ R.pose(peekEl,R.compose({},R.idleBreath(t,3),{blink:b,headTurn:look-.35*(1-look),headTilt:14*look+4*Math.sin(t*3)*(1-look),x:30*eo(look),
+  eyes:t>=PK_LOOK+.2?'wide':'',mouth:t>=PK_LOOK+.2?'o':'smile',lean:12*look}));}
+
+/* ---------------- HUD labels ---------------- */
+function fadeEl(el,t,a,b,r){const w=win(t,a,b,r||.3);el.style.opacity=w;el.hidden=w<=0.001;return w;}
+const on=(t,tw)=>t>=tw-.08;
+const LABELS=[
+ [S(8).start+.2,S(8).end-.05,t=>'<b>2</b> 出列'+(on(t,W(8,'挪'))?' · <em>5</em> 往右挪':'')+(on(t,W(8,'插'))?' · 插入':'')],
+ [S(9).start+.15,W(9,'2 比 4')-.1,t=>'<b>4</b> 出列'+(on(t,W(9,'挪'))?' · <em>5</em> 往右挪':'')],
+ [W(9,'2 比 4')-.1,S(9).end-.05,t=>'<em>2</em> &lt; <b>4</b>'+(on(t,W(9,'插'))?' → 插这儿':'')],
+ [S(10).start+.15,S(10).end-.05,t=>'<b>6</b> &gt; <em>5</em>'+(on(t,W(10,'不动'))?' → 不动':'')],
+ [S(11).start+.15,S(12).end-.05,t=>{let n=0;for(const sh of EV[2].shifts)if(t>=sh.land)n++;return '<b>1</b> 出列 · 往右挪 <b>'+n+'</b> 只';}],
+ [S(13).start+.15,S(13).end-.05,t=>{const g=EV[3].shifts.map(sh=>on(t,sh.land)?'<em>'+sh.v+'</em>':'<s>'+sh.v+'</s>');
+   return '<b>3</b> 出列 · 右挪 '+g.join(' ')+(on(t,W(13,'插'))?' → 插在 2 后':'');}],
+ [RP0-.1,S(15).end-.05,()=>'左边 <g>一直是排好的</g>'],
+ [W(16,'谁')-.1,S(16).end-.05,()=>'本来就排好 右挪 <em>0</em> 次']];
+const dingRays=[];for(let i=0;i<10;i++){const d=document.createElement('div');d.className='ray';$('ding').appendChild(d);dingRays.push(d);}
+
+function render(t){
+ t=clamp(t,0,TOTAL);
+ $('bar').style.width=(t/TOTAL*1080)+'px';
+ let line='',sw=0;for(const s of TIMELINE.shots){for(const c of (s.subs||[])){if(t>=c.t0&&t<c.t1){line=c.text;sw=Math.min(c01((t-c.t0)/.08),c01((c.t1-t)/.08));}}}
+ const sub=$('sub');sub.textContent=line;sub.hidden=!line;sub.style.opacity=Math.max(sw,.02);sub.style.transform='translateX(-50%)';
+ const cam=camAt(t);
+ blobEls.forEach((el,i)=>{const b=BLOBS[i];el.style.transform='translate('+(Math.sin(t/b[4]*2)*24)+'px,'+(Math.cos(t/b[4]*1.6)*18)+'px) scale('+(1+.06*Math.sin(t*6.28/b[4]))+')';el.style.opacity=.75+.25*Math.sin(t*6.28/b[4]+i);});
+ $('bg').style.transform='translate('+(-(cam.cx-960)*.08)+'px,'+(-(cam.cy-540)*.25)+'px) scale('+(1+(cam.s-1)*.25)+')';
+ $('world').style.transform='translate('+SX+'px,'+SYW+'px) scale('+cam.s*KW+') translate('+(-cam.cx)+'px,'+(-cam.cy)+'px)';
+ const act=activeAt(t),nZ=zoneN(t);
+ const P={};
+ VALS.forEach(v=>{const p=mainPose(v,t);Object.assign(p,mainSign(v,t,p._idx,act,nZ));P[v]=p;applyMouse(mice[v],p);});
+ [1,2,3,4,5,6].forEach(v=>applyMouse(demo[v],demoPose(v,t)));
+ renderCards(t,P);
+ renderPeek(t);
+ renderOutline(t,P);
+ const z=$('zone'),zv=nZ>.02&&t<S(16).start+.8;z.hidden=!zv;z.style.left=(slotX(0)-100)+'px';z.style.width=Math.max(0,nZ*DX+10)+'px';
+ z.style.opacity=c01(nZ*2)*(1-c01((t-S(16).start)/.6));
+ const zl=$('zlab');zl.hidden=z.hidden;zl.style.opacity=z.style.opacity;
+ zl.style.transform='translate('+(SX+(slotX(0)-82-cam.cx)*cam.s*KW)+'px,'+(SYW+(852-cam.cy)*cam.s*KW)+'px)';
+ const n2=zone2N(t),z2=$('zone2');z2.hidden=n2<.02||t>S(17).start+.6;z2.style.left=(slotX2(0)-100)+'px';z2.style.width=Math.max(0,n2*DX+10)+'px';
+ z2.style.opacity=1-c01((t-S(17).start)/.5);
+ const zl2=$('zlab2');zl2.hidden=z2.hidden;zl2.style.opacity=z2.style.opacity;
+ zl2.style.transform='translate('+(SX+(slotX2(0)-82-cam.cx)*cam.s*KW)+'px,'+(SYW+(852-cam.cy)*cam.s*KW)+'px)';
+ const ar=$('arrow');if(act){const w=win(t,act[0],act[1],.25),Q=P[act[2]];ar.hidden=false;ar.style.opacity=w;
+  ar.style.transform='translate('+(Q.x+19)+'px,'+(FLOOR-356+Math.sin(t*6)*4)+'px) scale('+(.6+.4*eo(w))+')';}else ar.hidden=true;
+ const ck=$('check');ck.hidden=t<CHECK6||t>S(10).end;ck.style.left=(P[6].x+120)+'px';ck.style.top=(FLOOR-330)+'px';
+ ck.style.opacity=1-c01((t-S(10).end+.3)/.3);ck.style.transform='scale('+eback((t-CHECK6)/.4)+') rotate('+(-12*(1-eo((t-CHECK6)/.5)))+'deg)';
+ // shot 14 "ding": rays burst above the row
+ const du=(t-CHEER0-.05)/.7,dg=$('ding');dg.hidden=!(du>0&&du<1);
+ if(!dg.hidden){dg.style.transform='translate('+(SX+(960-cam.cx)*cam.s*KW)+'px,'+(SYW+(300-cam.cy)*cam.s*KW)+'px) scale('+(cam.s*KW).toFixed(3)+')';
+  dingRays.forEach((r,i)=>{const a=i*36;r.style.transform='rotate('+a+'deg) translateY('+(-60-200*eo(du))+'px) scaleY('+(1-du)+')';r.style.opacity=1-du;});}
+ // title (shots 4-5), rules (shot 7), end card (shot 18)
+ const tw=fadeEl($('title'),t,W(4,'插入')-.15,S(6).start+.35,.3);$('title').style.transform='translateY('+(1-eo(tw))*30+'px)';
+ $('title').querySelector('u').style.transform='scaleX('+eo((t-W(4,'排序'))/.5)+')';
+ const lg=$('legend');const lw=(t>=S(6).end?c01((t-S(6).end)/.4):0)*c01((1.12-cam.s)/.08)*(1-c01((t-S(18).start)/.4));lg.style.display=lw<=.001?'none':'';lg.style.opacity=lw;
+ fadeEl($('rules'),t,S(7).start+.2,S(7).end-.05,.3);
+ const chipT=[W(7,'出列'),W(7,'出列'),W(7,'空位')];
+ [...$('rules').children].forEach((c,i)=>{const k=(t-chipT[i]+.1)/.4;c.style.opacity=c01(k*2);c.style.transform='translateY('+(1-eback(k))*-40+'px) scale('+(.85+.15*eback(k))+')';});
+ const ew=fadeEl($('endcard'),t,W(18,'你'),TOTAL+1,.45);$('endcard').style.transform='translateX(-50%) translateY('+(1-eo(ew))*-50+'px)';
+ const cmp=$('cmp');let cw=0,html='';for(const L of LABELS){const w=win(t,L[0],L[1],.22);if(w>cw){cw=w;html=L[2](t);}}
+ cmp.innerHTML=html;cmp.hidden=cw<=.001;cmp.style.opacity=cw;cmp.style.transform='translateY('+(1-eo(cw))*24+'px)';
+ const aw=win(t,S(8).start+.2,S(15).end-.05,.3),arr=$('arr');arr.hidden=aw<=.001;arr.style.opacity=aw;
+ if(aw>0){const o=orderAt(t);arr.innerHTML='[ '+o.map(v=>act&&act[2]===v?'<b>'+v+'</b>':v).join(', ')+' ]';}
+}
+window.__sfx=()=>({click:[...HE.map(e=>e.land)],ding:[CHEER0+.05]});
+window.__state=t=>{t=clamp(Number(t)||0,0,TOTAL);
+ const hand=handOrder(t).o.slice();
+ if(t>=S(16).start&&t<S(17).end)return {order:[1,2,3,4,5,6],row:'sorted-demo',swaps:0,hand};
+ return {order:orderAt(t),hand};};
+let stopped=false,t0=null;
+function loop(now){if(stopped)return;if(t0===null)t0=now;const t=(now-t0)/1000;render(t);if(t<TOTAL)requestAnimationFrame(loop);}
+window.seek=function(t){stopped=true;render(Number(t)||0);};
+render(0);requestAnimationFrame(loop);
+})();
+
+</script>
+</body>
+</html>

@@ -58,3 +58,21 @@
 所有新片只出竖屏 1080×1920（9:16），B 站、抖音、视频号、小红书通用。平台 UI 遮挡区取多家来源中最严的值：上 200px（状态栏、关注/推荐切换）、下 460px（账号名、文案、进度条）、右 190px（点赞评论分享列）、左 60px 缓冲。字幕和关键信息只放在 x 60–890、y 200–1460 的安全框里，字幕底边不低于 1440px。各平台 UI 会改版，数值是起点。
 
 来源：[竖屏安全区预算表](https://www.databrush.com/article.php?id=571)（抖音实测，下 461px、右 194px）、[TikTok 安全区指南 2026](https://brandeal.ai/zh/blog/tiktok-safe-zone-guide)、[抖音/视频号封面安全区](https://jiangren.com.au/learn/ai-image/gpt-image-2-douyin-tiktok)。渲染脚本默认竖屏，旧横屏样片用 `VIDEO_SIZE=1920x1080` 重渲。
+
+## 字幕（2026-11-30 起）
+
+短视频字幕的原则是省空间、提阅读速度、不添乱。
+
+- **去掉** 。，、；：。停顿处用一个空格，或者在停顿处切成下一张字幕卡。
+- **保留** ？！…（语气、未说完）、《》“”（片名、引用）、·（外文名）、—（打断、转折）。
+- **竖屏每张卡一行**，不超过 14 个字，在停顿处断开。一句话太长就拆成连续几张卡，每张只在自己那段话念的时候显示，不出现第三行。
+- 字幕卡由 `scripts/subtitles.py` 按逐字时间戳生成，写进 `timeline.json` 每镜的 `subs`；动画只读 `subs`，不直接显示旁白原文 `line`。
+- 避开会被播放器当成标签或转义的字符：`< > \`。
+
+来源：[中文字幕格式规范（优达学城字幕组）](https://github.com/udacity-china-translation/srt-translation-2017-07-Vanhesling/blob/master/tools/%E4%B8%AD%E6%96%87%E5%AD%97%E5%B9%95%E6%A0%BC%E5%BC%8F%E8%A7%84%E8%8C%83.md)（行中不留逗号、行尾不留句号、逗号用空格代替）、[中文字幕风格表（Taption，参照 Netflix 指南）](https://www.taption.com/blog/zh-CN/traditional-chinese-subtitle-style-guide-zh-CN)（不用句号、9:16 单行 12 字左右）。
+
+## 响度（2026-11-30 起）
+
+国内平台都没有公开响度规范，业内通行做法是整片 -16 LUFS 左右、真峰值不超过 -1 dBTP。导出 MP4 时用 ffmpeg `loudnorm=I=-16:TP=-1.5:LRA=11` 做两遍规范化。样片 01 v4.4.1 实测 -22.3 LUFS，偏小。
+
+来源：[流媒体响度归一化技术参考](https://mazufa.com/zh/loudness-reference)（国内平台未公布规范）、EBU R128 / ITU-R BS.1770。
