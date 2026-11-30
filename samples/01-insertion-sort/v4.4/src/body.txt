@@ -1,0 +1,33 @@
+<div id="stage">
+ <div id="bg" class="abs"><div id="dots"></div></div>
+ <div id="world" class="abs">
+  <div id="floor"></div>
+  <div id="zone" class="zone"></div>
+  <div id="zone2" class="zone"></div>
+  <div id="hls"></div>
+  <div id="shadows"></div>
+  <div id="mice"></div>
+  <div id="mice2"></div>
+  <div id="arrow"><div></div></div>
+  <div id="check">✓</div>
+ </div>
+ <div id="cards" class="abs"></div>
+ <div id="hud" class="abs" style="width:1920px;height:1080px">
+  <div id="title">插入排序<u></u></div>
+  <div id="rules">
+   <div class="chip">① <b>出列</b></div>
+   <div class="chip">② 比它大的 → <b>往右挪</b></div>
+   <div class="chip">③ <b>插进空位</b></div>
+  </div>
+  <div id="legend">
+   <div><span style="background:#ffe2cc;border-color:#ff7a2f"></span>正在插入</div>
+   <div><span style="background:#d7f0d9;border-color:#3f9a5f"></span>已排好</div>
+   <div><span style="background:#fffaf0;border-color:#3b2a5e"></span>还没轮到</div>
+  </div>
+  <div id="zlab">已排好</div><div id="zlab2">已排好</div>
+  <div id="cmp"></div><div id="arr"></div>
+  <div id="endcard"><h2>插入排序</h2><p>左边一直排好，新来的找位置插进去</p></div>
+  <div id="sub"></div>
+  <div id="bar"></div>
+ </div>
+</div>
