@@ -28,6 +28,13 @@ const EXPECTED_END = {
 (async () => {
   const [html, timelinePath, outDir] = process.argv.slice(2);
   const { shots, total } = JSON.parse(fs.readFileSync(timelinePath, "utf8"));
+  // Per-sample override: expected_end.json next to timeline.json ({"shot": [...order]}).
+  const expPath = path.join(path.dirname(timelinePath), "expected_end.json");
+  if (fs.existsSync(expPath)) {
+    const ov = JSON.parse(fs.readFileSync(expPath, "utf8"));
+    for (const k of Object.keys(EXPECTED_END)) delete EXPECTED_END[k];
+    Object.assign(EXPECTED_END, ov);
+  }
   fs.mkdirSync(outDir, { recursive: true });
 
   const browser = await puppeteer.launch({ executablePath: CHROME, headless: true });

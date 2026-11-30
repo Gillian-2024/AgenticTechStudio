@@ -23,11 +23,11 @@
 |---|---|
 | 11-24 | 立项；核对 MGA 数据集（[调研](research/mga-dataset.md)）、选定代码渲染路线（[调研](research/video-generation-paths.md)）；筛出 1,021 条 AI/CS 故事，选「插入排序」做首条样片（[筛选](research/mga-story-samples.md)） |
 | 11-26 | 样片 01 迭代到 v3（[样片](samples/01-insertion-sort/README.md)）；沉淀讲解、配音节拍、角色骨架三个 skill 和验收脚本 |
-| 11-30 | 新增开头钩子 skill `hook-pacing` 与节奏检查脚本；v4 剧本和配音过检（句间停顿 0.8 秒 → 0.3 秒） |
+| 11-30 | 新增开头钩子 skill `hook-pacing` 与节奏检查脚本；样片 01 v4.3 定稿：开头第一句抛反差、段落间留气口、加音效和封面，成片可在线看（[看片](samples/01-insertion-sort/README.md)） |
 
 正在进行：
 
-- [ ] 样片 01 v4：剧本与配音已过节奏检查，动画制作中
+- [ ] 知识准确性与课程体系：说法核对、简化清单、课程地图
 - [ ] 技术练习：自己在服务器上搭一条加密隧道，弄懂路由与加密原理
 - [ ] 速通补齐必要的技术基础
 
@@ -38,7 +38,7 @@
 | 素材 | 从 MGA 筛出 AI/CS 故事 | 候选故事 | `scripts/filter_mga_stories.py` |
 | 剧本 | 重写故事、核对事实（用程序把算法跑一遍）；开头 3 秒抛出认知反差 | `script-vN.md` 分镜表 | `concept-explainer`、`hook-pacing` skill |
 | 配音 | 配音先行，按实际时长排时间线，带逐字时间戳 | `timeline.json`、`voiceover.m4a` | `scripts/build_timeline.py`、`voice-beat-sync` skill |
-| 动画 | 代码渲染 HTML 动画，动作踩在词上 | `index.html`（确定性 `seek(t)`） | `character-rig` skill、[动画质量规范](research/motion-quality-spec.md) |
+| 动画 | 代码渲染 HTML 动画，动作踩在词上；配音效与封面 | `index.html`（确定性 `seek(t)`） | `character-rig` skill、[动画质量规范](research/motion-quality-spec.md) |
 | 验收 | 由动画以外的角色检查：状态、字幕、节拍、节奏、截图 | `qa-report.json` | `scripts/qa_check.js`、`scripts/pacing_report.py`、`scripts/keyframes.js` |
 | 导出 | 逐帧截图 + ffmpeg 合成 | MP4 | `scripts/render_frames.js` |
 
@@ -68,4 +68,4 @@ assets/              可复用角色（mouse-rig）与配音节拍工具
 samples/             样片（剧本、动画、配音）
 ```
 
-成片 MP4 不进仓库，可按样片 README 的命令自行渲染。
+每条样片的定稿 MP4 放在样片目录里，可直接在线观看；中间版本不进仓库，可按样片 README 的命令自行渲染。

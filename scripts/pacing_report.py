@@ -6,7 +6,8 @@ Usage:
 Hook vs body comes from each shot's "segment" field (written by build_timeline.py
 --hook-shots). Older timelines without it fall back to --hook-end seconds
 (default 15). Visual-only shots ("silent") count toward span but not voice, and
-gaps around them are intended, so they are not checked. The hook uses stricter thresholds. Prints PASS / FAIL per check.
+gaps around them are intended, so they are not checked. Part breaths
+(--breath-after) are also intended and skipped. The hook uses stricter thresholds. Prints PASS / FAIL per check.
 """
 
 import argparse
@@ -31,7 +32,7 @@ def segment(label, shots, rules):
     span = shots[-1]["end"] - shots[0]["start"]
     voiced = sum(s["vo_end"] - s["vo_start"] for s in shots)
     pairs = [(a, b) for a, b in zip(shots, shots[1:])
-             if not a.get("silent") and not b.get("silent")]
+             if not a.get("silent") and not b.get("silent") and not a.get("breath_after")]
     gaps = [b["vo_start"] - a["vo_end"] for a, b in pairs]
     silent = sum(1 for s in shots if s.get("silent"))
     if silent:
