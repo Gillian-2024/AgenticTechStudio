@@ -2,11 +2,13 @@
 
 拿开源数据集里的现成故事当剧本，让 AI 从剧本一路做到成片，产出一组面向小白、有趣的 AI / 计算机科普短视频。主打一个全 AI Native 流程的跑通（决策记录见 [ADR-0002](decisions/0002-ai-native-pipeline-as-core.md)）。
 
-**样片 01：插入排序**（48 秒，点封面直接看）
+**样片 01：插入排序**（48 秒）
 
-[![样片 01 封面：插入排序](samples/01-insertion-sort/v4.4/cover.png)](samples/01-insertion-sort/v4.4/insertion-sort-v4.4.1.mp4)
+![样片 01 片段预览（无声）](samples/01-insertion-sort/v4.4/preview.gif)
 
-▶ [播放成片](samples/01-insertion-sort/v4.4/insertion-sort-v4.4.1.mp4) · [制作过程](samples/01-insertion-sort/README.md)
+<!-- PLAYER: 有声完整版播放器，待替换为 GitHub 上传后的 user-attachments 链接 -->
+
+[下载完整 MP4](samples/01-insertion-sort/v4.4/insertion-sort-v4.4.1.mp4) · [制作过程](samples/01-insertion-sort/README.md)
 
 ## 在做什么
 
@@ -113,4 +115,4 @@ assets/              可复用角色（mouse-rig）与配音节拍工具
 samples/             样片（剧本、动画、配音）
 ```
 
-每条样片的定稿 MP4 放在样片目录里，可直接在线观看；中间版本不进仓库，可按样片 README 的命令自行渲染。
+每条样片的定稿 MP4 放在样片目录里，README 顶部有预览动图和播放器；中间版本不进仓库，可按样片 README 的命令自行渲染。

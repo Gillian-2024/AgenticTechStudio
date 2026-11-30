@@ -2,9 +2,11 @@
 
 当前定稿：**v4.4.1**（48 秒，18 个镜头）。
 
-[![封面](v4.4/cover.png)](v4.4/insertion-sort-v4.4.1.mp4)
+![片段预览（无声）](v4.4/preview.gif)
 
-▶ [点这里直接看成片](v4.4/insertion-sort-v4.4.1.mp4)（MP4，8 MB，GitHub 页面内可播放）
+<!-- PLAYER -->
+
+[下载完整 MP4](v4.4/insertion-sort-v4.4.1.mp4)（8 MB）· [封面](v4.4/cover.png)
 
 ## 迭代记录
 
@@ -20,7 +22,7 @@
 
 ## 自己渲染一遍
 
-想直接看的话，点上面的链接就行，不用自己渲染。
+想直接看的话，用上面的播放器或下载 MP4，不用自己渲染。
 
 ```bash
 npm init -y && npm i puppeteer-core   # 另需 Google Chrome 与 ffmpeg
