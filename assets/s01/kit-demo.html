@@ -1,0 +1,113 @@
+<meta charset="utf-8">
+<title>S01 角色素材包</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:#2a2238;font-family:"PingFang SC","Hiragino Sans GB",sans-serif}
+#stage{position:relative;width:1920px;height:1560px;background:#f8ecd6;overflow:hidden}
+h1{position:absolute;left:40px;top:18px;font-size:38px;color:#3b2a5e}
+.cell{position:absolute;border-radius:20px;background:#fffaf0;border:4px solid #e3cfae;overflow:hidden}
+.lab{position:absolute;left:16px;top:10px;font-size:22px;font-weight:700;color:#3b2a5e;z-index:5}
+.m{position:absolute;width:0;height:0}
+.floor{position:absolute;left:0;right:0;bottom:0;background:#ecc58f;border-top:5px solid #d9a86c}
+</style>
+<div id="stage"><h1>S01 角色素材包 · kit.js</h1></div>
+<script src="../characters/mouse-rig.js"></script>
+<script src="kit.js"></script>
+<script>
+(function(){
+const K=S01Kit,stage=document.getElementById('stage');
+// cell(x,y,w,h,label,floorH) → returns fn(mx,my) that creates a mount at cell-local point
+function cell(x,y,w,h,lab,fl){const d=document.createElement('div');d.className='cell';Object.assign(d.style,{left:x+'px',top:y+'px',width:w+'px',height:h+'px'});
+ d.innerHTML=(fl?'<div class="floor" style="height:'+fl+'px"></div>':'')+'<div class="lab">'+lab+'</div>';stage.appendChild(d);
+ return (mx,my)=>{const m=document.createElement('div');m.className='m';m.style.left=mx+'px';m.style.top=my+'px';d.appendChild(m);return m;};}
+function mount(at,html){at.innerHTML=html;return at.firstChild;}
+const R=[]; // renderers fn(t)
+let n=0;const id=()=>'k'+(n++);
+
+// 1. 比特
+const c1=cell(30,80,900,330,'比特：门牌信封挎包 / 换门牌签 / 信装入信封',40);
+[['10.0.0.7','tcp',0],['93.184.216.34','udp',1],['','',2],['192.168.1.2','tcp',3]].forEach((a,i)=>{
+ const el=mount(c1(110+i*225,290),K.bit.svg(id(),{scale:.62,body:['#c7bfd6','#d6b896','#b4c3d6','#dcbccb'][i]}));
+ R.push(t=>{const u=K.local(t%3,0.4,2.2);let ex={};
+  if(i===2)ex={flap:u==null?0:K.ease.bump(u),letter:'tcp',letterOut:0};
+  if(i===3)ex={flap:1,letterOut:u==null?0:.55*K.ease.bump(u)};
+  K.bit.pose(el,K.compose({tag:a[0],letter:a[1]||'none'},ex,MouseRig.idleBreath(t,i),MouseRig.blinkAt(t,i),i===1?MouseRig.cheer(K.local(t%3,.5,1.1)||0,2):null));});
+});
+// 2. 城堡
+const c2=cell(950,80,940,330,'城堡：小城堡「你家」 / 大城堡挂旗（文字可设）',40);
+const home=mount(c2(130,290),K.castle.svg(id(),{kind:'home',scale:.75}));
+const homeG=mount(c2(330,290),K.castle.svg(id(),{kind:'home',scale:.6}));
+const site=mount(c2(560,290),K.castle.svg(id(),{kind:'site',scale:.55}));
+const site2=mount(c2(800,290),K.castle.svg(id(),{kind:'site',scale:.4}));
+R.push(t=>{K.castle.pose(home,{});K.castle.pose(homeG,{state:'gray'});K.castle.pose(site,{flagWave:t});K.castle.pose(site2,{flagText:'example.com',flagWave:t+1,state:'focus'});});
+
+// 3. 门 + 门卫
+const c3=cell(30,430,1240,370,'门 + 门卫（路由器）：转向 / 多行路标 / 换贴门牌签（E03）',40);
+const g1=mount(c3(230,330),K.gate.svg(id(),{scale:.78}));
+const g2=mount(c3(640,330),K.gate.svg(id(),{scale:.78}));
+const g3=mount(c3(1030,330),K.gate.svg(id(),{scale:.78}));
+R.push(t=>{const i0=K.idle(t,1),i1=K.idle(t,2),i2=K.idle(t,3);
+ K.gate.pose(g1,K.compose({signLines:['10.* → 左门','93.* → 右门']},i0));
+ K.gate.pose(g2,K.compose({state:'focus',signLines:['10.* → 村东','93.* → 大路','192.* → 你家','其他 → 上游'],signHi:1},i1,K.gate.swingTo(K.local(t%3,.3,1)||1,0,1)));
+ K.gate.pose(g3,K.compose({},i2,K.gate.retag(.62,'192.168.1.2','203.0.113.5'),{signLines:['内 → 外','换签']}));});
+
+// 4. 猫头鹰
+const c4=cell(1290,430,600,370,'猫头鹰（DNS）三只同大：待机 / 翻电话簿',40);
+const owls=[0,1,2].map(i=>mount(c4(105+i*195,330),K.owl.svg(id(),{scale:.72,body:['#d6b896','#c7bfd6','#d6c79c'][i]})));
+R.push(t=>{owls.forEach((o,i)=>{const u=i===0?0:i===1?.6:.5;
+ K.owl.pose(o,K.compose({},K.idle(t,10+i),i?K.owl.lookup(u):null,i===2?{pageL:'example.com',pageR:'93.184.216.34',bookOpen:1}:null,i===1?{pageL:'shop.example',pageR:'?'}:null));});});
+
+// 5. 收发员
+const c5=cell(30,820,1240,360,'收发员（城堡里，不上路）：乌龟 TCP / 兔子 UDP · 盖章 / 信装进门牌信封',30);
+const tc=mount(c5(160,330),K.clerk.svg(id(),{kind:'tcp',scale:.82}));
+const tc2=mount(c5(420,330),K.clerk.svg(id(),{kind:'tcp',scale:.82}));
+const rb=mount(c5(690,330),K.clerk.svg(id(),{kind:'udp',scale:.82}));
+const L1=mount(c5(880,240),K.letter.svg(id(),{scale:.9}));
+const L2=mount(c5(880,330),K.letter.svg(id(),{scale:.9}));
+const E1=mount(c5(1040,250),K.envelope.svg(id(),{scale:.9}));
+const E2=mount(c5(1170,250),K.envelope.svg(id(),{scale:.9}));
+R.push(t=>{K.clerk.pose(tc,K.compose({},K.idle(t,20),K.clerk.stamp(.2)));
+ K.clerk.pose(tc2,K.compose({letterText:'#1'},K.idle(t,21),K.clerk.stamp(.5)));
+ K.clerk.pose(rb,K.compose({stamped:true,earFlop:Math.sin(t*3)*.5},K.idle(t,22)));
+ K.letter.pose(L1,{stamp:'tcp',text:'#1'});K.letter.pose(L2,{stamp:'udp'});
+ K.envelope.pose(E1,{tag:'93.184.216.34',letter:'tcp',flap:1,letterOut:.5});
+ K.envelope.pose(E2,{tag:'10.0.0.7',letter:'udp'});});
+
+// 6. 锁匠 + 锁 + 钥匙
+const c6=cell(1290,820,600,360,'锁匠（TLS）· 锁开合 · 两把钥匙 · 上锁信封',30);
+const ls=mount(c6(110,330),K.locksmith.svg(id(),{scale:.82}));
+const lk1=mount(c6(270,150),K.lock.svg(id(),{scale:1.1}));
+const lk2=mount(c6(350,150),K.lock.svg(id(),{scale:1.1}));
+const lk3=mount(c6(430,150),K.lock.svg(id(),{scale:1.1}));
+const k1=mount(c6(300,210),K.key.svg(id(),{kind:'round',scale:.8}));
+const k2=mount(c6(430,210),K.key.svg(id(),{kind:'square',scale:.8}));
+const E3=mount(c6(330,320),K.envelope.svg(id(),{scale:.75}));
+const E4=mount(c6(500,320),K.envelope.svg(id(),{scale:.75}));
+R.push(t=>{K.locksmith.pose(ls,K.compose({lockOpen:.0},K.idle(t,30),{keyTurn:.5}));
+ K.lock.pose(lk1,{open:0});K.lock.pose(lk2,{open:1});K.lock.pose(lk3,{open:0,state:'ok'});
+ K.key.pose(k1,{});K.key.pose(k2,{});
+ K.envelope.pose(E3,{tag:'93.184.216.34',letter:'tcp',lock:'closed',lockState:'ok'});
+ K.envelope.pose(E4,{tag:'93.184.216.34',letter:'tcp',lock:'open',envState:'bad'});});
+
+// 7. 背景件
+const c7=cell(30,1200,1860,330,'背景：村子 / 篱笆 / 道路（可生长、可沿路取点）',0);
+const roadA=mount(c7(0,0),K.road.svg(id()));
+const roadB=mount(c7(0,0),K.road.svg(id()));
+const roadC=mount(c7(0,0),K.road.svg(id()));
+const v1=mount(c7(230,250),K.village.svg(id(),{houses:3}));
+const v2=mount(c7(1560,250),K.village.svg(id(),{houses:4}));
+const v3=mount(c7(1170,140),K.village.svg(id(),{houses:2,fence:false}));
+const gv=mount(c7(880,270),K.gate.svg(id(),{scale:.55,sign:false}));
+const fe=mount(c7(470,320),K.fence.svg(id(),{width:200}));
+const fe2=mount(c7(1240,140),K.fence.svg(id(),{width:120}));
+const walker=mount(c7(0,0),K.bit.svg(id(),{scale:.32}));
+R.push(t=>{const A={from:[400,230],to:[760,250],bend:-30},B={from:[960,260],to:[1400,240],bend:40},Cc={from:[960,250],to:[1100,160],bend:-20};
+ K.road.pose(roadA,A);K.road.pose(roadB,Object.assign({progress:.4+.6*((t%3)/3),state:'focus'},B));K.road.pose(roadC,Object.assign({state:'gray'},Cc));
+ K.village.pose(v1,{label:'村子 A'});K.village.pose(v2,{label:'村子 B',state:'focus'});K.village.pose(v3,{label:'村子 C',state:'gray'});
+ K.gate.pose(gv,{});K.fence.pose(fe,{});K.fence.pose(fe2,{state:'gray'});
+ const pt=K.road.at(A,.55);K.bit.pose(walker,K.compose({x:pt.x,y:0,tag:'10.0.0.7',letter:'tcp'},MouseRig.idleBreath(t,9)));walker.parentNode.style.top=pt.y+'px';});
+
+window.seek=t=>{t=Number(t)||0;R.forEach(f=>f(t));};
+window.seek(0);
+})();
+</script>

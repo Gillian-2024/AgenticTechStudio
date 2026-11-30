@@ -5,7 +5,7 @@ description: Use when adding acting characters (e.g. the sign-holding mouse) to 
 
 # Character Rig
 
-Reusable characters live in `assets/characters/`. Reference implementation: `mouse-rig.js` (global `MouseRig`), demo `mouse-rig-demo.html` (one looping cell per action, `window.seek(t)`). Source of the acting: `samples/01-insertion-sort/v2/index.html`.
+Reusable characters live in `assets/characters/`. Reference implementation: `mouse-rig.js` (global `MouseRig`), demo `mouse-rig-demo.html` (one looping cell per action, `window.seek(t)`). Source of the acting: `samples/01-insertion-sort/v4.4/src/main.js` (earlier versions are in git history).
 
 Principle: a character is a **pure pose evaluator**. `pose(t) = base + Σ action deltas(u)`, applied once per frame. No state between frames, no `Date.now`, no `Math.random`.
 
