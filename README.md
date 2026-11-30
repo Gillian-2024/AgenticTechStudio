@@ -41,36 +41,40 @@
 
 ```mermaid
 flowchart TB
-    subgraph L1["① 课程层（按季做一次）"]
+    subgraph L1["① 课程规划 · 每季一次"]
         direction LR
-        A1["知识点清单<br/>132 个"] --> A3["知识点 × 素材<br/>现成/迁移/缺失"]
-        A2["MGA 抽样<br/>5,709 条故事"] --> A3
-        A3 --> A4["课程地图<br/>13 季"] --> A5["季大纲<br/>钩子·比喻·术语"] --> A6["大纲事实核对<br/>RFC 等一手来源"]
+        A1["列知识点<br/><small>132 个</small>"] --> A3["对照素材<br/><small>现成 / 迁移 / 缺失</small>"]
+        A2["抽样 MGA<br/><small>5,709 条故事</small>"] --> A3
+        A3 --> A4["排课程地图<br/><small>13 季</small>"]
+        A4 --> A5["写季大纲<br/><small>钩子 · 比喻 · 术语</small>"]
+        A5 --> A6["核对大纲<br/><small>RFC 等一手来源</small>"]
     end
 
-    subgraph L2["② 剧本与配音"]
+    subgraph L2["② 剧本与配音 · 每集一次"]
         direction LR
-        B1["剧本<br/>hook-pacing"] --> G1{"准确性关卡<br/>fact-gate"}
-        G1 -- "⚠️ 改措辞" --> B1
-        G1 -- "✅" --> B2["配音时间线"] --> G2{"节奏检查"}
-        G2 -- "不过" --> B1
+        B1["写剧本<br/><small>hook-pacing</small>"] --> C1{"准确吗？<br/><small>fact-gate</small>"}
+        C1 -- "否：改措辞" --> B1
+        C1 -- "是" --> B2["生成配音<br/><small>build_timeline.py</small>"]
+        B2 --> C2{"节奏达标？<br/><small>pacing_report.py</small>"}
+        C2 -- "否" --> B1
     end
 
-    subgraph L3["③ 画面与发布"]
+    subgraph L3["③ 画面与发布 · 每集一次"]
         direction LR
-        B3["动画<br/>character-rig"] --> B4["音效 + 封面"] --> G3{"验收<br/>非动画角色"}
-        G3 -- "缺陷·修一轮" --> B3
-        G3 -- "通过" --> B5["导出 MP4"] --> B6{"人工看片"}
-        B6 -- "微调" --> B3
-        B6 -- "定稿" --> B7["发布"]
+        D1["做动画<br/><small>character-rig</small>"] --> D2["配音效与封面"]
+        D2 --> C3{"验收通过？<br/><small>非动画角色查</small>"}
+        C3 -- "否：修一轮" --> D1
+        C3 -- "是" --> D3["导出 MP4"]
+        D3 --> C4{"人工审视频<br/><small>满意吗？</small>"}
+        C4 -- "否：微调" --> D1
+        C4 -- "是" --> D4["发布"]
     end
 
-    L1 -- "大纲定稿" --> L2
-    L2 -- "节奏通过" --> L3
-    L3 -. "踩坑写回 skill" .-> L2
+    L1 ==>|大纲定稿| L2
+    L2 ==>|节奏达标| L3
 ```
 
-> 回退规则：准确性关卡修一轮仍有 ❌，退回季大纲重想；验收只修一轮；每轮踩到的坑写回 skill 和验收清单。
+> 图外规则：准确性关卡修一轮仍不过，退回季大纲重想；验收只修一轮；每集踩到的坑写回对应 skill 和验收清单。
 
 | 环节 | 做什么 | 产物 | 工具 |
 |---|---|---|---|
