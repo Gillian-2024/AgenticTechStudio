@@ -16,7 +16,7 @@ https://github.com/user-attachments/assets/d10df2fb-7a2c-4e20-aaba-bd4314350cec
 |---|---|
 | 样片 01「插入排序」 | ✅ 定稿，可在线看 |
 | 课程地图 | ✅ 13 季、100 集（[地图](curriculum/map.md)） |
-| 第一季「计算机网络」 | 🟡 8 集剧本已过复核和人审，E06/E07 小修中；共用角色素材包已做好，接下来 8 集并行做动画（[大纲](curriculum/s01-network/outline.md)） |
+| 第一季「计算机网络」 | 🟡 8 集剧本定稿；共用角色素材包已做好；8 集正在并行做动画（[大纲](curriculum/s01-network/outline.md)） |
 | 第二季起 | ⏳ 未开始 |
 | 技术练习：自建加密隧道，弄懂路由与加密原理 | ⏳ 未开始 |
 | 速通补齐必要的技术基础 | ⏳ 未开始 |
@@ -28,6 +28,28 @@ https://github.com/user-attachments/assets/d10df2fb-7a2c-4e20-aaba-bd4314350cec
 **画面**：动画全部由代码渲染（HTML/SVG），配音先行，动作踩在念到的字上。选这条路的理由见 [视频生成路线调研](research/video-generation-paths.md)。
 
 **质量**：写的和查的永远不是同一个 Agent。剧本里每条事实说法都要对照一手来源（RFC、官方文档、教材）核实，再让一个 Agent 扮演小白复述，抓出容易误解的地方。
+
+## 角色 Agent：怎么分工的
+
+角色不是凭空定的，参照了两套成熟的分工：
+
+- **传统动画流水线**：前期（编剧、分镜、角色设计）→ 中期（原画、动画）→ 后期（合成、音效、渲染导出），各环节之间设检查和导演审片。
+- **教育节目的「CTW 模式」**：《芝麻街》创作团队提出的做法，制作人和学科专家一起定课程大纲，片子播出前先拿给目标观众测试看不看得懂（形成性研究）。
+
+两套分工里，凡是规则固定的环节交给脚本，凡是人要拍板的环节留给人，剩下需要判断的才设成 Agent。再按「最小必要」筛：一个职责要单独成为 Agent，必须是「查别人的产出」，或者「必须在隔离的信息下工作」，否则就合并或交给脚本。
+
+| 传统分工 | 这里谁来做 | 为什么单独成角色 |
+|---|---|---|
+| 编剧 + 分镜 | 编剧 Agent | 产出方。剧本和分镜表是同一份文件，没必要拆 |
+| 学科顾问 | 复核员 Agent | 查编剧的产出；写的人不能查自己 |
+| 观众测试（CTW 形成性研究） | 小白测试员 Agent | 只能看旁白和画面两列，读过资料的角色测不出小白会怎么误解 |
+| 角色设计 + 原画 + 动画 + 音效 + 合成 | 动画师 Agent（每集一个新的） | 产出方。代码渲染里这几样共用一套时间线和画面代码，拆开反而要来回交接 |
+| 检查 / 质检 | 验收员 Agent | 查动画师的产出 |
+| 配音、节奏检查、渲染导出 | 脚本 | 规则固定，不需要判断 |
+| 制片（派活、汇总、提交） | 主会话 | 编排者，不产出内容 |
+| 导演审片 | 人 | 大纲、剧本、成片三处拍板 |
+
+角色定义在 [`.claude/agents/`](.claude/agents/)。协同方式：主会话按流水线派 Agent，能并行的并行（第一季 8 集同时开工，每集一个动画师、一个验收员）；产出方和检查方只通过文件交接，互相看不到对方的推理过程；人审通过飞书任务发出，带一键跳转链接，等待期间流水线继续做不依赖这次审核的工作。
 
 ## 流水线
 
@@ -75,7 +97,7 @@ flowchart TB
     class A2,S1,D3,D4 script
 ```
 
-> **蓝色 = Agent，橙色 = 人审，灰色虚线 = 脚本或主会话。** 固定角色 Agent 定义在 [`.claude/agents/`](.claude/agents/)：编剧、复核员、小白测试员、动画师、验收员；写的和查的永远不是同一个 Agent。主会话负责编排：派 Agent、汇总、提交，需要人审时发一条带一键跳转链接的审核任务（[做法](docs/review-tasks.md)）。
+> **蓝色 = Agent，橙色 = 人审，灰色虚线 = 脚本或主会话。** 角色分工见上一节；人审任务的写法见 [docs/review-tasks.md](docs/review-tasks.md)。
 >
 > 图外规则：准确性关卡修一轮仍不过，退回季大纲重想；验收只修一轮；每集踩到的坑写回对应 skill 和验收清单。
 
@@ -97,7 +119,7 @@ flowchart TB
 |---|---|
 | 11-24 | 立项；调研 MGA 数据集和视频生成路线，选定代码渲染；筛出首批 AI/CS 故事，选「插入排序」做样片（[MGA](research/mga-dataset.md)、[路线](research/video-generation-paths.md)、[筛选](research/mga-story-samples.md)） |
 | 11-26 | 样片 01 迭代到 v3；沉淀讲解、配音节拍、角色骨架三个 skill 和验收脚本 |
-| 11-30 | 样片 01 定稿（钩子、气口、音效、封面）；改为课程先行：132 个知识点、MGA 全量抽样对照、13 季课程地图；第一季 8 集剧本过事实复核和小白测试；新增 `hook-pacing`、`fact-gate` 两个 skill 和五个固定角色 Agent；人审接入任务清单（[知识点](research/curriculum-topics.md)、[抽样](research/mga-sampling.md)、[对照表](research/mga-topic-coverage.md)） |
+| 11-30 | 样片 01 定稿（钩子、气口、音效、封面）；改为课程先行：132 个知识点、MGA 全量抽样对照、13 季课程地图；第一季 8 集剧本过事实复核和小白测试；新增 `hook-pacing`、`fact-gate` 两个 skill；参照传统动画分工和 CTW 模式定义五个角色 Agent，第一季 8 集并行开工做动画；人审接入任务清单（[知识点](research/curriculum-topics.md)、[抽样](research/mga-sampling.md)、[对照表](research/mga-topic-coverage.md)） |
 
 ## 想自己做一遍，可以怎么做
 
@@ -106,6 +128,11 @@ flowchart TB
 - 论文：[Reformulation for Pretraining Data Augmentation](https://arxiv.org/abs/2502.04235)（ICLR 2026）
 - 数据集：[ByteDance-Seed/mga-fineweb-edu](https://huggingface.co/datasets/ByteDance-Seed/mga-fineweb-edu)（原名 MAGACorpus，ODC-By 许可）
 - 筛选故事样本：`pip install pyarrow`，从数据集下载 parquet 分片，运行 `python scripts/filter_mga_stories.py <分片>.parquet --out picks.jsonl`
+
+## 参考
+
+- 动画流水线分工：[The Animation School: Careers in Animation](https://theanimationschool.co.za/blog/careers-in-animation)、[Short Film Central: Animation Production Pipeline](https://www.shortfilmcentral.com/what-is-the-animation-production-pipeline)
+- CTW 模式：[Wikipedia: Sesame Street research](https://en.wikipedia.org/wiki/Sesame_Street_research)、[The First Year of Sesame Street: The Formative Research（ERIC）](https://files.eric.ed.gov/fulltext/ED047822.pdf)
 
 ## 数据署名
 
