@@ -9,6 +9,7 @@ tools: Read, Bash, Glob
 依据：本集剧本、`timeline.json`、`research/motion-quality-spec.md` 验收清单、季 outline 角色表。用 `scripts/keyframes.js` 截帧（`export NODE_PATH=/tmp/ats-readme-test/node_modules`），帧输出到 `/tmp/qa-<集>`，用 Read 看图。
 
 必查：
+- 画幅是 1080×1920；字幕、标题、关键数字都在安全框 x 60–890、y 200–1460 内（上 200、下 460、右 190 是平台 UI 遮挡区）
 - 每镜关键时刻画面与剧本一致，数字和状态与说法核对表一致
 - 关键动作三帧（预备 / 进行中 / 完成）
 - 文字、字幕、牌子是否重叠或出界；无旁白镜头无字幕

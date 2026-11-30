@@ -16,15 +16,16 @@ https://github.com/user-attachments/assets/d10df2fb-7a2c-4e20-aaba-bd4314350cec
 |---|---|
 | 样片 01「插入排序」 | ✅ 定稿，可在线看 |
 | 课程地图 | ✅ 13 季、100 集（[地图](curriculum/map.md)） |
-| 第一季「计算机网络」 | 🟡 8 集剧本定稿；共用角色素材包已做好；8 集正在并行做动画（[大纲](curriculum/s01-network/outline.md)） |
-| 第二季起 | ⏳ 未开始 |
+| 第一季「计算机网络」 | 🟡 8 集剧本定稿，季末番外剧本在写；8 集正在并行做竖屏动画（[大纲](curriculum/s01-network/outline.md)） |
+| 第二季「程序设计」 | 🟡 大纲待人审（[大纲](curriculum/s02-programming/outline.md)） |
+| 第三季起 | ⏳ 未开始 |
 | 技术练习：自建加密隧道，弄懂路由与加密原理 | ⏳ 未开始 |
 
 ## 怎么做的
 
 **内容**：先按计算机学科排出课程（参照 ACM/IEEE CS2023），再到字节跳动 Seed 开源的 MGA 数据集里按知识点找现成的故事和比喻。MGA 里有大量把技术知识改写成冒险故事的文本，但原文也有错，只当素材用，不直接当剧本（[ADR-0003](decisions/0003-curriculum-first.md)）。
 
-**画面**：动画全部由代码渲染（HTML/SVG），配音先行，动作踩在念到的字上。选这条路的理由见 [视频生成路线调研](research/video-generation-paths.md)。
+**画面**：动画全部由代码渲染（HTML/SVG），配音先行，动作踩在念到的字上。从第一季起只出竖屏 1080×1920，B 站、抖音、视频号、小红书通用。选这条路的理由见 [视频生成路线调研](research/video-generation-paths.md)。
 
 **质量**：写的和查的永远不是同一个 Agent。剧本里每条事实说法都要对照一手来源（RFC、官方文档、教材）核实，再让一个 Agent 扮演小白复述，抓出容易误解的地方。
 
@@ -118,7 +119,7 @@ flowchart TB
 |---|---|
 | 11-24 | 立项；调研 MGA 数据集和视频生成路线，选定代码渲染；筛出首批 AI/CS 故事，选「插入排序」做样片（[MGA](research/mga-dataset.md)、[路线](research/video-generation-paths.md)、[筛选](research/mga-story-samples.md)） |
 | 11-26 | 样片 01 迭代到 v3；沉淀讲解、配音节拍、角色骨架三个 skill 和验收脚本 |
-| 11-30 | 样片 01 定稿（钩子、气口、音效、封面）；改为课程先行：132 个知识点、MGA 全量抽样对照、13 季课程地图；第一季 8 集剧本过事实复核和小白测试；新增 `hook-pacing`、`fact-gate` 两个 skill；参照传统动画分工和 CTW 模式定义五个角色 Agent，第一季 8 集并行开工做动画；人审接入任务清单（[知识点](research/curriculum-topics.md)、[抽样](research/mga-sampling.md)、[对照表](research/mga-topic-coverage.md)） |
+| 11-30 | 样片 01 定稿（钩子、气口、音效、封面）；改为课程先行：132 个知识点、MGA 全量抽样对照、13 季课程地图；第一季 8 集剧本过事实复核和小白测试；新增 `hook-pacing`、`fact-gate` 两个 skill；参照传统动画分工和 CTW 模式定义五个角色 Agent，第一季 8 集并行开工做动画；人审接入任务清单；改为只出竖屏；第二季「程序设计」大纲完成（[知识点](research/curriculum-topics.md)、[抽样](research/mga-sampling.md)、[对照表](research/mga-topic-coverage.md)） |
 
 ## 想自己做一遍，可以怎么做
 

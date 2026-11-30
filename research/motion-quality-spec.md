@@ -52,3 +52,9 @@
 5. 判缺陷前先对照 `timeline.json`：截图落在镜头之间的转场里时，元素滑出画面属于正常离场，不算缺陷。（样片 01 v3 曾把转场误判为「队伍跑偏」）
 6. 验收由动画 Agent 以外的角色执行，并截满清单要求的时刻，不只抽几帧。（样片 01 v2、v3 中，动画 Agent 自检都漏掉了缺陷）
 7. 节奏检查：`python scripts/pacing_report.py <timeline.json>` 输出首句起声、句间停顿、语速、人声占比，对照 hook-pacing §2。
+
+## 画幅（2026-11-30 起）
+
+所有新片只出竖屏 1080×1920（9:16），B 站、抖音、视频号、小红书通用。平台 UI 遮挡区取多家来源中最严的值：上 200px（状态栏、关注/推荐切换）、下 460px（账号名、文案、进度条）、右 190px（点赞评论分享列）、左 60px 缓冲。字幕和关键信息只放在 x 60–890、y 200–1460 的安全框里，字幕底边不低于 1440px。各平台 UI 会改版，数值是起点。
+
+来源：[竖屏安全区预算表](https://www.databrush.com/article.php?id=571)（抖音实测，下 461px、右 194px）、[TikTok 安全区指南 2026](https://brandeal.ai/zh/blog/tiktok-safe-zone-guide)、[抖音/视频号封面安全区](https://jiangren.com.au/learn/ai-image/gpt-image-2-douyin-tiktok)。渲染脚本默认竖屏，旧横屏样片用 `VIDEO_SIZE=1920x1080` 重渲。

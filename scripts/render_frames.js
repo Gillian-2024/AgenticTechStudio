@@ -6,6 +6,8 @@
 const path = require("path");
 const fs = require("fs");
 const puppeteer = require("puppeteer-core");
+// Canvas size: vertical 1080x1920 by default (all platforms take 9:16). VIDEO_SIZE=1920x1080 for old landscape samples.
+const [W, H] = (process.env.VIDEO_SIZE || "1080x1920").split("x").map(Number);
 
 const CHROME =
   process.env.CHROME_PATH ||
@@ -20,10 +22,10 @@ async function main() {
   const browser = await puppeteer.launch({
     executablePath: CHROME,
     headless: true,
-    args: ["--window-size=1920,1080", "--hide-scrollbars"],
+    args: [`--window-size=${W},${H}`, "--hide-scrollbars"],
   });
   const page = await browser.newPage();
-  await page.setViewport({ width: 1920, height: 1080, deviceScaleFactor: 1 });
+  await page.setViewport({ width: W, height: H, deviceScaleFactor: 1 });
   await page.goto("file://" + path.resolve(html), { waitUntil: "load" });
 
   if (!(await page.evaluate(() => typeof window.seek === "function"))) {
@@ -36,7 +38,7 @@ async function main() {
     // Let layout and CSS settle for the seeked state.
     await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => r())));
     const file = path.join(outDir, `f${String(i).padStart(5, "0")}.png`);
-    await page.screenshot({ path: file, clip: { x: 0, y: 0, width: 1920, height: 1080 } });
+    await page.screenshot({ path: file, clip: { x: 0, y: 0, width: W, height: H } });
   }
   await browser.close();
   console.log(`captured ${total} frames to ${outDir}`);

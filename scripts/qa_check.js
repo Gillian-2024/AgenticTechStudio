@@ -10,6 +10,8 @@
 const fs = require("fs");
 const path = require("path");
 const puppeteer = require("puppeteer-core");
+// Canvas size: vertical 1080x1920 by default (all platforms take 9:16). VIDEO_SIZE=1920x1080 for old landscape samples.
+const [W, H] = (process.env.VIDEO_SIZE || "1080x1920").split("x").map(Number);
 
 const CHROME =
   process.env.CHROME_PATH ||
@@ -42,7 +44,7 @@ const EXPECTED_END = {
   const errors = [];
   page.on("pageerror", (e) => errors.push(String(e)));
   page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
-  await page.setViewport({ width: 1920, height: 1080 });
+  await page.setViewport({ width: W, height: H });
   await page.goto("file://" + path.resolve(html), { waitUntil: "load" });
 
   const seek = async (t) => {
