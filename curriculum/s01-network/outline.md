@@ -244,6 +244,7 @@
 | HTTPS | HTTP Secure | 用 TLS 加密后的 HTTP |
 | TLS | Transport Layer Security | 给通信加密并验证对方身份的协议 |
 | 证书 | certificate | 证明「这个网站确实是它自称的那个」的电子文件 |
+| 分层 | layering | 一层包一层、每层只管一件事：门牌信封（IP）在外，盖乌龟章的信（TCP）在中，锁住的内容（TLS）在里（SP 用） |
 
 ## 出处
 
