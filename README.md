@@ -45,38 +45,47 @@ https://github.com/user-attachments/assets/d10df2fb-7a2c-4e20-aaba-bd4314350cec
 flowchart TB
     subgraph L1["① 课程规划 · 每季一次"]
         direction LR
-        A1["列知识点<br/><small>132 个</small>"] --> A3["对照素材<br/><small>现成 / 迁移 / 缺失</small>"]
-        A2["抽样 MGA<br/><small>5,709 条故事</small>"] --> A3
-        A3 --> A4["排课程地图<br/><small>13 季</small>"]
-        A4 --> A5["写季大纲<br/><small>钩子 · 比喻 · 术语</small>"]
-        A5 --> A6["核对大纲<br/><small>RFC 等一手来源</small>"]
+        A1["列知识点<br/><small>临时 Agent</small>"] --> A3["对照素材<br/><small>临时 Agent</small>"]
+        A2["抽样 MGA<br/><small>脚本</small>"] --> A3
+        A3 --> A4["排课程地图<br/><small>临时 Agent</small>"]
+        A4 --> A5["写季大纲<br/><small>临时 Agent</small>"]
+        A5 --> A6["核对大纲<br/><small>复核员 Agent</small>"]
+        A6 --> H1{"人审大纲"}
+        H1 -- "否" --> A5
     end
 
-    subgraph L2["② 剧本与配音 · 每集一次"]
+    subgraph L2["② 剧本 · 每集一次"]
         direction LR
-        B1["写剧本<br/><small>screenwriter</small>"] --> C1{"准确吗？<br/><small>fact-reviewer + novice-tester</small>"}
-        C1 -- "否：改措辞" --> B1
-        C1 -- "是" --> B2["生成配音<br/><small>build_timeline.py</small>"]
-        B2 --> C2{"节奏达标？<br/><small>pacing_report.py</small>"}
-        C2 -- "否" --> B1
+        B1["写剧本<br/><small>编剧 Agent</small>"] --> S1["配音 + 节奏检查<br/><small>脚本</small>"]
+        S1 -- "不达标" --> B1
+        S1 --> C1{"准确吗？讲得懂吗？<br/><small>复核员 Agent<br/>小白测试员 Agent</small>"}
+        C1 -- "否：修一轮" --> B1
+        C1 -- "是" --> H2{"人审剧本"}
+        H2 -- "否" --> B1
     end
 
     subgraph L3["③ 画面与发布 · 每集一次"]
         direction LR
-        D1["做动画<br/><small>animator</small>"] --> D2["配音效与封面"]
-        D2 --> C3{"验收通过？<br/><small>qa-inspector</small>"}
+        D1["做动画、音效、封面<br/><small>动画师 Agent</small>"] --> C3{"验收通过？<br/><small>验收员 Agent</small>"}
         C3 -- "否：修一轮" --> D1
-        C3 -- "是" --> D3["导出 MP4"]
-        D3 --> C4{"人工审视频<br/><small>审核任务</small>"}
-        C4 -- "否：微调" --> D1
-        C4 -- "是" --> D4["发布"]
+        C3 -- "是" --> D3["导出 MP4<br/><small>脚本</small>"]
+        D3 --> H3{"人审视频"}
+        H3 -- "否：微调" --> D1
+        H3 -- "是" --> D4["发布<br/><small>主会话</small>"]
     end
 
-    L1 ==>|大纲定稿| L2
-    L2 ==>|节奏达标| L3
+    L1 ==>|大纲通过| L2
+    L2 ==>|剧本通过| L3
+
+    classDef agent fill:#e3edff,stroke:#3b6fd8,color:#1b2a4a
+    classDef human fill:#ffe9c7,stroke:#e08a00,stroke-width:2px,color:#4a2c00
+    classDef script fill:#f1f1f1,stroke:#999,stroke-dasharray:4 3,color:#333
+    class A1,A3,A4,A5,A6,B1,C1,D1,C3 agent
+    class H1,H2,H3 human
+    class A2,S1,D3,D4 script
 ```
 
-> 小字是负责的角色（定义在 `.claude/agents/`）或脚本；写的和查的永远不是同一个角色。主会话负责派活、汇总、提交，需要人审的环节发审核任务，带一键跳转链接（[做法](docs/review-tasks.md)）。
+> **蓝色 = Agent，橙色 = 人审，灰色虚线 = 脚本或主会话。** 固定角色 Agent 定义在 [`.claude/agents/`](.claude/agents/)：编剧、复核员、小白测试员、动画师、验收员；写的和查的永远不是同一个 Agent。主会话负责编排：派 Agent、汇总、提交，需要人审时发一条带一键跳转链接的审核任务（[做法](docs/review-tasks.md)）。
 >
 > 图外规则：准确性关卡修一轮仍不过，退回季大纲重想；验收只修一轮；每集踩到的坑写回对应 skill 和验收清单。
 
