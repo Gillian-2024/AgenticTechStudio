@@ -79,7 +79,10 @@ flowchart TB
 
     subgraph L3["③ 画面与发布 · 每集一次"]
         direction LR
-        D1["做动画、音效、封面<br/><small>动画师 Agent</small>"] --> C3{"验收通过？<br/><small>验收员 Agent</small>"}
+        D0["逐镜静帧自查<br/><small>动画师 Agent</small>"] --> D1["做动画、音效、封面<br/><small>动画师 Agent</small>"]
+        D1 --> P3{"抽帧把关<br/><small>主会话</small>"}
+        P3 -- "共性问题：先改规则" --> D0
+        P3 -- "过" --> C3{"验收通过？<br/><small>验收员 Agent</small>"}
         C3 -- "否：修一轮" --> D1
         C3 -- "是" --> D3["导出 MP4<br/><small>脚本</small>"]
         D3 --> H3{"人审视频"}
@@ -94,14 +97,19 @@ flowchart TB
     classDef agent fill:#e3edff,stroke:#3b6fd8,color:#1b2a4a
     classDef human fill:#ffe9c7,stroke:#e08a00,stroke-width:2px,color:#4a2c00
     classDef script fill:#f1f1f1,stroke:#999,stroke-dasharray:4 3,color:#333
-    class A1,A3,A4,A5,A6,B1,C1,D1,C3 agent
+    class A1,A3,A4,A5,A6,B1,C1,D0,D1,C3 agent
     class H1,H2,H3,H4 human
-    class A2,S1,D3,D4 script
+    class A2,S1,D3,D4,P3 script
 ```
 
 > **蓝色 = Agent，橙色 = 人审，灰色虚线 = 脚本或主会话。** 角色分工见上一节；人审任务的写法见 [docs/review-tasks.md](docs/review-tasks.md)。
 >
 > 图外规则：准确性关卡修一轮仍不过，退回季大纲重想；验收只修一轮；每集踩到的坑写回对应 skill 和验收清单。
+>
+> 画面三条（第一季返工后定下，参考 [代码 MV 制作 SOP](references/code-mv-sop.md)）：
+> - **静帧先行**：动画师每写完一镜，截起始、中段、关键词三帧自查，镜头平移的结束帧单独看；全部镜头过了才渲视频。拼图只用当前版本的帧。
+> - **抽帧把关在修复轮之前**：一批成片出来，主会话先用 `scripts/contact_sheet.js` 每集抽 12 帧看一遍。多集共有的问题（如构图）先改动画师规则再统一返工，不交给验收员逐集挑；只有单集问题才进入验收和修复轮。
+> - **先修根因再加装饰**：共性问题先找根因、定规则，再逐集改。
 
 各环节用到的工具：
 
@@ -112,7 +120,7 @@ flowchart TB
 | 准确性 | 说法逐条核对一手来源，标比喻边界和简化；独立审查 + 小白复述 | 剧本内四张表 | `fact-gate` skill |
 | 配音 | 配音先行，按实际时长排时间线，带逐字时间戳 | `timeline.json`、`voiceover.m4a` | `scripts/build_timeline.py`、`scripts/pacing_report.py`、`voice-beat-sync` skill |
 | 动画 | 代码渲染 HTML 动画，动作踩在词上；配音效与封面 | `index.html`（确定性 `seek(t)`） | `character-rig` skill、[动画质量规范](research/motion-quality-spec.md) |
-| 验收 | 验收员 Agent 截帧检查状态、字幕、节拍、瑕疵 | 缺陷清单 | `scripts/qa_check.js`、`scripts/keyframes.js` |
+| 验收 | 主会话先抽帧把关；验收员 Agent 截帧检查状态、字幕、节拍、瑕疵 | 联系表、缺陷清单 | `scripts/contact_sheet.js`、`scripts/qa_check.js`、`scripts/frame_audit.js`、`scripts/keyframes.js` |
 | 导出 | 逐帧截图 + ffmpeg 合成，嵌入封面，整条音轨固定增益到 -16 LUFS | MP4 | `scripts/render_frames.js`、`scripts/export_mp4.sh` |
 | 发布 | 四个平台的个人号没有官方上传接口，出发布包后人工发 | `publish.md`（四平台标题、简介、标签）+ 成片 + 封面 | `scripts/publish_pack.py` |
 
