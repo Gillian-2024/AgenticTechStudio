@@ -7,3 +7,4 @@ frames*/
 out/
 .DS_Store
 __pycache__/
+assets/music/*.mp3
