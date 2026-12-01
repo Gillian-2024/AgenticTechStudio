@@ -113,7 +113,7 @@ flowchart TB
 | 配音 | 配音先行，按实际时长排时间线，带逐字时间戳 | `timeline.json`、`voiceover.m4a` | `scripts/build_timeline.py`、`scripts/pacing_report.py`、`voice-beat-sync` skill |
 | 动画 | 代码渲染 HTML 动画，动作踩在词上；配音效与封面 | `index.html`（确定性 `seek(t)`） | `character-rig` skill、[动画质量规范](research/motion-quality-spec.md) |
 | 验收 | 验收员 Agent 截帧检查状态、字幕、节拍、瑕疵 | 缺陷清单 | `scripts/qa_check.js`、`scripts/keyframes.js` |
-| 导出 | 逐帧截图 + ffmpeg 合成，嵌入封面 | MP4 | `scripts/render_frames.js` |
+| 导出 | 逐帧截图 + ffmpeg 合成，嵌入封面，整条音轨固定增益到 -16 LUFS | MP4 | `scripts/render_frames.js`、`scripts/export_mp4.sh` |
 | 发布 | 四个平台的个人号没有官方上传接口，出发布包后人工发 | `publish.md`（四平台标题、简介、标签）+ 成片 + 封面 | `scripts/publish_pack.py` |
 
 ## 做了什么
