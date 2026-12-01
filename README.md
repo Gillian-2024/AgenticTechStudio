@@ -83,7 +83,8 @@ flowchart TB
         C3 -- "是" --> D3["导出 MP4<br/><small>脚本</small>"]
         D3 --> H3{"人审视频"}
         H3 -- "否：微调" --> D1
-        H3 -- "是" --> D4["发布<br/><small>主会话</small>"]
+        H3 -- "是" --> D4["出发布包<br/><small>脚本</small>"]
+        D4 --> H4["四平台手动发布<br/><small>人</small>"]
     end
 
     L1 ==>|大纲通过| L2
@@ -93,7 +94,7 @@ flowchart TB
     classDef human fill:#ffe9c7,stroke:#e08a00,stroke-width:2px,color:#4a2c00
     classDef script fill:#f1f1f1,stroke:#999,stroke-dasharray:4 3,color:#333
     class A1,A3,A4,A5,A6,B1,C1,D1,C3 agent
-    class H1,H2,H3 human
+    class H1,H2,H3,H4 human
     class A2,S1,D3,D4 script
 ```
 
@@ -119,7 +120,7 @@ flowchart TB
 |---|---|
 | 11-24 | 立项；调研 MGA 数据集和视频生成路线，选定代码渲染；筛出首批 AI/CS 故事，选「插入排序」做样片（[MGA](research/mga-dataset.md)、[路线](research/video-generation-paths.md)、[筛选](research/mga-story-samples.md)） |
 | 11-26 | 样片 01 迭代到 v3；沉淀讲解、配音节拍、角色骨架三个 skill 和验收脚本 |
-| 12-01 | 样片 01 竖屏版定稿：字幕去标点并按语音分卡，画面居中、地板不再随镜头上下浮动，修掉镜头切换时的抖动；新增逐帧排版检查脚本 `frame_audit.js` |
+| 12-01 | 样片 01 竖屏版定稿：字幕去标点并按语音分卡，画面居中、地板不再随镜头上下浮动，修掉镜头切换时的抖动；新增逐帧排版检查脚本 `frame_audit.js`；四个平台的个人号都没有官方发布接口，改为每集出发布包（`publish_pack.py`：成片、封面、四平台文案），人手动发 |
 | 11-30 | 样片 01 定稿（钩子、气口、音效、封面）；改为课程先行：132 个知识点、MGA 全量抽样对照、13 季课程地图；第一季 8 集剧本过事实复核和小白测试；新增 `hook-pacing`、`fact-gate` 两个 skill；参照传统动画分工和 CTW 模式定义五个角色 Agent，第一季 8 集并行开工做动画；人审接入任务清单；改为只出竖屏；第二季「程序设计」大纲完成（[知识点](research/curriculum-topics.md)、[抽样](research/mga-sampling.md)、[对照表](research/mga-topic-coverage.md)） |
 
 ## 想自己做一遍，可以怎么做
