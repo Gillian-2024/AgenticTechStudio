@@ -17,12 +17,14 @@
 |---|---|
 | 样片 01「插入排序」 | ✅ 定稿，可在线看 |
 | 课程地图 | ✅ 13 季、100 集（[地图](curriculum/map.md)） |
-| 第一季「计算机网络」 | 🟡 8 集 + 番外竖屏动画全部出片，待人审（[大纲](curriculum/s01-network/outline.md)） |
+| 第一季「计算机网络」 | ✅ 8 集 + 番外定稿；🟡 导览、总结两集在做（[大纲](curriculum/s01-network/outline.md)） |
 | 第二季「程序设计」 | 🟡 大纲待人审（[大纲](curriculum/s02-programming/outline.md)） |
 | 第三季起 | ⏳ 未开始 |
 | 技术练习：自建加密隧道，弄懂路由与加密原理 | ⏳ 未开始 |
 
 ## 怎么做的
+
+**每季结构**：导览 → 正片 8 集 → 番外 → 总结。导览由主角比特自我介绍，讲清每个角色代表什么、这一季能学到哪 8 样；总结是比特翻「送信相册」，按集闪回正片原画面、配一张重点卡，中间停两次让观众自己先想，最后给一张可截图的全季知识卡（[ADR-0004](decisions/0004-season-guide-and-recap.md)）。
 
 **内容**：先按计算机学科排出课程（参照 ACM/IEEE CS2023），再到字节跳动 Seed 开源的 MGA 数据集里按知识点找现成的故事和比喻。MGA 里有大量把技术知识改写成冒险故事的文本，但原文也有错，只当素材用，不直接当剧本（[ADR-0003](decisions/0003-curriculum-first.md)）。
 
@@ -125,6 +127,7 @@ flowchart TB
 | 验收 | 主会话先抽帧把关；验收员 Agent 截帧检查状态、字幕、节拍、瑕疵 | 联系表、缺陷清单 | `scripts/contact_sheet.js`、`scripts/qa_check.js`、`scripts/frame_audit.js`、`scripts/keyframes.js` |
 | 配乐 | 每季一套免版税曲子（主题曲 + 讲解铺底），人声出来时音乐自动压低 | `music.json`、配乐版 MP4 | `scripts/music_probe.py`、`scripts/build_bgm.py`、`scripts/mix_bgm.sh`；曲子来源见 [assets/music/LICENSES.md](assets/music/LICENSES.md) |
 | 导出 | 逐帧截图 + ffmpeg 合成，嵌入封面，整条音轨固定增益到 -16 LUFS | MP4 | `scripts/render_frames.js`、`scripts/export_mp4.sh` |
+| 导览 / 总结 | 每季首尾各一集；总结用正片原画面闪回 | `guide.md`、`recap.md` | `scripts/grab_frames.js`（从正片页面截片段） |
 | 发布 | 四个平台的个人号没有官方上传接口，出发布包后人工发 | `publish.md`（四平台标题、简介、标签）+ 成片 + 封面 | `scripts/publish_pack.py` |
 
 ## 做了什么
@@ -134,7 +137,7 @@ flowchart TB
 | 11-24 | 立项；调研 MGA 数据集和视频生成路线，选定代码渲染；筛出首批 AI/CS 故事，选「插入排序」做样片（[MGA](research/mga-dataset.md)、[路线](research/video-generation-paths.md)、[筛选](research/mga-story-samples.md)） |
 | 11-26 | 样片 01 迭代到 v3；沉淀讲解、配音节拍、角色骨架三个 skill 和验收脚本 |
 | 11-30 | 样片 01 定稿（钩子、气口、音效、封面）；改为课程先行：132 个知识点、MGA 全量抽样对照、13 季课程地图；第一季 8 集剧本过事实复核和小白测试；新增 `hook-pacing`、`fact-gate` 两个 skill；参照传统动画分工和 CTW 模式定义五个角色 Agent，第一季 8 集并行开工做动画；人审接入任务清单；改为只出竖屏；第二季「程序设计」大纲完成（[知识点](research/curriculum-topics.md)、[抽样](research/mga-sampling.md)、[对照表](research/mga-topic-coverage.md)） |
-| 12-01 | 样片 01 竖屏版定稿：字幕去标点并按语音分卡，画面居中、地板不再随镜头上下浮动，修掉镜头切换时的抖动；新增逐帧排版检查脚本 `frame_audit.js`；四个平台的个人号都没有官方发布接口，改为每集出发布包（`publish_pack.py`：成片、封面、四平台文案），人手动发；第一季 8 集 + 番外竖屏动画全部出片：9 集并行，中途发现整季构图偏小，改为「静帧先行 + 主会话先抽帧把关再进修复轮」后统一返工；导出改为固定增益加限幅；参考 [代码 MV 制作 SOP](references/code-mv-sop.md)；新增音乐音效师 Agent，第一季配上统一的背景音乐（主题曲 + 讲解铺底，Pixabay 免版税） |
+| 12-01 | 样片 01 竖屏版定稿：字幕去标点并按语音分卡，画面居中、地板不再随镜头上下浮动，修掉镜头切换时的抖动；新增逐帧排版检查脚本 `frame_audit.js`；四个平台的个人号都没有官方发布接口，改为每集出发布包（`publish_pack.py`：成片、封面、四平台文案），人手动发；第一季 8 集 + 番外竖屏动画全部出片：9 集并行，中途发现整季构图偏小，改为「静帧先行 + 主会话先抽帧把关再进修复轮」后统一返工；导出改为固定增益加限幅；参考 [代码 MV 制作 SOP](references/code-mv-sop.md)；新增音乐音效师 Agent，第一季配上统一的背景音乐（主题曲 + 讲解铺底，Pixabay 免版税）；每季新增导览和总结两集（先给地图、后做复习），第一季这两集开始制作 |
 
 ## 想自己做一遍，可以怎么做
 

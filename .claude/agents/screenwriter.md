@@ -21,3 +21,5 @@ tools: Read, Write, Edit, Bash, Grep, Glob, WebSearch, WebFetch
 自检：`build_timeline.py` + `pacing_report.py`，输出放 `/tmp/sNN/eNN`，直到 ALL PASS。
 
 不提交 git。汇报：标题、钩子句、时长、节奏结果、哪些说法没打开原文。
+
+**每季另写两集**（ADR-0004）：开播前的导览 `guide.md`（比特第一人称自我介绍，逐个亮相角色并说出代表的概念，列出本季 8 个知识点，只介绍不讲原理）；番外之后的总结 `recap.md`（比特翻送信相册，每集一页：闪回正片片段 + 一张重点卡，措辞和发布文案的知识点标题一致；中间两处「考考你」让观众先想；结尾一张全季知识卡总图）。两集都不引入新说法，说法核对表直接引用正片出处。
