@@ -21,6 +21,8 @@ tools: Read, Write, Edit, Bash, Grep, Glob
 - 缩放到接近 0 的元素直接隐藏，坐标判空，杜绝 NaN 和细线残影
 - 生成 `beats.json`、`expected_end.json`（如有状态）、`sfx.json`、`voiceover_sfx.m4a`、封面 `cover.html`（1080×1920，主标题在上三分之一，缩到 270 宽仍读得清）
 
+**分段写代码**：单次 Write 太长会让接口响应被截断、整个任务中断（S01 E02 连续 3 次死在一次写完 main.js 上）。main.js 拆成 `src/js/01-*.js`、`02-*.js`… 每个文件不超过约 250 行，一次只写一个，写完马上存；build.py 按文件名顺序拼接。改已有文件用 Edit，不整份重写。
+
 导出成片只用 `scripts/export_mp4.sh <帧目录> voiceover_sfx.m4a cover.png <时长> /private/tmp/ats-render/out/<名>.mp4`：先测响度，整条音轨加一个固定增益到 -16 LUFS，再过峰值限制器。不要自己写 ffmpeg 合成，也不要用 `loudnorm`。
 
 自检：`NODE_PATH=$HOME/.cache/ats-tools/node_modules node scripts/qa_check.js ...` 无 fail，并对每个关键动作截「预备 / 进行中 / 完成」三帧自己看过。
