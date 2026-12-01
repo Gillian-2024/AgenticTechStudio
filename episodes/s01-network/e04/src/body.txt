@@ -1,0 +1,10 @@
+<div id="stage">
+ <div id="bg" class="abs"><div id="sky"></div><div class="cloud" id="cl0"></div><div class="cloud" id="cl1"></div><div class="cloud" id="cl2"></div><svg id="hills" viewBox="0 0 1480 320" preserveAspectRatio="none"><path d="M0 320 V150 Q180 40 380 120 T780 100 T1180 130 T1480 90 V320 Z" fill="#dfe6c4"/><path d="M0 320 V220 Q240 150 520 210 T1040 190 T1480 200 V320 Z" fill="#cfdcaf"/></svg></div>
+ <div id="floor"></div>
+ <div id="world" class="abs"></div>
+ <div id="hud" class="abs" style="width:1080px;height:1920px">
+  <div id="sub" hidden></div>
+  <div id="bar"></div>
+ </div>
+ <div id="flash" class="abs" hidden></div>
+</div>

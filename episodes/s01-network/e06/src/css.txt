@@ -1,0 +1,27 @@
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;background:#2a2238;overflow:hidden;font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif}
+#stage{position:absolute;left:0;top:0;width:1080px;height:1920px;transform-origin:0 0;overflow:hidden;background:#f8ecd6;font-variant-numeric:tabular-nums}
+.abs{position:absolute;left:0;top:0}
+#bg{width:1080px;height:1920px;background:linear-gradient(180deg,#e9e3f4 0%,#f6e6dc 45%,#f8ecd6 60%)}
+#hills{position:absolute;left:0;top:860px;width:1080px;height:260px}
+#floor{position:absolute;left:0;top:1100px;width:1080px;height:820px;background:#dfe6c4}
+#floor:after{content:"";position:absolute;left:0;top:140px;width:1080px;height:680px;background:#ecc58f repeating-linear-gradient(180deg,transparent 0 90px,#e0b57c 90px 96px);border-top:10px solid #d9a86c}
+#world{width:1080px;height:1920px;transform-origin:0 0}
+.host{position:absolute;left:0;top:0;width:0;height:0}
+.shadow{position:absolute;left:0;top:0;width:150px;height:24px;margin:-12px 0 0 -75px;border-radius:50%;background:rgba(122,84,46,.26)}
+.note{position:absolute;top:440px;width:254px;min-height:120px;padding:16px 0 10px;margin-left:-125px;border-radius:22px;background:#fffaf0;border:6px solid #3b2a5e;box-shadow:0 10px 0 rgba(59,42,94,.14);text-align:center;font-size:36px;line-height:46px;font-weight:900;color:#3b2a5e;white-space:nowrap;transform-origin:50% 0}
+.note .num{display:block;margin-top:4px;font-size:40px;line-height:46px;color:#d89a12}
+.badge{position:absolute;right:-14px;top:-30px;padding:0 14px;height:52px;border-radius:16px;background:#fffaf0;border:5px solid #f2b632;color:#d89a12;font-size:34px;line-height:42px;font-weight:900}
+.badge.ok{border-color:#3f9a5f;color:#3f9a5f;background:#d7f0d9}
+.tcp{position:absolute;top:1172px;width:150px;margin-left:-75px;padding:6px 0;border-radius:16px;background:#3b2a5e;color:#fff1c7;text-align:center;font-size:46px;font-weight:900;letter-spacing:2px}
+.bub{position:absolute;top:960px;width:110px;height:110px;margin-left:-55px;border-radius:55px;background:#fffaf0;border:6px solid #3b2a5e;text-align:center;font-size:68px;line-height:98px;font-weight:900;color:#3b2a5e;transform-origin:50% 100%}
+.bub.big{width:160px;height:160px;margin-left:-80px;border-radius:80px;background:#f2b632;border:8px solid #3b2a5e;font-size:110px;line-height:144px;color:#3b2a5e}
+.bub.ok{background:#3f9a5f;border-color:#fff8ee;color:#fff8ee}
+.ledger{position:absolute;top:900px;width:130px;height:86px;margin-left:-65px;border-radius:10px;background:#c98a5a;border:5px solid #3b2a5e;transform-origin:50% 100%}
+.ledger i{position:absolute;left:6px;right:6px;top:6px;bottom:10px;border-radius:6px;background:#fffaf0;border-left:3px solid #3b2a5e;font-style:normal;text-align:center;font-size:38px;line-height:62px;font-weight:900;color:#d89a12}
+#fly{position:absolute;padding:0 12px;height:50px;border-radius:14px;background:#fffaf0;border:5px solid #f2b632;color:#d89a12;font-size:34px;line-height:40px;font-weight:900;transform:translate(-50%,-50%)}
+#fly2{position:absolute;padding:0 12px;height:50px;border-radius:14px;background:#fffaf0;border:5px solid #f2b632;color:#d89a12;font-size:34px;line-height:40px;font-weight:900;transform:translate(-50%,-50%)}
+#close{position:absolute;left:800px;top:930px;margin-left:-75px;width:150px;padding:4px 0;border-radius:12px;background:#fffaf0;border:4px solid #3b2a5e;text-align:center;font-size:28px;font-weight:800;color:#3b2a5e}
+#sub{position:absolute;left:475px;bottom:480px;width:max-content;max-width:820px;padding:14px 30px;border-radius:22px;background:rgba(47,36,66,.86);color:#fdf3e1;font-size:44px;line-height:1.35;text-align:center;white-space:nowrap}
+#bar{position:absolute;left:0;bottom:0;height:8px;background:#3f9a5f}
+#flagL{position:absolute;padding:2px 14px;border-radius:12px;background:#fffaf0;border:4px solid #3b2a5e;color:#3d7bd9;font-size:40px;font-weight:900;white-space:nowrap}

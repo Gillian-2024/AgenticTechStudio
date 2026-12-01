@@ -1,0 +1,7 @@
+[
+ {"shot":10,"phrase":"一家","after":["root"]},
+ {"shot":11,"phrase":"层","after":["root","com"]},
+ {"shot":12,"phrase":"门牌","after":["root","com","example"]},
+ {"shot":15,"phrase":"记","after":["root","com","example","tagged","cached"]},
+ {"shot":16,"phrase":"就","after":["root","com","example","tagged","cached","hit"]}
+]

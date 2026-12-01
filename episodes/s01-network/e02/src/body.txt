@@ -1,0 +1,11 @@
+<div id="stage">
+ <div id="scenes" class="abs"></div>
+ <div id="hud" class="abs" style="width:1080px;height:1920px;z-index:40">
+  <div id="pk" class="lab" hidden><b>数据包</b> packet</div>
+  <div id="pkq" class="lab nick" hidden>派克队</div>
+  <div id="card" hidden><b>分组交换</b><i>packet switching</i></div>
+  <div id="replay" hidden></div>
+  <div id="sub" hidden></div>
+  <div id="bar"></div>
+ </div>
+</div>

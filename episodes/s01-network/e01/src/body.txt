@@ -1,0 +1,16 @@
+<div id="stage">
+ <div id="bg" class="abs"></div>
+ <div id="world"></div>
+ <div id="fore" class="abs"></div>
+ <div id="bitHL" hidden></div>
+ <div id="dim" class="abs"></div>
+ <div id="dark" class="abs"></div>
+ <canvas id="net" width="1080" height="1920"></canvas>
+ <div id="qc" class="abs" hidden><div id="xx"><i></i><i></i></div></div>
+ <div id="hud" class="abs">
+  <div id="lab9" hidden>路由器<i>router</i></div>
+  <div id="card13" hidden><h2>互联网 Internet</h2><p>= 网络的网络</p></div>
+  <div id="sub" hidden></div>
+  <div id="bar"></div>
+ </div>
+</div>

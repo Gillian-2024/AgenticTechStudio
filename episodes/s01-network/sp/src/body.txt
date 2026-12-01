@@ -1,0 +1,29 @@
+<div id="stage">
+ <div id="scB" class="scene">
+  <div class="blob" style="left:700px;top:80px;width:520px;height:520px;background:radial-gradient(circle,#fbd6c6 0%,#fbd6c6 45%,rgba(248,236,214,0) 70%)"></div>
+  <div class="blob" style="left:-160px;top:420px;width:440px;height:440px;background:radial-gradient(circle,#ffe1bd 0%,#ffe1bd 45%,rgba(248,236,214,0) 70%)"></div>
+  <svg class="hills" viewBox="0 0 1080 280" preserveAspectRatio="none"><path d="M0 280 V120 Q160 30 360 100 T740 80 T1080 110 V280 Z" fill="#d8e2bb"/><path d="M0 280 V200 Q220 140 480 190 T1080 180 V280 Z" fill="#cfdcaf"/></svg>
+  <div id="wB" class="world"></div>
+ </div>
+ <div id="scC" class="scene"><div id="wC" class="world"></div></div>
+ <div id="scD" class="scene"><div id="wD" class="world"></div></div>
+ <div id="scA" class="scene"><div id="wA" class="world"></div></div>
+ <div id="hud" class="abs" style="z-index:5;width:1080px;height:1920px">
+  <div class="note" id="n0" style="top:430px;left:205px" hidden>在吗？</div>
+  <div class="note" id="n1" style="top:430px;left:475px" hidden>在 你在吗？</div>
+  <div class="note" id="n2" style="top:430px;left:745px" hidden>在！</div>
+  <div id="chips" hidden>
+   <div class="chip" id="cIP" style="left:0;color:#3d7bd9;border-color:#3d7bd9">IP</div>
+   <div class="chip" id="cTCP" style="left:206px;color:#d89a12;border-color:#f2b632">TCP</div>
+   <div class="chip" id="cTLS" style="left:412px;color:#3f9a5f;border-color:#3f9a5f">TLS</div>
+   <div class="chip" id="cHTTP" style="left:618px;color:#3b2a5e">HTTP</div>
+  </div>
+  <div id="ltitle" hidden>分层</div>
+  <div class="lab" id="lb0" style="top:600px;border-color:#3f9a5f" hidden>不让偷看</div>
+  <div class="lab" id="lb1" style="top:805px;border-color:#f2b632" hidden>点数 补寄</div>
+  <div class="lab" id="lb2" style="top:1010px;border-color:#3d7bd9" hidden>送到哪</div>
+  <div id="grid" hidden></div>
+  <div id="sub" hidden></div>
+  <div id="bar"></div>
+ </div>
+</div>

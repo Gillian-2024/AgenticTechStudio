@@ -1,0 +1,18 @@
+<div id="stage">
+ <div id="bg" class="abs"><div id="dots"></div></div>
+ <div id="world" class="abs">
+  <div id="floor"></div>
+  <div id="back"></div>
+  <div id="objs"></div>
+  <div id="mice"></div>
+  <div id="front"></div>
+ </div>
+ <div id="dim" class="abs"></div>
+ <div id="hud" class="abs" style="width:1080px;height:1920px">
+  <div id="browser"><div class="bdots"><i></i><i></i><i></i></div><div id="url"><span id="urlTxt"></span><span id="caret"></span></div><div class="bpage"><div></div><div></div><div></div></div></div>
+  <div id="bigbook"><div id="bbTitle">总电话簿</div><div id="bbL" class="bbh"></div><div id="bbR" class="bbh"></div><div id="bbX"><div></div><div></div></div></div>
+  <div id="recap"><div id="rcSlip" class="slip">example.com</div><div class="rcW" id="rcW1"><div class="rcArr" id="rcA1"></div></div><div id="rcBook"><span>电话簿</span></div><div class="rcW" id="rcW2"><div class="rcArr" id="rcA2"></div></div><div id="rcTag" class="tag">203.0.113.8</div></div>
+  <div id="sub"></div>
+  <div id="bar"></div>
+ </div>
+</div>

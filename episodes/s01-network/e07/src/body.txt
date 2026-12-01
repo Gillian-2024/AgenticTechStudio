@@ -1,0 +1,15 @@
+<div id="stage">
+ <div id="bg" class="abs"></div>
+ <div id="field"></div>
+ <div id="floor"></div>
+ <div id="lane1" class="lane"></div>
+ <div id="lane2" class="lane"></div>
+ <div id="hudW" class="abs" style="width:0;height:0"></div>
+ <div id="phoneScene" class="scene"><div class="pbg"></div><div class="pfloor"></div>
+  <div id="phone" class="phone"><div class="ava"></div><div class="who">比特</div><div class="st">通话中</div><div id="waves"></div><div id="gapBox" hidden></div><div class="hang"></div></div>
+ </div>
+ <div id="hud" class="abs" style="width:1080px;height:1920px">
+  <div id="sub" hidden></div>
+  <div id="bar"></div>
+ </div>
+</div>

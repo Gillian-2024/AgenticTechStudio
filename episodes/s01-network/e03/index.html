@@ -1,0 +1,1269 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>S01E03 每扇门都有门牌 竖屏</title>
+<style>*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;background:#2a2238;overflow:hidden;font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif}
+#stage{position:absolute;left:0;top:0;width:1080px;height:1920px;transform-origin:0 0;overflow:hidden;background:#f8ecd6;font-variant-numeric:tabular-nums}
+.abs{position:absolute;left:0;top:0}
+#bg{width:1080px;height:1920px;background:linear-gradient(180deg,#fbeedb 0%,#f8ecd6 60%,#f3dfc0 100%)}
+#bgA{position:absolute;left:0;top:0;width:1080px;height:1250px;background:linear-gradient(180deg,#efe0f0 0%,#f6e6dc 100%)}
+#bgA:after{content:"";position:absolute;left:640px;top:250px;width:330px;height:400px;border-radius:24px;border:14px solid #e3cfae;background:linear-gradient(180deg,#dbe8fb,#fff4e4)}
+.blob{position:absolute;border-radius:50%}
+#hills{position:absolute;left:0;top:960px;width:1080px;height:320px}
+#floor{position:absolute;left:0;top:1250px;width:1080px;height:670px;border-top:10px solid #d9a86c;background-color:#ecc58f}
+#world{width:0;height:0;transform-origin:0 0}
+.grp{position:absolute;left:0;top:0;width:0;height:0}
+.host{position:absolute;left:0;top:0;width:0;height:0}
+.shadow{position:absolute;left:0;top:0;width:150px;height:24px;margin:-12px 0 0 -75px;border-radius:50%;background:rgba(122,84,46,.26)}
+#flash{width:1080px;height:1920px;background:#fffaf0;pointer-events:none}
+#card{position:absolute;left:560px;top:300px;width:300px;padding:14px 0 16px;border-radius:24px;background:#fffaf0;border:5px solid #3d7bd9;text-align:center;color:#3d7bd9;box-shadow:0 10px 0 rgba(59,42,94,.14);transform-origin:20% 100%}
+#card b{display:block;font-size:56px;line-height:1.15;font-weight:900}
+#card i{display:block;font-style:normal;font-size:30px;font-weight:700;color:#5a6f9a;letter-spacing:1px}
+#counter{position:absolute;left:90px;width:770px;top:300px;text-align:center;font-size:80px;font-weight:900;color:#3b2a5e;white-space:nowrap;letter-spacing:2px}
+.lab{position:absolute;left:110px;padding:6px 20px;border-radius:16px;background:#3d7bd9;color:#fffaf0;font-size:38px;font-weight:900;white-space:nowrap}
+#lab4{top:380px}
+#lab6{top:640px}
+#sub{position:absolute;left:475px;bottom:480px;width:max-content;max-width:820px;padding:14px 30px;border-radius:22px;background:rgba(47,36,66,.86);color:#fdf3e1;font-size:44px;line-height:1.35;text-align:center;white-space:nowrap}
+#bar{position:absolute;left:0;bottom:0;height:8px;background:#3d7bd9}
+#props{position:absolute;left:0;top:1470px;width:1080px;height:450px;pointer-events:none}
+</style>
+</head>
+<body>
+<div id="stage">
+ <div id="bg" class="abs"><div id="bgA"></div><svg id="hills" viewBox="0 0 1480 320" preserveAspectRatio="none"><path d="M0 320 V150 Q180 40 380 120 T780 100 T1180 130 T1480 90 V320 Z" fill="#dfe6c4"/><path d="M0 320 V220 Q240 150 520 210 T1040 190 T1480 200 V320 Z" fill="#cfdcaf"/></svg></div>
+ <div id="floor"></div>
+ 
+ <div id="world" class="abs"></div>
+ <div id="hud" class="abs" style="width:1080px;height:1920px">
+  <svg id="props" viewBox="0 0 1080 450"><path d="M0 120 H1080 V250 H0 Z" fill="#d9a86c"/><path d="M0 185 H1080" stroke="#fffaf0" stroke-width="8" stroke-dasharray="50 40"/><g transform="translate(70,95)"><path d="M-18 0 Q-14 -34 -6 -6 Q0 -44 6 -6 Q14 -34 18 0 Z" fill="#a9bf86"/></g><g transform="translate(260,90)"><path d="M-18 0 Q-14 -34 -6 -6 Q0 -44 6 -6 Q14 -34 18 0 Z" fill="#a9bf86"/></g><g transform="translate(480,98)"><path d="M-18 0 Q-14 -34 -6 -6 Q0 -44 6 -6 Q14 -34 18 0 Z" fill="#a9bf86"/></g><g transform="translate(700,92)"><path d="M-18 0 Q-14 -34 -6 -6 Q0 -44 6 -6 Q14 -34 18 0 Z" fill="#a9bf86"/></g><g transform="translate(930,96)"><path d="M-18 0 Q-14 -34 -6 -6 Q0 -44 6 -6 Q14 -34 18 0 Z" fill="#a9bf86"/></g><g transform="translate(150,330)"><path d="M-18 0 Q-14 -34 -6 -6 Q0 -44 6 -6 Q14 -34 18 0 Z" fill="#a9bf86"/></g><g transform="translate(400,340)"><path d="M-18 0 Q-14 -34 -6 -6 Q0 -44 6 -6 Q14 -34 18 0 Z" fill="#a9bf86"/></g><g transform="translate(640,325)"><path d="M-18 0 Q-14 -34 -6 -6 Q0 -44 6 -6 Q14 -34 18 0 Z" fill="#a9bf86"/></g><g transform="translate(880,335)"><path d="M-18 0 Q-14 -34 -6 -6 Q0 -44 6 -6 Q14 -34 18 0 Z" fill="#a9bf86"/></g><ellipse cx="180" cy="300" rx="16" ry="9" fill="#c9a07a"/><ellipse cx="330" cy="370" rx="16" ry="9" fill="#c9a07a"/><ellipse cx="560" cy="300" rx="16" ry="9" fill="#c9a07a"/><ellipse cx="770" cy="380" rx="16" ry="9" fill="#c9a07a"/><ellipse cx="1000" cy="310" rx="16" ry="9" fill="#c9a07a"/><ellipse cx="40" cy="390" rx="16" ry="9" fill="#c9a07a"/><g transform="translate(240,410) rotate(-8)"><rect x="-44" y="-30" width="88" height="60" rx="6" fill="#fffaf0" stroke="#3b2a5e" stroke-width="5"/><path d="M-44 -30 L0 6 L44 -30" fill="none" stroke="#3b2a5e" stroke-width="4"/><rect x="-24" y="10" width="48" height="12" rx="3" fill="#dbe8fb"/></g><g transform="translate(520,410) rotate(6)"><rect x="-44" y="-30" width="88" height="60" rx="6" fill="#fffaf0" stroke="#3b2a5e" stroke-width="5"/><path d="M-44 -30 L0 6 L44 -30" fill="none" stroke="#3b2a5e" stroke-width="4"/><rect x="-24" y="10" width="48" height="12" rx="3" fill="#dbe8fb"/></g><g transform="translate(820,405) rotate(-4)"><rect x="-44" y="-30" width="88" height="60" rx="6" fill="#fffaf0" stroke="#3b2a5e" stroke-width="5"/><path d="M-44 -30 L0 6 L44 -30" fill="none" stroke="#3b2a5e" stroke-width="4"/><rect x="-24" y="10" width="48" height="12" rx="3" fill="#dbe8fb"/></g></svg>
+  <div id="card" hidden><b>IP 地址</b><i>IP address</i></div>
+  <div id="counter" hidden></div>
+  <div id="lab4" class="lab" hidden>IPv4 32 位</div>
+  <div id="lab6" class="lab" hidden>IPv6 128 位</div>
+  <div id="sub" hidden></div>
+  <div id="bar"></div>
+ </div>
+ <div id="flash" class="abs" hidden></div>
+</div>
+<script>
+// Voice beats: find when a word is spoken in timeline.json, so actions land on it.
+//
+// Usage in an animation page (after embedding TIMELINE = <timeline.json>):
+//   const beats = VoiceBeats(TIMELINE);
+//   beats.at(9, "6")          -> time the first "6" is spoken in shot 9
+//   beats.at(9, "5", 0)       -> nth occurrence (0-based)
+//   beats.all(9, ["6","5","4"]) -> [t6, t5, t4], each searched after the previous
+//   beats.progress(t, a, b)   -> 0..1 between two beat times, clamped
+//
+// Matching is on the concatenated spoken characters, so multi-character phrases
+// ("跳过", "停在") work even though edge-tts reports Chinese one character at a time.
+(function (global) {
+  function VoiceBeats(timeline) {
+    const shots = {};
+    for (const s of timeline.shots) shots[s.shot] = s;
+
+    function find(shotNo, phrase, fromT) {
+      const s = shots[shotNo];
+      if (!s || !s.words || !s.words.length) throw new Error("no words for shot " + shotNo);
+      const ws = s.words.filter((w) => w.t >= (fromT ?? -Infinity));
+      const text = ws.map((w) => w.text).join("");
+      // Map character index in the joined string back to the word that holds it.
+      const owner = [];
+      ws.forEach((w, i) => { for (let k = 0; k < w.text.length; k++) owner.push(i); });
+      const idx = text.indexOf(phrase);
+      if (idx < 0) throw new Error(`"${phrase}" not spoken in shot ${shotNo}`);
+      return ws[owner[idx]].t;
+    }
+
+    return {
+      at(shotNo, phrase, nth = 0) {
+        let t = -Infinity;
+        for (let i = 0; i <= nth; i++) t = find(shotNo, phrase, i === 0 ? undefined : t + 1e-3);
+        return t;
+      },
+      all(shotNo, phrases) {
+        let t;
+        return phrases.map((p) => (t = find(shotNo, p, t === undefined ? undefined : t + 1e-3)));
+      },
+      progress(t, a, b) {
+        return b <= a ? (t >= b ? 1 : 0) : Math.min(1, Math.max(0, (t - a) / (b - a)));
+      },
+    };
+  }
+  global.VoiceBeats = VoiceBeats;
+})(typeof window !== "undefined" ? window : globalThis);
+
+</script>
+<script>
+/* MouseRig — reusable, parameterized mouse character for code-rendered explainer videos.
+ * Extracted from samples/01-insertion-sort/v2. Plain browser JS, no deps, global `MouseRig`.
+ * Everything is a pure function of its inputs: no Date.now, no Math.random, no state between calls.
+ *
+ * Usage:
+ *   host.innerHTML = MouseRig.svg('m1', {body:'#c7bfd6', scale:1});
+ *   const el = document.getElementById('m1');
+ *   MouseRig.pose(el, MouseRig.compose(base, MouseRig.jumpOver(u,{from:0,to:-190}), MouseRig.idleBreath(t,7)));
+ * Coordinates: origin = point between the feet on the floor; y negative = up. Units = px at scale 1.
+ */
+(function (G) {
+  'use strict';
+  const INK = '#3b2a5e';
+  const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+  const c01 = (x) => clamp(x, 0, 1);
+  const lerp = (a, b, k) => a + (b - a) * k;
+  const eio = (x) => { x = c01(x); return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; };
+  const eo = (x) => { x = c01(x); return 1 - Math.pow(1 - x, 3); };
+  const ei = (x) => { x = c01(x); return x * x * x; };
+  const bump = (x) => (x <= 0 || x >= 1 ? 0 : Math.sin(Math.PI * x)); // 0→1→0
+  const seg = (u, a, b) => c01((u - a) / (b - a));
+  // seeded hash → [0,1)
+  function hash(n) { let x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); }
+
+  const SIGN_STYLE = {
+    idle: { fill: '#fffaf0', stroke: INK },
+    active: { fill: '#ffe2cc', stroke: '#ff7a2f' },
+    sorted: { fill: '#d7f0d9', stroke: '#3f9a5f' },
+  };
+
+  const DEFAULT = {
+    x: 0, y: 0, squash: 0, lean: 0, headTilt: 0, headTurn: 0,
+    eyes: 'open', blink: 0, mouth: 'smile', chestPuff: 0,
+    signText: '', signState: 'idle', signTilt: 0, signLagX: 0, signLagY: 0, signRaise: 1, signFlip: 1,
+    tailPhase: 0,
+  };
+  const STRING_KEYS = { eyes: 1, mouth: 1, signText: 1, signState: 1 };
+  // channels combined by multiplication rather than addition
+  const MUL_KEYS = { signRaise: 1, signFlip: 1 };
+
+  /* ---------------- markup ---------------- */
+  function svg(id, opts) {
+    const o = Object.assign({ body: '#c7bfd6', ear: '#f5b3c3', belly: '#fff4e4', feet: '#e9a5b8', tail: '#e69aae',
+      stick: '#9a6a3a', ink: INK, scale: 1, sign: true }, opts || {});
+    const s = o.scale, k = o.ink, c = o.body;
+    return '<svg id="' + id + '" class="mouse-rig" data-rig="mouse" width="' + 320 * s + '" height="' + 480 * s +
+      '" viewBox="-160 -440 320 480" style="overflow:visible;position:absolute;left:0;top:0" data-scale="' + s + '">' +
+      '<g data-part="body">' +
+      '<g data-part="tail"><path d="M-52 -36 C-110 -26 -120 -96 -152 -84" stroke="' + o.tail + '" stroke-width="9" fill="none" stroke-linecap="round"/></g>' +
+      '<ellipse cx="-28" cy="-6" rx="20" ry="9" fill="' + o.feet + '" stroke="' + k + '" stroke-width="4"/>' +
+      '<ellipse cx="28" cy="-6" rx="20" ry="9" fill="' + o.feet + '" stroke="' + k + '" stroke-width="4"/>' +
+      '<g data-part="chest"><ellipse cx="0" cy="-62" rx="66" ry="56" fill="' + c + '" stroke="' + k + '" stroke-width="5"/>' +
+      '<ellipse cx="0" cy="-52" rx="40" ry="32" fill="' + o.belly + '" opacity=".65"/></g>' +
+      (o.sign ? '<g data-part="arm"><rect x="-5" y="-176" width="10" height="176" rx="5" fill="' + o.stick + '"/>' +
+        '<g data-part="sign" transform="translate(0,-222)"><rect data-part="signRect" x="-64" y="-54" width="128" height="108" rx="18" fill="#fffaf0" stroke="' + k + '" stroke-width="6"/>' +
+        '<text data-part="signText" x="0" y="25" text-anchor="middle" font-size="74" font-weight="900" fill="' + k + '" style="font-variant-numeric:tabular-nums;font-family:inherit"></text></g></g>' : '') +
+      '<g data-part="head">' +
+      '<g data-part="ears"><circle cx="-46" cy="-40" r="30" fill="' + c + '" stroke="' + k + '" stroke-width="5"/><circle cx="-46" cy="-40" r="15" fill="' + o.ear + '"/>' +
+      '<circle cx="46" cy="-40" r="30" fill="' + c + '" stroke="' + k + '" stroke-width="5"/><circle cx="46" cy="-40" r="15" fill="' + o.ear + '"/></g>' +
+      '<ellipse cx="0" cy="0" rx="56" ry="47" fill="' + c + '" stroke="' + k + '" stroke-width="5"/>' +
+      '<g data-part="face">' +
+      '<g data-part="eyes">' +
+      '<g data-eye="open"><circle cx="-20" cy="-6" r="8" fill="' + k + '"/><circle cx="20" cy="-6" r="8" fill="' + k + '"/><circle cx="-17" cy="-9" r="2.6" fill="#fffaf0"/><circle cx="23" cy="-9" r="2.6" fill="#fffaf0"/></g>' +
+      '<g data-eye="wide"><circle cx="-20" cy="-7" r="11" fill="#fffaf0" stroke="' + k + '" stroke-width="3"/><circle cx="20" cy="-7" r="11" fill="#fffaf0" stroke="' + k + '" stroke-width="3"/><circle cx="-20" cy="-7" r="5" fill="' + k + '"/><circle cx="20" cy="-7" r="5" fill="' + k + '"/></g>' +
+      '<g data-eye="happy"><path d="M-30 -4 q10 -12 20 0 M10 -4 q10 -12 20 0" stroke="' + k + '" stroke-width="5" fill="none" stroke-linecap="round"/></g>' +
+      '<g data-eye="closed"><path d="M-29 -5 h18 M11 -5 h18" stroke="' + k + '" stroke-width="5" fill="none" stroke-linecap="round"/></g>' +
+      '</g>' +
+      '<circle cx="-34" cy="14" r="9" fill="#f08aa6" opacity=".45"/><circle cx="34" cy="14" r="9" fill="#f08aa6" opacity=".45"/>' +
+      '<circle cx="0" cy="12" r="8" fill="#e5708f"/>' +
+      '<g data-part="mouth">' +
+      '<path data-mouth="smile" d="M-9 24 q9 8 18 0" stroke="' + k + '" stroke-width="3.5" fill="none" stroke-linecap="round"/>' +
+      '<ellipse data-mouth="o" cx="0" cy="27" rx="6" ry="7" fill="' + k + '"/>' +
+      '<path data-mouth="flat" d="M-8 26 h16" stroke="' + k + '" stroke-width="3.5" fill="none" stroke-linecap="round"/>' +
+      '</g>' +
+      '<path d="M-24 14 l-34 -5 M-24 20 l-34 6 M24 14 l34 -5 M24 20 l34 6" stroke="' + k + '" stroke-width="3" stroke-linecap="round"/>' +
+      '</g></g>' +
+      '<circle data-part="hand" cx="0" cy="-78" r="11" fill="' + c + '" stroke="' + k + '" stroke-width="4"/>' +
+      '</g></svg>';
+  }
+
+  /* ---------------- pose application ---------------- */
+  function parts(el) {
+    if (el.__rigParts) return el.__rigParts; // DOM cache only; no animation state
+    const q = (n) => el.querySelector('[data-part="' + n + '"]');
+    const p = { body: q('body'), tail: q('tail'), chest: q('chest'), arm: q('arm'), sign: q('sign'), signRect: q('signRect'),
+      signText: q('signText'), head: q('head'), face: q('face'), eyes: q('eyes'), mouth: q('mouth'), hand: q('hand'),
+      eye: {}, mouthV: {} };
+    el.querySelectorAll('[data-eye]').forEach((g) => (p.eye[g.getAttribute('data-eye')] = g));
+    el.querySelectorAll('[data-mouth]').forEach((g) => (p.mouthV[g.getAttribute('data-mouth')] = g));
+    el.__rigParts = p;
+    return p;
+  }
+  const f = (n, d) => Number(n).toFixed(d == null ? 2 : d);
+
+  function pose(el, pIn) {
+    const p = Object.assign({}, DEFAULT, pIn || {});
+    const P = parts(el), s = Number(el.getAttribute('data-scale')) || 1;
+    // root placement: feet at (x,y) in parent pixels
+    el.style.transform = 'translate(' + f(p.x - 160 * s, 1) + 'px,' + f(-440 * s, 1) + 'px)';
+    // squash: + compress, − stretch; area-preserving-ish (sx = sy^-0.5), pivot at feet
+    const sq = clamp(p.squash, -1, 1), sy = 1 - 0.3 * sq, sx = Math.pow(sy, -0.5);
+    P.body.setAttribute('transform', 'translate(0,' + f(p.y, 1) + ') rotate(' + f(p.lean) + ') scale(' + f(sx, 3) + ',' + f(sy, 3) + ')');
+    // head: turn shifts face, tilt rotates, chest puff lifts it
+    const puff = c01(p.chestPuff), turn = clamp(p.headTurn, -1, 1);
+    P.head.setAttribute('transform', 'translate(' + f(turn * 7, 1) + ',' + f(-128 - puff * 10, 1) + ') rotate(' + f(p.headTilt - puff * 6) + ')');
+    P.face.setAttribute('transform', 'translate(' + f(turn * 7, 1) + ',0)');
+    P.chest.setAttribute('transform', 'translate(0,-62) scale(' + f(1 + 0.16 * puff, 3) + ',' + f(1 + 0.1 * puff, 3) + ') translate(0,62)');
+    // eyes + blink (blink squashes the active eye shape vertically)
+    const eyes = p.eyes in P.eye ? p.eyes : 'open';
+    for (const k in P.eye) P.eye[k].setAttribute('opacity', k === eyes ? 1 : 0);
+    const b = c01(p.blink), ey = eyes === 'closed' || eyes === 'happy' ? 1 : Math.max(0.08, 1 - b);
+    P.eyes.setAttribute('transform', 'translate(0,-6) scale(1,' + f(ey, 3) + ') translate(0,6)');
+    const mouth = p.mouth in P.mouthV ? p.mouth : 'smile';
+    for (const k in P.mouthV) P.mouthV[k].setAttribute('opacity', k === mouth ? 1 : 0);
+    // sign: lag offsets + tilt, raise (0 lowered … 1 up), flip (scaleX for card-flip reveals)
+    if (P.arm) {
+      const r = c01(p.signRaise);
+      P.arm.setAttribute('transform', 'translate(' + f(38 + p.signLagX, 1) + ',' + f(-80 + (1 - r) * 70 + p.signLagY, 1) + ') rotate(' + f(p.signTilt + (1 - r) * 40) + ')');
+      P.sign.setAttribute('transform', 'translate(0,-222) scale(' + f(Math.max(0.02, Math.abs(p.signFlip)), 3) + ',1)');
+      const st = SIGN_STYLE[p.signState] || SIGN_STYLE.idle;
+      P.signRect.setAttribute('fill', st.fill); P.signRect.setAttribute('stroke', st.stroke);
+      if (P.signText.textContent !== String(p.signText)) P.signText.textContent = String(p.signText);
+    }
+    // tail: tailPhase is a rotation in degrees around the tail root
+    P.tail.setAttribute('transform', 'rotate(' + f(clamp(p.tailPhase, -50, 50)) + ' -52 -36)');
+    return p;
+  }
+
+  /* ---------------- composition ---------------- */
+  // pose = base + Σ deltas. Numbers add (signRaise/signFlip multiply); strings: last non-empty wins.
+  function compose(base) {
+    const out = Object.assign({}, DEFAULT, base || {});
+    for (let i = 1; i < arguments.length; i++) {
+      const d = arguments[i]; if (!d) continue;
+      for (const k in d) {
+        if (STRING_KEYS[k]) { if (d[k]) out[k] = d[k]; }
+        else if (MUL_KEYS[k]) out[k] = out[k] * d[k];
+        else out[k] = (out[k] || 0) + d[k];
+      }
+    }
+    return out;
+  }
+
+  /* ---------------- actions: pure fns of local progress u∈[0,1] → pose delta ---------------- */
+  // Phase table (fractions of duration). Recommended duration 0.9–1.1 s; chained repeats may shrink to 0.55 s.
+  const JUMP_PH = { antic: 0.22, land: 0.72, settle: 0.86 };
+  function jumpBody(u, o) {
+    const from = o.from || 0, to = o.to == null ? -190 : o.to, H = o.height == null ? 70 : o.height, dir = Math.sign(to - from) || 1;
+    let x = from, y = 0, sq = 0, lean = 0;
+    if (u <= 0) return { x, y, sq, lean };
+    if (u >= 1) return { x: to, y, sq, lean };
+    if (u < JUMP_PH.antic) { // anticipation: crouch, lean back against travel
+      const a = eo(u / JUMP_PH.antic); sq = 0.8 * a; lean = -6 * a * dir;
+    } else if (u < JUMP_PH.land) { // launch + arc: stretch on takeoff, hang near apex, stretch into contact
+      const q = (u - JUMP_PH.antic) / (JUMP_PH.land - JUMP_PH.antic);
+      x = lerp(from, to, eio(q)); y = -H * Math.sin(Math.PI * q);
+      sq = -(0.67 * Math.max(0, 1 - q * 2.5) + 0.33 * Math.max(0, (q - 0.7) / 0.3));
+      lean = lerp(-10, 8, q) * dir;
+    } else if (u < JUMP_PH.settle) { // land squash, recovering
+      const a = (u - JUMP_PH.land) / (JUMP_PH.settle - JUMP_PH.land); x = to; sq = 0.87 * (1 - eo(a)); lean = 8 * (1 - a) * dir;
+    } else { // overshoot (small stretch) → settle
+      const a = (u - JUMP_PH.settle) / (1 - JUMP_PH.settle); x = to; sq = -0.17 * bump(a);
+    }
+    return { x, y, sq, lean };
+  }
+  // Secondary channels are derived from the body itself sampled slightly earlier (lag), so they start later and settle later.
+  function jumpOver(u, opts) {
+    const o = opts || {}, B = jumpBody(u, o), Bs = jumpBody(u - 0.09, o), Bt = jumpBody(u - 0.2, o);
+    const tuck = 60 * bump(seg(u, 0.15, 0.8)); // sign pulled down to clear neighbours mid-air
+    return {
+      x: B.x, y: B.y, squash: B.sq, lean: B.lean,
+      headTurn: u > 0 && u < 0.8 ? Math.sign((o.to == null ? -190 : o.to) - (o.from || 0)) : 0,
+      eyes: B.y < -20 ? 'wide' : '', mouth: B.y < -20 ? 'o' : '',
+      signTilt: clamp((Bs.x - B.x) * 0.16 + (B.y - Bs.y) * 0.05, -28, 28),
+      signLagY: clamp((B.y - Bs.y) * 0.5, -10, 40) + tuck,
+      tailPhase: clamp((Bt.x - B.x) * 0.22 + (B.y - Bt.y) * 0.15, -45, 45),
+    };
+  }
+  // Neighbour being jumped over: ducks and slides the other way (use with the same u and swapped from/to).
+  function duck(u, opts) {
+    const o = opts || {}, from = o.from || 0, to = o.to == null ? 190 : o.to;
+    const q = seg(u, JUMP_PH.antic, JUMP_PH.land), w = bump(q);
+    return { x: u < JUMP_PH.antic ? from : lerp(from, to, eio(q)), squash: 0.5 * w + 0.13 * eo(u / JUMP_PH.antic) * (u < JUMP_PH.antic ? 1 : 0),
+      lean: 9 * w * Math.sign(to - from), signLagX: 40 * w, signTilt: 30 * w, headTurn: -Math.sign(to - from) * (u < 0.85 ? 1 : 0) };
+  }
+  // Flinch (0.4–0.6 s): fast recoil back + wide eyes, slower recovery.
+  function flinch(u, opts) {
+    const dir = (opts && opts.dir) || 1, hit = u < 0.18 ? eo(u / 0.18) : 1 - eio((u - 0.18) / 0.82);
+    return { x: -14 * hit * dir, squash: 0.35 * hit, lean: -12 * hit * dir, headTilt: -8 * hit * dir,
+      eyes: hit > 0.3 ? 'wide' : '', mouth: hit > 0.3 ? 'o' : '', signLagX: -10 * hit * dir, signTilt: -10 * hit * dir,
+      tailPhase: 20 * Math.sin(Math.PI * 3 * u) * (1 - u) };
+  }
+  // Head shake "no" (0.9–1.2 s): sin oscillation under an envelope.
+  function shakeHead(u, times) {
+    const n = times || 3, env = bump(u);
+    return { headTilt: Math.sin(u * Math.PI * 2 * n) * 14 * env, headTurn: Math.sin(u * Math.PI * 2 * n) * 0.4 * env,
+      eyes: env > 0.2 ? 'closed' : '', mouth: env > 0.2 ? 'flat' : '', signTilt: -Math.sin((u - 0.08) * Math.PI * 2 * n) * 4 * env };
+  }
+  // Chest puff / proud (hold 1.5–3 s): eased in, held, eased out.
+  function puffChest(u) {
+    const w = eio(u / 0.2) * (1 - eio((u - 0.8) / 0.2));
+    return { chestPuff: w, lean: -3 * w, eyes: w > 0.5 ? 'happy' : '', squash: -0.1 * w };
+  }
+  // Cheer (0.55 s per hop; pass u over N hops via u = k/N): crouch → hop → land.
+  function cheer(u, hops) {
+    const n = hops || 1, k = c01(u) * n, fr = k - Math.floor(k);
+    if (u <= 0 || u >= 1) return {};
+    let sq = -0.27;
+    if (fr < 0.12) sq = 0.6 * (1 - fr / 0.12); else if (fr > 0.9) sq = 0.67 * ((fr - 0.9) / 0.1);
+    return { y: -75 * Math.sin(Math.PI * fr), squash: sq, eyes: 'happy', mouth: 'o', signLagY: -12 * Math.sin(Math.PI * (fr - 0.1)),
+      tailPhase: 18 * Math.sin(Math.PI * 2 * fr) };
+  }
+  // Look at a side (dir −1 left / +1 right) for the window u∈[0,1]; ease in/out over ~0.22 of the window.
+  function lookAt(u, dir) {
+    const w = eio(u / 0.2) * (1 - eio((u - 0.8) / 0.2));
+    return { headTurn: w * (dir || 1), headTilt: 3 * w * (dir || 1) };
+  }
+  // Idle breathing: always on, tiny, seeded so neighbours never sync.
+  function idleBreath(t, seed) {
+    const s = seed || 0, ph = hash(s) * 6.283, sp = 2.1 + hash(s + 1) * 0.5;
+    return { squash: -0.05 * Math.sin(t * sp + ph), headTurn: 0.12 * Math.sin(t * 0.9 + s * 1.7), signTilt: 2 * Math.sin(t * 1.7 + ph),
+      tailPhase: 6 * Math.sin(t * 2.1 + ph * 2) };
+  }
+  // Blink: deterministic schedule (period 2.8–4.2 s per seed), 0.12 s close/open.
+  function blinkAt(t, seed) {
+    const s = seed || 0, per = 2.8 + hash(s + 3) * 1.4, off = hash(s + 5) * per, ph = ((t + off) % per + per) % per;
+    return { blink: ph < 0.12 ? bump(ph / 0.12) : 0 };
+  }
+  // Local progress of an action window: returns u, or null outside [t0, t0+d] (pass to compose → skipped).
+  function local(t, t0, d) { return t < t0 || t > t0 + d ? null : (t - t0) / d; }
+  function shadow(p) { const h = 1 - Math.min(0.5, -p.y / 300); return { x: p.x, scaleX: h * Math.pow(1 - 0.3 * clamp(p.squash, -1, 1), -0.5), scaleY: h, opacity: 0.4 + 0.6 * h }; }
+
+  G.MouseRig = { svg, pose, compose, DEFAULT, jumpOver, duck, flinch, shakeHead, puffChest, cheer, lookAt, idleBreath, blinkAt,
+    local, shadow, hash, ease: { eio, eo, ei, bump, lerp, clamp, c01 }, JUMP_PHASES: JUMP_PH };
+})(typeof window !== 'undefined' ? window : this);
+
+</script>
+<script>
+/* S01Kit — 第一季（计算机网络）共用角色素材包。纯浏览器 JS，无依赖（老鼠部分需先加载 assets/characters/mouse-rig.js）。
+ * API 风格同 MouseRig：每个元件 K.<name>.svg(id, opts) 出标记，K.<name>.pose(el, p) 按姿态摆放；全部是输入的纯函数，
+ * 不读 Date.now / Math.random，帧间无状态，可按时间任意 seek。
+ * 坐标：每个元件的原点 = 落地点（底边中点），y 负向上；1 单位 = scale 1 时的 1px。pose 里 x,y 是父容器像素坐标。
+ * 通用 pose 键：x, y, scale(默认1), rot(度), opacity(默认1), state('normal'|'focus'|'gray'|'ok'|'bad')。
+ * |scale|<0.02 或 opacity<0.01 时元件自动 display:none（避免细线残影 / NaN）。
+ * 颜色：只用 K.C（outline 五色 + 样片 01 的墨色、纸色与暖中性色）。
+ */
+(function (G) {
+  'use strict';
+  const C = {
+    ink: '#3b2a5e', paper: '#fffaf0', cream: '#fff4e4', sand: '#ecc58f', sandDark: '#d9a86c', warm: '#d6b896', warm2: '#d6c79c',
+    sage: '#c3cfa9', lilac: '#c7bfd6', pink: '#f5b3c3',
+    green: '#3f9a5f', greenSoft: '#d7f0d9', red: '#d9483a', redSoft: '#f8d4cf', yellow: '#f2b632', yellowSoft: '#fff1c7',
+    blue: '#3d7bd9', blueSoft: '#dbe8fb', gray: '#9a94a6', graySoft: '#e4e0ea', grayLine: '#b9b3c4',
+  };
+  const STATE = { // 元件描边/底色随状态切换（颜色含义见 outline）
+    normal: { line: C.ink, fill: null }, focus: { line: C.yellow, fill: C.yellowSoft }, gray: { line: C.gray, fill: C.graySoft },
+    ok: { line: C.green, fill: C.greenSoft }, bad: { line: C.red, fill: C.redSoft },
+  };
+  const clamp = (x, a, b) => Math.max(a, Math.min(b, x)), c01 = (x) => clamp(x, 0, 1), lerp = (a, b, k) => a + (b - a) * k;
+  const eio = (x) => { x = c01(x); return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; };
+  const eo = (x) => { x = c01(x); return 1 - Math.pow(1 - x, 3); };
+  const bump = (x) => (x <= 0 || x >= 1 ? 0 : Math.sin(Math.PI * x));
+  const num = (v, d) => (typeof v === 'number' && isFinite(v) ? v : d);
+  const f = (n, d) => num(n, 0).toFixed(d == null ? 2 : d);
+  const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  function hash(n) { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); }
+  const FONT = 'font-family:inherit;font-weight:900';
+
+  /* 根 svg：box=[minX,minY,w,h]（原点在内部），定位 + 缩放 + 自动隐藏 */
+  function root(id, kind, box, s, inner) {
+    const [x0, y0, w, h] = box;
+    return '<svg id="' + id + '" data-kit="' + kind + '" data-scale="' + s + '" width="' + w * s + '" height="' + h * s + '" viewBox="' + box.join(' ') +
+      '" style="overflow:visible;position:absolute;left:' + (x0 * s) + 'px;top:' + (y0 * s) + 'px;transform-origin:' + (-x0 * s) + 'px ' + (-y0 * s) + 'px">' + inner + '</svg>';
+  }
+  function place(el, p) {
+    const s = num(p.scale, 1), o = num(p.opacity, 1);
+    if (Math.abs(s) < 0.02 || o < 0.01) { el.style.display = 'none'; return false; }
+    el.style.display = '';
+    el.style.transform = 'translate(' + f(p.x, 1) + 'px,' + f(p.y, 1) + 'px) rotate(' + f(p.rot) + 'deg) scale(' + f(s, 3) + ')';
+    el.style.opacity = o < 1 ? f(o, 3) : '';
+    return true;
+  }
+  function q(el, n) { el.__kp = el.__kp || {}; if (!(n in el.__kp)) el.__kp[n] = el.querySelector('[data-part="' + n + '"]'); return el.__kp[n]; }
+  function attr(node, k, v) { if (node && node.getAttribute(k) !== String(v)) node.setAttribute(k, v); }
+  function text(node, s) { if (node && node.textContent !== String(s)) node.textContent = String(s); }
+  function show(node, on) { if (node) attr(node, 'opacity', on ? 1 : 0); }
+  function lines(node, arr, lh) { // 多行文字写进 <text>，每行一个 tspan
+    if (!node) return; const key = JSON.stringify(arr); if (node.__k === key) return; node.__k = key;
+    node.innerHTML = arr.map((l, i) => '<tspan x="0" dy="' + (i ? lh : 0) + '">' + esc(l) + '</tspan>').join('');
+  }
+  function compose(base) { // 数值相加；字符串/数组/布尔：后者非空覆盖；scale/opacity 相乘
+    const out = Object.assign({}, base || {});
+    for (let i = 1; i < arguments.length; i++) {
+      const d = arguments[i]; if (!d) continue;
+      for (const k in d) {
+        const v = d[k];
+        if (k === 'scale' || k === 'opacity') out[k] = num(out[k], 1) * v;
+        else if (typeof v === 'number') out[k] = num(out[k], 0) + v;
+        else if (v !== '' && v != null) out[k] = v;
+      }
+    }
+    return out;
+  }
+  function local(t, t0, d) { return t < t0 || t > t0 + d ? null : (t - t0) / d; }
+  // 通用待机：呼吸 + 眨眼 + 轻微看向，按 seed 错开
+  function idle(t, seed) {
+    const s = seed || 0, ph = hash(s) * 6.283, per = 2.8 + hash(s + 3) * 1.4, off = hash(s + 5) * per, b = ((t + off) % per + per) % per;
+    return { breath: Math.sin(t * (2.0 + hash(s + 1) * 0.5) + ph), look: 0.15 * Math.sin(t * 0.8 + s * 1.7), blink: b < 0.12 ? bump(b / 0.12) : 0 };
+  }
+  // 出场 / 退场：scale 弹出（带过冲），u∈[0,1]
+  function popIn(u) { u = c01(u); const c = 1.7, e = 1 + (c + 1) * Math.pow(u - 1, 3) + c * Math.pow(u - 1, 2); return { scale: u <= 0 ? 0 : e }; }
+  function popOut(u) { return { scale: 1 - eio(u) }; }
+
+  /* 眼睛组（各动物共用）：open/closed/happy/wide + blink */
+  function eyesMarkup(dx, cy, r, k) {
+    return '<g data-part="eyes">' +
+      '<g data-eye="open"><circle cx="' + -dx + '" cy="' + cy + '" r="' + r + '" fill="' + k + '"/><circle cx="' + dx + '" cy="' + cy + '" r="' + r + '" fill="' + k + '"/>' +
+      '<circle cx="' + (-dx + r * .35) + '" cy="' + (cy - r * .35) + '" r="' + r * .32 + '" fill="' + C.paper + '"/><circle cx="' + (dx + r * .35) + '" cy="' + (cy - r * .35) + '" r="' + r * .32 + '" fill="' + C.paper + '"/></g>' +
+      '<g data-eye="wide"><circle cx="' + -dx + '" cy="' + cy + '" r="' + r * 1.4 + '" fill="' + C.paper + '" stroke="' + k + '" stroke-width="3"/><circle cx="' + dx + '" cy="' + cy + '" r="' + r * 1.4 + '" fill="' + C.paper + '" stroke="' + k + '" stroke-width="3"/>' +
+      '<circle cx="' + -dx + '" cy="' + cy + '" r="' + r * .62 + '" fill="' + k + '"/><circle cx="' + dx + '" cy="' + cy + '" r="' + r * .62 + '" fill="' + k + '"/></g>' +
+      '<g data-eye="happy"><path d="M' + (-dx - r * 1.2) + ' ' + (cy + 2) + ' q' + r * 1.2 + ' ' + -r * 1.5 + ' ' + r * 2.4 + ' 0 M' + (dx - r * 1.2) + ' ' + (cy + 2) + ' q' + r * 1.2 + ' ' + -r * 1.5 + ' ' + r * 2.4 + ' 0" stroke="' + k + '" stroke-width="4.5" fill="none" stroke-linecap="round"/></g>' +
+      '<g data-eye="closed"><path d="M' + (-dx - r * 1.1) + ' ' + cy + ' h' + r * 2.2 + ' M' + (dx - r * 1.1) + ' ' + cy + ' h' + r * 2.2 + '" stroke="' + k + '" stroke-width="4.5" stroke-linecap="round"/></g></g>';
+  }
+  function poseEyes(el, p, cy) {
+    const box = q(el, 'eyes'); if (!box) return;
+    el.__eyes = el.__eyes || Array.from(box.querySelectorAll('[data-eye]'));
+    const e = ['open', 'wide', 'happy', 'closed'].indexOf(p.eyes) >= 0 ? p.eyes : 'open';
+    el.__eyes.forEach((g) => show(g, g.getAttribute('data-eye') === e));
+    const sy = e === 'happy' || e === 'closed' ? 1 : Math.max(0.08, 1 - c01(num(p.blink, 0)));
+    attr(box, 'transform', 'translate(' + f(num(p.look, 0) * 5, 1) + ',' + cy + ') scale(1,' + f(sy, 3) + ') translate(0,' + -cy + ')');
+  }
+
+  const K = { C, STATE, compose, local, idle, popIn, popOut, hash, ease: { eio, eo, bump, lerp, clamp, c01 },
+    _: { root, place, q, attr, text, show, lines, esc, f, num, eyesMarkup, poseEyes, FONT } };
+  G.S01Kit = K;
+})(typeof window !== 'undefined' ? window : this);
+
+/* ================= 道具：盖章的信 / 门牌信封 / 锁 / 钥匙 ================= */
+(function (K) {
+  'use strict';
+  const { C, STATE } = K, { root, place, q, attr, text, show, f, num, FONT } = K._, { c01, eio, clamp } = K.ease;
+
+  // 印章：tcp = 乌龟章（龟壳六边形），udp = 兔子章（长耳）。墨色单色，像真印泥。
+  function stampMarkup(cx, cy, r) {
+    const k = C.ink;
+    return '<g data-part="stamp" transform="translate(' + cx + ',' + cy + ') rotate(-10)">' +
+      '<g data-stamp="tcp"><circle r="' + r + '" fill="none" stroke="' + k + '" stroke-width="3"/>' +
+      '<ellipse cx="0" cy="2" rx="' + r * .58 + '" ry="' + r * .44 + '" fill="' + k + '"/><circle cx="' + r * .66 + '" cy="' + -r * .05 + '" r="' + r * .17 + '" fill="' + k + '"/>' +
+      '<path d="M' + -r * .3 + ' ' + -r * .05 + ' h' + r * .6 + ' M0 ' + -r * .3 + ' v' + r * .62 + '" stroke="' + C.paper + '" stroke-width="2"/>' +
+      '<path d="M' + -r * .42 + ' ' + r * .4 + ' v' + r * .2 + ' M' + r * .38 + ' ' + r * .4 + ' v' + r * .2 + '" stroke="' + k + '" stroke-width="3" stroke-linecap="round"/></g>' +
+      '<g data-stamp="udp"><circle r="' + r + '" fill="none" stroke="' + k + '" stroke-width="3"/>' +
+      '<ellipse cx="0" cy="' + r * .25 + '" rx="' + r * .36 + '" ry="' + r * .3 + '" fill="' + k + '"/>' +
+      '<ellipse cx="' + -r * .16 + '" cy="' + -r * .3 + '" rx="' + r * .1 + '" ry="' + r * .36 + '" fill="' + k + '" transform="rotate(-12 ' + -r * .16 + ' ' + -r * .3 + ')"/>' +
+      '<ellipse cx="' + r * .16 + '" cy="' + -r * .3 + '" rx="' + r * .1 + '" ry="' + r * .36 + '" fill="' + k + '" transform="rotate(12 ' + r * .16 + ' ' + -r * .3 + ')"/></g></g>';
+  }
+  function poseStamp(node, kind) {
+    if (!node) return; node.__s = node.__s || Array.from(node.querySelectorAll('[data-stamp]'));
+    node.__s.forEach((g) => show(g, g.getAttribute('data-stamp') === kind));
+  }
+  // 信纸：96×70，原点底边中点
+  function letterMarkup() {
+    return '<rect data-part="letterRect" x="-48" y="-70" width="96" height="70" rx="6" fill="' + C.paper + '" stroke="' + C.ink + '" stroke-width="4"/>' +
+      '<path d="M-36 -50 h40 M-36 -38 h50 M-36 -26 h34" stroke="' + C.grayLine + '" stroke-width="4" stroke-linecap="round"/>' +
+      stampMarkup(28, -48, 15) +
+      '<text data-part="letterText" x="-36" y="-8" font-size="15" fill="' + C.ink + '" style="' + FONT + '"></text>';
+  }
+  function poseLetter(el, p) {
+    poseStamp(q(el, 'stamp'), p.stamp || '');
+    text(q(el, 'letterText'), p.text == null ? '' : p.text);
+    const st = STATE[p.state] || STATE.normal; attr(q(el, 'letterRect'), 'stroke', st.line);
+  }
+
+  // 锁：40×32 锁身，原点锁身底边中点；open 0 合 … 1 开
+  function lockMarkup() {
+    return '<g data-part="shackle"><path d="M-12 -30 v-12 a12 12 0 0 1 24 0 v12" fill="none" stroke="' + C.ink + '" stroke-width="7" stroke-linecap="round"/>' +
+      '<path data-part="shackleIn" d="M-12 -30 v-12 a12 12 0 0 1 24 0 v12" fill="none" stroke="' + C.gray + '" stroke-width="2.5" stroke-linecap="round"/></g>' +
+      '<rect data-part="lockBody" x="-21" y="-33" width="42" height="33" rx="7" fill="' + C.sand + '" stroke="' + C.ink + '" stroke-width="4"/>' +
+      '<circle cx="0" cy="-19" r="4.5" fill="' + C.ink + '"/><path d="M0 -17 v8" stroke="' + C.ink + '" stroke-width="4" stroke-linecap="round"/>';
+  }
+  function poseLock(el, p, pre) {
+    const o = c01(num(p.open, 0)), st = STATE[p.state] || STATE.normal;
+    attr(q(el, pre + 'shackle') || q(el, 'shackle'), 'transform', 'translate(0,' + f(-11 * o, 1) + ') rotate(' + f(18 * o) + ' 12 -30)');
+    attr(q(el, 'lockBody'), 'stroke', st.line);
+    if (p.state === 'ok' || p.state === 'bad' || p.state === 'focus') attr(q(el, 'lockBody'), 'fill', st.fill); else attr(q(el, 'lockBody'), 'fill', C.sand);
+  }
+
+  // 门牌信封：120×80，原点底边中点。parts: back / letter / pocket / tag / flapDown / flapUp / lock
+  function envMarkup() {
+    const k = C.ink;
+    return '<g data-part="flapUp"><path d="M-60 -80 L0 -128 L60 -80 Z" fill="' + C.cream + '" stroke="' + k + '" stroke-width="4" stroke-linejoin="round"/></g>' +
+      '<rect x="-60" y="-80" width="120" height="80" rx="6" fill="' + C.cream + '" stroke="' + k + '" stroke-width="4"/>' +
+      '<g data-part="letter" transform="translate(0,-6)"><g transform="scale(.94)">' + letterMarkup() + '</g></g>' +
+      '<g data-part="pocket"><path data-part="pocketPath" d="M-60 -78 L0 -40 L60 -78 L60 -6 Q60 0 54 0 L-54 0 Q-60 0 -60 -6 Z" fill="' + C.paper + '" stroke="' + k + '" stroke-width="4" stroke-linejoin="round"/>' +
+      '<rect data-part="tag" x="-48" y="-34" width="96" height="28" rx="6" fill="' + C.blueSoft + '" stroke="' + C.blue + '" stroke-width="3.5"/>' +
+      '<text data-part="tagText" x="0" y="-13" text-anchor="middle" font-size="18" fill="' + C.blue + '" style="' + FONT + ';font-variant-numeric:tabular-nums"></text></g>' +
+      '<g data-part="flapDown"><path d="M-58 -79 L0 -42 L58 -79 Z" fill="' + C.cream + '" stroke="' + k + '" stroke-width="4" stroke-linejoin="round"/></g>' +
+      '<g data-part="envLock" transform="translate(0,-38) scale(.62)">' + lockMarkup() + '</g>';
+  }
+  // p: tag(string), letter('tcp'|'udp'|'none'|''=空), letterText, letterOut 0..1, flap 0 合 … 1 开, lock('none'|'closed'|'open' 或 0..1), envState
+  function poseEnv(el, p) {
+    const tag = p.tag == null ? '' : String(p.tag), tt = q(el, 'tagText');
+    text(tt, tag); attr(tt, 'font-size', f(Math.min(19, 150 / Math.max(1, tag.length)), 1));
+    show(q(el, 'tag'), tag !== ''); show(tt, tag !== '');
+    const lt = p.letter && p.letter !== 'none' ? p.letter : '', L = q(el, 'letter');
+    show(L, !!lt);
+    if (lt) { poseStamp(L.querySelector('[data-part="stamp"]'), lt); text(L.querySelector('[data-part="letterText"]'), p.letterText || ''); }
+    const out = c01(num(p.letterOut, 0)), fl = c01(Math.max(num(p.flap, 0), out > 0 ? 1 : 0));
+    attr(L, 'transform', 'translate(0,' + f(-6 - 66 * eio(out), 1) + ')');
+    // 翻盖：前半程盖子向上压扁（前层），后半程从背后长出（后层）
+    const fd = q(el, 'flapDown'), fu = q(el, 'flapUp');
+    show(fd, fl < 0.5); show(fu, fl >= 0.5);
+    attr(fd, 'transform', 'translate(0,-79) scale(1,' + f(Math.max(0.02, 1 - 2 * fl), 3) + ') translate(0,79)');
+    attr(fu, 'transform', 'translate(0,-80) scale(1,' + f(Math.max(0.02, 2 * fl - 1), 3) + ') translate(0,80)');
+    const lk = p.lock, lockOn = lk === 'closed' || lk === 'open' || typeof lk === 'number';
+    const lg = q(el, 'envLock'); show(lg, lockOn);
+    if (lockOn) poseLock(el, { open: lk === 'open' ? 1 : lk === 'closed' ? 0 : lk, state: p.lockState });
+    const st = STATE[p.envState] || STATE.normal; attr(q(el, 'pocketPath'), 'stroke', st.line);
+  }
+
+  K.letter = {
+    svg: (id, o) => root(id, 'letter', [-60, -90, 120, 100], (o && o.scale) || 1, letterMarkup()),
+    pose(el, p) { p = p || {}; if (!place(el, p)) return; poseLetter(el, p); },
+  };
+  K.envelope = {
+    svg: (id, o) => root(id, 'envelope', [-70, -140, 140, 150], (o && o.scale) || 1, envMarkup()),
+    pose(el, p) { p = p || {}; if (!place(el, p)) return; poseEnv(el, p); },
+  };
+  K.lock = {
+    svg: (id, o) => root(id, 'lock', [-30, -64, 60, 70], (o && o.scale) || 1, lockMarkup()),
+    pose(el, p) { p = p || {}; if (!place(el, p)) return; poseLock(el, p, ''); },
+    // 开合动作：u∈[0,1]，带一下回弹
+    snap: (u, toOpen) => { const e = eio(c01(u / 0.7)) + 0.12 * K.ease.bump(c01((u - 0.7) / 0.3)); return { open: toOpen ? e : 1 - e }; },
+  };
+  // 钥匙：kind 'round'（圆柄）/ 'square'（方柄），两把形状不同；原点在柄中心
+  K.key = {
+    svg(id, o) {
+      o = o || {}; const k = C.ink, sq = o.kind === 'square';
+      const bow = sq ? '<rect data-part="bow" x="-18" y="-18" width="36" height="36" rx="7" fill="' + C.sand + '" stroke="' + k + '" stroke-width="4"/>'
+        : '<circle data-part="bow" r="19" fill="' + C.sand + '" stroke="' + k + '" stroke-width="4"/>';
+      const teeth = sq ? 'M60 0 v12 h8 v-6 h8 v10 h8 v-16' : 'M62 0 v14 h8 v-8 h10 v12 h6 v-18';
+      return root(id, 'key', [-26, -26, 126, 52], o.scale || 1,
+        '<path d="M16 -5 h76 v10 h-76 Z" fill="' + C.sand + '" stroke="' + k + '" stroke-width="4" stroke-linejoin="round"/>' +
+        '<path d="' + teeth + '" fill="' + C.sand + '" stroke="' + k + '" stroke-width="4" stroke-linejoin="round"/>' + bow +
+        '<circle r="6" fill="' + C.paper + '" stroke="' + k + '" stroke-width="3"/>');
+    },
+    pose(el, p) { p = p || {}; if (!place(el, p)) return; const st = K.STATE[p.state] || K.STATE.normal; attr(q(el, 'bow'), 'stroke', st.line); },
+  };
+  K._.envMarkup = envMarkup; K._.poseEnv = poseEnv; K._.lockMarkup = lockMarkup; K._.poseLock = poseLock; K._.stampMarkup = stampMarkup; K._.poseStamp = poseStamp;
+})(window.S01Kit);
+
+/* ================= 比特（小老鼠 + 门牌信封挎包） ================= */
+(function (K) {
+  'use strict';
+  const { q, attr, show, f, num } = K._;
+  // svg(id, opts)：MouseRig.svg 的全部 opts + envelope(默认 true)。默认不举牌（sign:false），需要举牌时传 sign:true。
+  // pose(el, p)：MouseRig 全部 pose 键 + 信封键 tag / letter / letterText / letterOut / flap / lock / lockState / envState / envShow(0..1)。
+  // 组合用 K.compose（不要用 MouseRig.compose，它会把字符串键当数字相加）。
+  K.bit = {
+    svg(id, o) {
+      o = Object.assign({ sign: false, envelope: true, scale: 1 }, o || {});
+      let s = MouseRig.svg(id, o);
+      if (o.envelope) {
+        const sat = '<g data-part="satchel"><path d="M-40 -112 Q10 -96 52 -76" stroke="' + K.C.warm + '" stroke-width="7" fill="none" stroke-linecap="round"/>' +
+          '<g data-part="satEnv" transform="translate(48,-22) scale(.7) rotate(-6)">' + K._.envMarkup() + '</g></g>';
+        s = s.replace('<circle data-part="hand"', sat + '<circle data-part="hand"');
+      }
+      return s.replace('data-rig="mouse"', 'data-rig="mouse" data-kit="bit"');
+    },
+    pose(el, p) {
+      p = p || {};
+      const s = num(p.scale, 1);
+      if (Math.abs(s) < 0.02 || num(p.opacity, 1) < 0.01) { el.style.display = 'none'; return; }
+      el.style.display = '';
+      MouseRig.pose(el, p);
+      if (s !== 1) el.style.transform += ' scale(' + f(s, 3) + ')';
+      el.style.transformOrigin = f(160 * (Number(el.getAttribute('data-scale')) || 1), 1) + 'px ' + f(440 * (Number(el.getAttribute('data-scale')) || 1), 1) + 'px';
+      el.style.opacity = num(p.opacity, 1) < 1 ? f(p.opacity, 3) : '';
+      const sat = q(el, 'satchel'); if (!sat) return;
+      const vis = num(p.envShow, 1); show(sat, vis > 0.01);
+      if (vis <= 0.01) return;
+      attr(q(el, 'satEnv'), 'transform', 'translate(48,-22) scale(' + f(0.7 * vis, 3) + ') rotate(-6)');
+      K._.poseEnv(el, p);
+    },
+  };
+})(window.S01Kit);
+
+/* ================= 城堡 ================= */
+(function (K) {
+  'use strict';
+  const { C, STATE } = K, { root, place, q, attr, text, show, f, num, esc, FONT } = K._;
+  function crenel(x0, x1, y, h, fill, line) { // 城垛
+    let d = '', w = (x1 - x0) / 7;
+    for (let i = 0; i < 7; i += 2) d += '<rect x="' + (x0 + i * w) + '" y="' + (y - h) + '" width="' + w + '" height="' + (h + 4) + '" fill="' + fill + '" stroke="' + line + '" stroke-width="4"/>';
+    return d;
+  }
+  // kind 'home'：小城堡，挂「你家」牌；kind 'site'：大城堡，塔顶挂旗，旗上文字可设（默认「网站」）
+  K.castle = {
+    svg(id, o) {
+      o = Object.assign({ kind: 'home', scale: 1 }, o || {});
+      const k = C.ink, wall = C.warm2, roof = C.warm, big = o.kind === 'site';
+      const W = big ? 300 : 170, H = big ? 210 : 120, tw = big ? 70 : 44, th = big ? 280 : 160;
+      let s = '<g data-part="castleBody">';
+      s += crenel(-W / 2 - tw + 6, -W / 2 + 6, -th, 16, wall, k) + crenel(W / 2 - 6, W / 2 + tw - 6, -th, 16, wall, k);
+      s += '<rect data-part="tw1" x="' + (-W / 2 - tw + 6) + '" y="' + -th + '" width="' + tw + '" height="' + th + '" fill="' + wall + '" stroke="' + k + '" stroke-width="5"/>';
+      s += '<rect data-part="tw2" x="' + (W / 2 - 6) + '" y="' + -th + '" width="' + tw + '" height="' + th + '" fill="' + wall + '" stroke="' + k + '" stroke-width="5"/>';
+      s += crenel(-W / 2, W / 2, -H, 18, wall, k);
+      s += '<rect data-part="wall" x="' + -W / 2 + '" y="' + -H + '" width="' + W + '" height="' + H + '" fill="' + wall + '" stroke="' + k + '" stroke-width="5"/>';
+      if (big) { // 中央主塔 + 旗
+        s += crenel(-55, 55, -300, 18, wall, k) + '<rect x="-55" y="-300" width="110" height="' + (300 - H) + '" fill="' + wall + '" stroke="' + k + '" stroke-width="5"/>';
+        s += '<rect x="-14" y="-262" width="28" height="40" rx="14" fill="' + k + '" opacity=".75"/>';
+        s += '<rect x="-3" y="-420" width="6" height="104" fill="' + k + '"/>';
+        s += '<g data-part="flag" transform="translate(3,-416)"><path data-part="flagPath" d="M0 0 h150 l-14 26 l14 26 h-150 Z" fill="' + C.paper + '" stroke="' + k + '" stroke-width="4" stroke-linejoin="round"/>' +
+          '<text data-part="flagText" x="68" y="36" text-anchor="middle" font-size="30" fill="' + C.blue + '" style="' + FONT + '"></text></g>';
+      }
+      s += '<rect x="' + (-W / 2 - tw / 2 + 6 - 7) + '" y="' + (-th + 30) + '" width="14" height="24" rx="7" fill="' + k + '" opacity=".7"/>';
+      s += '<rect x="' + (W / 2 + tw / 2 - 6 - 7) + '" y="' + (-th + 30) + '" width="14" height="24" rx="7" fill="' + k + '" opacity=".7"/>';
+      const gw = big ? 76 : 50, gh = big ? 100 : 66;
+      s += '<path data-part="gate" d="M' + -gw / 2 + ' 0 v' + -(gh - gw / 2) + ' a' + gw / 2 + ' ' + gw / 2 + ' 0 0 1 ' + gw + ' 0 v' + (gh - gw / 2) + ' Z" fill="' + C.sandDark + '" stroke="' + k + '" stroke-width="5"/>';
+      s += '</g>';
+      if (!big) { // 「你家」牌：挂在墙上
+        s += '<g data-part="plate" transform="translate(0,' + -(H - 22) + ')"><rect x="-46" y="-20" width="92" height="38" rx="8" fill="' + C.paper + '" stroke="' + k + '" stroke-width="4"/>' +
+          '<text data-part="plateText" x="0" y="10" text-anchor="middle" font-size="24" fill="' + k + '" style="' + FONT + '"></text></g>';
+      }
+      const top = big ? -440 : -th - 20, hw = W / 2 + tw;
+      return root(id, 'castle', [-hw - 10, top, 2 * hw + 20, -top + 10], o.scale, s).replace('data-kit="castle"', 'data-kit="castle" data-kind="' + o.kind + '"');
+    },
+    // p: label（home 牌字，默认「你家」）/ flagText（site 旗字，默认「网站」）/ flagWave（相位，可传 t）/ state / gateOpen 0..1
+    pose(el, p) {
+      p = p || {}; if (!place(el, p)) return;
+      const st = STATE[p.state] || STATE.normal, gray = p.state === 'gray';
+      const body = q(el, 'castleBody');
+      el.__lines = el.__lines || Array.from(body.querySelectorAll('[stroke]'));
+      el.__lines.forEach((n) => attr(n, 'stroke', st.line));
+      el.__fills = el.__fills || Array.from(body.querySelectorAll('rect[fill="' + C.warm2 + '"],rect[data-gray]'));
+      el.__fills.forEach((n) => { n.setAttribute('data-gray', 1); attr(n, 'fill', gray ? C.graySoft : st.fill && p.state !== 'normal' ? st.fill : C.warm2); });
+      if (el.getAttribute('data-kind') === 'site') {
+        const ft = p.flagText == null ? '网站' : String(p.flagText); text(q(el, 'flagText'), ft);
+        attr(q(el, 'flagText'), 'font-size', f(Math.min(30, 230 / Math.max(1, ft.replace(/[\u4e00-\u9fff]/g, 'xx').length)), 1));
+        const w = Math.sin(num(p.flagWave, 0) * 3), w2 = Math.sin(num(p.flagWave, 0) * 3 + 1.3);
+        attr(q(el, 'flagPath'), 'd', 'M0 0 q75 ' + f(8 * w, 1) + ' 150 0 l-14 26 l14 26 q-75 ' + f(8 * w2, 1) + ' -150 0 Z');
+        attr(q(el, 'flagText'), 'fill', gray ? C.gray : C.blue);
+      } else text(q(el, 'plateText'), p.label == null ? '你家' : p.label);
+      const g = q(el, 'gate'); attr(g, 'fill', num(p.gateOpen, 0) > 0.5 ? C.ink : C.sandDark);
+    },
+  };
+})(window.S01Kit);
+
+/* ================= 门 + 门卫（路由器） ================= */
+(function (K) {
+  'use strict';
+  const { C, STATE } = K, { root, place, q, attr, text, show, lines, f, num, FONT, eyesMarkup, poseEyes } = K._, { c01, eio, bump } = K.ease;
+  // 布局（原点 = 门框底边中点）：门框 -70..70 高 220；门卫站门左侧 x=-130；路标牌在门右侧 x=+150 立杆
+  K.gate = {
+    svg(id, o) {
+      o = Object.assign({ scale: 1, sign: true, guard: true }, o || {});
+      const k = C.ink;
+      let s = '';
+      // 门框 + 门扇（门扇绕左轴转向：swing）
+      s += '<path data-part="frame" d="M-78 0 v-170 a78 78 0 0 1 156 0 v170" fill="none" stroke="' + k + '" stroke-width="16" stroke-linejoin="round"/>';
+      s += '<path data-part="frameIn" d="M-78 0 v-170 a78 78 0 0 1 156 0 v170" fill="none" stroke="' + C.warm + '" stroke-width="8"/>';
+      s += '<path d="M-70 0 v-170 a70 70 0 0 1 140 0 v170 Z" fill="' + C.ink + '" opacity=".18"/>';
+      s += '<g data-part="leaf"><path data-part="leafPath" d="M-66 0 v-170 a66 66 0 0 1 132 0 v170 Z" fill="' + C.sandDark + '" stroke="' + k + '" stroke-width="5"/>' +
+        '<path d="M-22 -6 v-200 M22 -6 v-200" stroke="' + k + '" stroke-width="3" opacity=".35"/><circle cx="44" cy="-95" r="7" fill="' + k + '"/></g>';
+      if (o.sign) { // 路标牌（路由表），多行
+        s += '<g data-part="post" transform="translate(178,0)"><rect x="-6" y="-210" width="12" height="210" fill="' + C.warm + '" stroke="' + k + '" stroke-width="4"/>' +
+          '<g data-part="board" transform="translate(0,-160)"><rect data-part="boardRect" x="-80" y="-60" width="160" height="120" rx="10" fill="' + C.paper + '" stroke="' + k + '" stroke-width="5"/>' +
+          '<text data-part="boardText" x="0" y="0" text-anchor="middle" font-size="22" fill="' + k + '" style="' + FONT + '"></text></g></g>';
+      }
+      if (o.guard) { // 门卫：圆头盔小兵（暖灰），手里可举一张门牌签
+        s += '<g data-part="guard" transform="translate(-150,0)"><g data-part="guardBody">' +
+          '<ellipse cx="-16" cy="-6" rx="15" ry="8" fill="' + C.ink + '"/><ellipse cx="16" cy="-6" rx="15" ry="8" fill="' + C.ink + '"/>' +
+          '<rect x="-34" y="-96" width="68" height="88" rx="24" fill="' + C.lilac + '" stroke="' + k + '" stroke-width="5"/>' +
+          '<path d="M-34 -60 h68" stroke="' + C.warm + '" stroke-width="8"/>' +
+          '<g data-part="guardHead" transform="translate(0,-128)"><circle r="36" fill="' + C.cream + '" stroke="' + k + '" stroke-width="5"/>' +
+          '<path d="M-38 -6 a38 38 0 0 1 76 0 Z" fill="' + C.warm + '" stroke="' + k + '" stroke-width="5" stroke-linejoin="round"/><path d="M0 -44 v-12" stroke="' + k + '" stroke-width="6" stroke-linecap="round"/><circle cy="-60" r="7" fill="' + C.red + '" stroke="' + k + '" stroke-width="3"/>' +
+          eyesMarkup(13, 8, 5, k) + '<path data-part="gMouth" d="M-7 22 q7 6 14 0" stroke="' + k + '" stroke-width="3.5" fill="none" stroke-linecap="round"/></g>' +
+          '<g data-part="gArm" transform="translate(30,-70)"><path d="M0 0 L26 -26" stroke="' + C.lilac + '" stroke-width="16" stroke-linecap="round"/><path d="M0 0 L26 -26" stroke="' + k + '" stroke-width="3" stroke-linecap="round" opacity=".4"/>' +
+          '<g data-part="gTag" transform="translate(30,-40)"><rect x="-46" y="-16" width="92" height="30" rx="6" fill="' + C.blueSoft + '" stroke="' + C.blue + '" stroke-width="3.5"/>' +
+          '<text data-part="gTagText" x="0" y="6" text-anchor="middle" font-size="17" fill="' + C.blue + '" style="' + FONT + ';font-variant-numeric:tabular-nums"></text></g>' +
+          '<circle cx="26" cy="-26" r="9" fill="' + C.cream + '" stroke="' + k + '" stroke-width="4"/></g>' +
+          '</g></g>';
+      }
+      return root(id, 'gate', [-210, -290, 480, 300], o.scale, s);
+    },
+    // p: swing(-1..1 门扇转向：负=朝左开，正=朝右开，0 关) / state（门框色：focus 黄 / gray 灰）
+    //    signLines(数组，多行路标) / signHi(高亮第几行，-1 无) / guard 姿态：eyes, blink, look, bob(-1..1), armRaise(0..1),
+    //    tagText（门卫举的门牌签文字；空串 = 不举）/ tagFlip(-1..1，换签时翻面，过 0 时换字) / tagState('normal'|'ok'|'bad')
+    pose(el, p) {
+      p = p || {}; if (!place(el, p)) return;
+      const st = STATE[p.state] || STATE.normal;
+      attr(q(el, 'frame'), 'stroke', st.line); attr(q(el, 'leafPath'), 'stroke', p.state === 'gray' ? C.gray : C.ink);
+      attr(q(el, 'leafPath'), 'fill', p.state === 'gray' ? C.graySoft : C.sandDark);
+      const sw = Math.max(-1, Math.min(1, num(p.swing, 0))), sx = Math.max(0.12, 1 - 0.7 * Math.abs(sw));
+      attr(q(el, 'leaf'), 'transform', 'translate(' + f(sw < 0 ? -66 : 66) + ',0) scale(' + f(sw === 0 ? 1 : sx, 3) + ',1) skewY(' + f(-12 * sw) + ') translate(' + f(sw < 0 ? 66 : -66) + ',0)');
+      const bt = q(el, 'boardText');
+      if (bt) {
+        const L = Array.isArray(p.signLines) ? p.signLines : (p.signLines ? String(p.signLines).split('\n') : []);
+        const lh = L.length > 4 ? 22 : 28, fs = L.length > 4 ? 18 : 22;
+        attr(bt, 'font-size', fs); attr(bt, 'y', f(-((L.length - 1) * lh) / 2 + fs * 0.35, 1));
+        lines(bt, L, lh);
+        const h = Math.max(120, L.length * lh + 34), longest = L.reduce((m, s) => Math.max(m, String(s).length), 0), w = Math.max(160, Math.min(300, longest * fs * 0.62 + 36));
+        const r = q(el, 'boardRect'); attr(r, 'x', f(-w / 2, 1)); attr(r, 'width', f(w, 1)); attr(r, 'y', f(-h / 2, 1)); attr(r, 'height', f(h, 1));
+        const hi = num(p.signHi, -1); Array.from(bt.childNodes).forEach((n, i) => attr(n, 'fill', i === hi ? C.blue : C.ink));
+        attr(r, 'stroke', p.state === 'gray' ? C.gray : C.ink);
+      }
+      const g = q(el, 'guard');
+      if (g) {
+        const bob = num(p.bob, 0), b = num(p.breath, 0);
+        attr(q(el, 'guardBody'), 'transform', 'translate(0,' + f(-4 * Math.max(0, bob), 1) + ') scale(' + f(1 + 0.015 * b, 3) + ',' + f(1 - 0.02 * b + 0.04 * Math.min(0, bob), 3) + ')');
+        attr(q(el, 'guardHead'), 'transform', 'translate(' + f(num(p.look, 0) * 6, 1) + ',-128) rotate(' + f(num(p.headTilt, 0)) + ')');
+        poseEyes(el, p, 8);
+        const ar = c01(num(p.armRaise, 0)), tag = p.tagText == null ? '' : String(p.tagText);
+        attr(q(el, 'gArm'), 'transform', 'translate(30,-70) rotate(' + f(60 - 60 * eio(ar)) + ')');
+        const fl = num(p.tagFlip, 1), gt = q(el, 'gTag');
+        show(gt, tag !== '' && ar > 0.05);
+        attr(gt, 'transform', 'translate(30,-40) scale(' + f(Math.max(0.03, Math.abs(fl)), 3) + ',1)');
+        text(q(el, 'gTagText'), tag);
+        const ts = STATE[p.tagState] || null;
+        gt.firstChild.setAttribute('stroke', ts && p.tagState !== 'normal' ? ts.line : C.blue);
+      }
+    },
+    // 换贴门牌签（E03）：u∈[0,1]，前半举起旧签并翻面，过半换成新签翻回。返回 pose 片段（含 tagText）
+    retag(u, oldTag, newTag) {
+      u = c01(u); const ar = eio(c01(u / 0.25)), flip = Math.cos(Math.PI * c01((u - 0.3) / 0.4));
+      return { armRaise: ar, tagFlip: flip, tagText: flip >= 0 && u < 0.5 ? oldTag : newTag, bob: 0.6 * bump(c01((u - 0.72) / 0.28)), eyes: u > 0.75 ? 'happy' : '' };
+    },
+    // 门扇转向：u∈[0,1] 从 from 转到 to（-1/0/1），末尾小回弹
+    swingTo(u, from, to) { u = c01(u); return { swing: from + (to - from) * eio(u / 0.8) + (to - from) * 0.08 * bump(c01((u - 0.8) / 0.2)) }; },
+  };
+})(window.S01Kit);
+
+/* ================= 猫头鹰（DNS 查号员），三只同尺寸 ================= */
+(function (K) {
+  'use strict';
+  const { C, STATE } = K, { root, place, q, attr, text, show, f, num, FONT, eyesMarkup, poseEyes } = K._, { c01, eio, bump } = K.ease;
+  K.owl = {
+    // opts: body（羽色，默认暖棕）, bookTitle（电话簿封面字，默认「电话簿」）, scale。三只用同一尺寸，只换 body / 封面字
+    svg(id, o) {
+      o = Object.assign({ body: K.C.warm, bookTitle: '电话簿', scale: 1 }, o || {});
+      const k = C.ink, c = o.body;
+      const s = '<g data-part="owlBody">' +
+        '<path d="M-22 -4 l-8 6 M-22 -4 v8 M-22 -4 l8 6 M22 -4 l-8 6 M22 -4 v8 M22 -4 l8 6" stroke="' + C.sandDark + '" stroke-width="5" stroke-linecap="round"/>' +
+        '<ellipse cx="0" cy="-80" rx="66" ry="80" fill="' + c + '" stroke="' + k + '" stroke-width="5"/>' +
+        '<ellipse cx="0" cy="-66" rx="44" ry="56" fill="' + C.cream + '"/>' +
+        '<g data-part="owlHead" transform="translate(0,-156)">' +
+        '<path d="M-58 -26 L-50 -70 L-24 -44 Z M58 -26 L50 -70 L24 -44 Z" fill="' + c + '" stroke="' + k + '" stroke-width="5" stroke-linejoin="round"/>' +
+        '<ellipse rx="62" ry="50" fill="' + c + '" stroke="' + k + '" stroke-width="5"/>' +
+        '<circle cx="-24" cy="-4" r="22" fill="' + C.paper + '" stroke="' + k + '" stroke-width="4"/><circle cx="24" cy="-4" r="22" fill="' + C.paper + '" stroke="' + k + '" stroke-width="4"/>' +
+        eyesMarkup(24, -4, 9, k) +
+        '<path d="M-8 14 L0 28 L8 14 Z" fill="' + C.yellow + '" stroke="' + k + '" stroke-width="3.5" stroke-linejoin="round"/>' +
+        '<g data-part="glasses" opacity="0"><circle cx="-24" cy="-4" r="25" fill="none" stroke="' + k + '" stroke-width="3"/><circle cx="24" cy="-4" r="25" fill="none" stroke="' + k + '" stroke-width="3"/><path d="M-1 -6 h2" stroke="' + k + '" stroke-width="3"/></g>' +
+        '</g>' +
+        // 电话簿：抱在胸前，可翻开（open 0..1），翻开后内页可写一行（如 域名 → 门牌）
+        '<g data-part="book" transform="translate(0,-60)">' +
+        '<g data-part="bookClosed"><rect x="-46" y="-38" width="92" height="64" rx="6" fill="' + C.sandDark + '" stroke="' + k + '" stroke-width="4"/>' +
+        '<rect x="-46" y="20" width="92" height="12" rx="3" fill="' + C.paper + '" stroke="' + k + '" stroke-width="3"/>' +
+        '<text data-part="bookTitle" x="0" y="0" text-anchor="middle" font-size="20" fill="' + C.paper + '" style="' + FONT + '">' + K._.esc(o.bookTitle) + '</text></g>' +
+        '<g data-part="bookOpen"><path d="M0 -30 Q-40 -40 -92 -30 V30 Q-40 22 0 32 Q40 22 92 30 V-30 Q40 -40 0 -30 Z" fill="' + C.paper + '" stroke="' + k + '" stroke-width="4" stroke-linejoin="round"/>' +
+        '<path d="M0 -30 V32" stroke="' + k + '" stroke-width="3"/>' +
+        '<text data-part="pageL" x="-62" y="6" text-anchor="middle" font-size="15" fill="' + C.blue + '" style="' + FONT + '"></text>' +
+        '<text data-part="pageR" x="62" y="6" text-anchor="middle" font-size="15" fill="' + C.blue + '" style="' + FONT + ';font-variant-numeric:tabular-nums"></text></g>' +
+        '<g data-part="wings"><ellipse cx="-50" cy="-4" rx="16" ry="26" fill="' + c + '" stroke="' + k + '" stroke-width="4"/><ellipse cx="50" cy="-4" rx="16" ry="26" fill="' + c + '" stroke="' + k + '" stroke-width="4"/></g>' +
+        '</g></g>';
+      return root(id, 'owl', [-130, -290, 260, 300], o.scale, s);
+    },
+    // p: eyes/blink/look/headTilt/breath(-1..1)/hop(0..1 原地小跳)/bookOpen(0..1)/pageL/pageR（翻开后左右页文字）/glasses(bool)/state
+    pose(el, p) {
+      p = p || {}; if (!place(el, p)) return;
+      const b = num(p.breath, 0), hop = c01(num(p.hop, 0));
+      attr(q(el, 'owlBody'), 'transform', 'translate(0,' + f(-30 * Math.sin(Math.PI * hop), 1) + ') scale(' + f(1 + 0.012 * b, 3) + ',' + f(1 - 0.015 * b, 3) + ')');
+      attr(q(el, 'owlHead'), 'transform', 'translate(' + f(num(p.look, 0) * 8, 1) + ',-156) rotate(' + f(num(p.headTilt, 0)) + ')');
+      poseEyes(el, p, -4);
+      show(q(el, 'glasses'), !!p.glasses);
+      const op = c01(num(p.bookOpen, 0));
+      show(q(el, 'bookClosed'), op < 0.5); show(q(el, 'bookOpen'), op >= 0.5);
+      attr(q(el, 'bookClosed'), 'transform', 'scale(' + f(Math.max(0.03, 1 - 2 * op), 3) + ',1)');
+      attr(q(el, 'bookOpen'), 'transform', 'scale(' + f(Math.max(0.03, 2 * op - 1), 3) + ',1)');
+      text(q(el, 'pageL'), p.pageL || ''); text(q(el, 'pageR'), p.pageR || '');
+      ['pageL', 'pageR'].forEach((n) => { const e = q(el, n), L = String(p[n] || '').length; attr(e, 'font-size', f(Math.min(18, 200 / Math.max(1, L)), 1)); });
+      attr(q(el, 'wings'), 'transform', 'translate(0,' + f(34 * op, 1) + ') scale(' + f(1 + 0.75 * op, 3) + ',' + f(1 - 0.3 * op, 3) + ')');
+      const st = STATE[p.state] || STATE.normal; attr(q(el, 'owlBody').children[1], 'stroke', st.line);
+    },
+    // 翻电话簿：u∈[0,1]，低头 → 翻开 → 抬头
+    lookup(u) { u = c01(u); return { bookOpen: eio(c01((u - 0.15) / 0.35)), headTilt: -8 * bump(c01(u / 0.6)), look: 0, glasses: u > 0.1 && u < 0.95 }; },
+  };
+})(window.S01Kit);
+
+/* ================= 收发员：乌龟（TCP）/ 兔子（UDP），坐在收发台后 ================= */
+(function (K) {
+  'use strict';
+  const { C, STATE } = K, { root, place, q, attr, text, show, f, num, FONT, eyesMarkup, poseEyes, stampMarkup, poseStamp } = K._, { c01, eio, bump, lerp } = K.ease;
+  function turtle(k) {
+    return '<g data-part="critter">' +
+      '<g data-part="cHead" transform="translate(0,-150)"><ellipse rx="40" ry="34" fill="' + C.sage + '" stroke="' + k + '" stroke-width="5"/>' +
+      eyesMarkup(15, -4, 6, k) + '<circle cx="-26" cy="12" r="6" fill="' + C.pink + '" opacity=".6"/><circle cx="26" cy="12" r="6" fill="' + C.pink + '" opacity=".6"/>' +
+      '<path data-part="cMouth" d="M-8 14 q8 6 16 0" stroke="' + k + '" stroke-width="3.5" fill="none" stroke-linecap="round"/></g>' +
+      // 龟壳（身体）：露在台面以上的半圆
+      '<path d="M-74 -60 a74 64 0 0 1 148 0 Z" fill="' + C.warm2 + '" stroke="' + k + '" stroke-width="5"/>' +
+      '<path d="M-30 -60 l10 -36 h40 l10 36 M-20 -96 l-28 -2 M20 -96 l28 -2" stroke="' + k + '" stroke-width="3.5" fill="none" opacity=".55"/>' +
+      '<ellipse cx="0" cy="-104" rx="34" ry="12" fill="' + C.sage + '" stroke="' + k + '" stroke-width="4"/></g>';
+  }
+  function rabbit(k) {
+    return '<g data-part="critter">' +
+      '<ellipse cx="0" cy="-90" rx="54" ry="48" fill="' + C.paper + '" stroke="' + k + '" stroke-width="5"/>' +
+      '<g data-part="cHead" transform="translate(0,-160)">' +
+      '<g data-part="earL" transform="translate(-18,-30)"><ellipse cx="0" cy="-42" rx="13" ry="44" fill="' + C.paper + '" stroke="' + k + '" stroke-width="5"/><ellipse cx="0" cy="-40" rx="6" ry="32" fill="' + C.pink + '"/></g>' +
+      '<g data-part="earR" transform="translate(18,-30)"><ellipse cx="0" cy="-42" rx="13" ry="44" fill="' + C.paper + '" stroke="' + k + '" stroke-width="5"/><ellipse cx="0" cy="-40" rx="6" ry="32" fill="' + C.pink + '"/></g>' +
+      '<ellipse rx="44" ry="38" fill="' + C.paper + '" stroke="' + k + '" stroke-width="5"/>' +
+      eyesMarkup(16, -4, 6, k) + '<circle cx="-28" cy="12" r="7" fill="' + C.pink + '" opacity=".6"/><circle cx="28" cy="12" r="7" fill="' + C.pink + '" opacity=".6"/>' +
+      '<path d="M-5 8 h10 l-5 6 Z" fill="' + C.pink + '" stroke="' + k + '" stroke-width="2.5" stroke-linejoin="round"/>' +
+      '<path data-part="cMouth" d="M-8 18 q4 5 8 0 q4 5 8 0" stroke="' + k + '" stroke-width="3" fill="none" stroke-linecap="round"/></g></g>';
+  }
+  // 原点 = 收发台底边中点。台宽 240 高 70；角色坐在台后；印章在右手，信放台面左侧
+  K.clerk = {
+    // opts: kind 'tcp'（乌龟）| 'udp'（兔子），scale
+    svg(id, o) {
+      o = Object.assign({ kind: 'tcp', scale: 1 }, o || {});
+      const k = C.ink;
+      let s = (o.kind === 'udp' ? rabbit(k) : turtle(k));
+      // 手臂 + 印章（举起 → 盖下）
+      const skin = o.kind === 'udp' ? C.paper : C.sage;
+      s += '<g data-part="stampArm" transform="translate(70,-80)"><path d="M-20 0 L0 -10" stroke="' + skin + '" stroke-width="18" stroke-linecap="round"/>' +
+        '<g data-part="stampTool" transform="translate(4,-12)"><rect x="-9" y="-46" width="18" height="34" rx="8" fill="' + C.warm + '" stroke="' + k + '" stroke-width="4"/>' +
+        '<rect x="-20" y="-14" width="40" height="14" rx="4" fill="' + C.ink + '"/></g>' +
+        '<circle cx="2" cy="-10" r="11" fill="' + skin + '" stroke="' + k + '" stroke-width="4"/></g>';
+      // 收发台
+      s += '<rect x="-130" y="-74" width="260" height="16" rx="5" fill="' + C.warm + '" stroke="' + k + '" stroke-width="5"/>' +
+        '<rect data-part="desk" x="-120" y="-60" width="240" height="60" fill="' + C.sand + '" stroke="' + k + '" stroke-width="5"/>' +
+        '<rect x="-36" y="-48" width="72" height="34" rx="5" fill="' + C.paper + '" stroke="' + k + '" stroke-width="3.5"/>' +
+        '<text data-part="deskText" x="0" y="-24" text-anchor="middle" font-size="18" fill="' + k + '" style="' + FONT + '"></text>';
+      // 台面上的信（盖章位置在信右上角）
+      s += '<g data-part="deskLetter" transform="translate(-70,-74)"><g transform="scale(.8)">' +
+        '<rect x="-48" y="-70" width="96" height="70" rx="6" fill="' + C.paper + '" stroke="' + k + '" stroke-width="4"/>' +
+        '<path d="M-36 -50 h40 M-36 -38 h50 M-36 -26 h34" stroke="' + C.grayLine + '" stroke-width="4" stroke-linecap="round"/>' +
+        stampMarkup(28, -48, 15) + '<text data-part="deskLetterText" x="-36" y="-8" font-size="15" fill="' + k + '" style="' + FONT + '"></text></g></g>';
+      return root(id, 'clerk', [-150, -280, 300, 290], o.scale, s).replace('data-kit="clerk"', 'data-kit="clerk" data-kind="' + o.kind + '"');
+    },
+    // p: eyes/blink/look/breath/headTilt/mouth('smile'|'o')
+    //    stampLift(0..1 印章举高) / stampDown(0..1 盖下进度，>0.5 时信上出现章印) / stamped(bool 直接显示章)
+    //    letter(bool 台面上有信，默认 true) / letterText / deskText（台牌字，如 TCP / UDP）/ earFlop(兔耳 -1..1) / state
+    pose(el, p) {
+      p = p || {}; if (!place(el, p)) return;
+      const kind = el.getAttribute('data-kind'), b = num(p.breath, 0);
+      attr(q(el, 'critter'), 'transform', 'translate(0,' + f(-2 * b, 1) + ')');
+      const hy = kind === 'udp' ? -160 : -150;
+      attr(q(el, 'cHead'), 'transform', 'translate(' + f(num(p.look, 0) * 8, 1) + ',' + f(hy - 2 * b, 1) + ') rotate(' + f(num(p.headTilt, 0)) + ')');
+      poseEyes(el, p, -4);
+      if (kind === 'udp') {
+        const e = num(p.earFlop, 0);
+        attr(q(el, 'earL'), 'transform', 'translate(-18,-30) rotate(' + f(-8 - 20 * e) + ')');
+        attr(q(el, 'earR'), 'transform', 'translate(18,-30) rotate(' + f(8 + 14 * e) + ')');
+      }
+      const lift = c01(num(p.stampLift, 0)), dn = c01(num(p.stampDown, 0));
+      // 印章：举起时在右上，盖下时移到信的章位（台面左侧 x≈-48）
+      const ax = lerp(70, -52, eio(dn)), ay = lerp(-80 - 40 * lift, -88, eio(dn)) - 36 * bump(c01(dn)) * (dn < 1 ? 1 : 0);
+      attr(q(el, 'stampArm'), 'transform', 'translate(' + f(ax, 1) + ',' + f(ay, 1) + ') rotate(' + f(-20 * lift) + ')');
+      const hasL = p.letter !== false; show(q(el, 'deskLetter'), hasL);
+      if (hasL) {
+        poseStamp(q(el, 'deskLetter').querySelector('[data-part="stamp"]'), p.stamped || dn > 0.72 ? kind : '');
+        text(q(el, 'deskLetterText'), p.letterText || '');
+      }
+      text(q(el, 'deskText'), p.deskText == null ? kind.toUpperCase() : p.deskText);
+      const st = STATE[p.state] || STATE.normal; attr(q(el, 'desk'), 'stroke', st.line);
+    },
+    // 盖章动作：u∈[0,1]  预备举高 → 快速盖下 → 停顿 → 抬回
+    stamp(u) {
+      u = c01(u);
+      const lift = u < 0.3 ? eio(u / 0.3) : u < 0.42 ? 1 - eio((u - 0.3) / 0.12) : 0;
+      const down = u < 0.3 ? 0 : u < 0.42 ? eio((u - 0.3) / 0.12) : u < 0.7 ? 1 : 1 - eio((u - 0.7) / 0.3);
+      return { stampLift: lift, stampDown: down, stamped: u > 0.4, eyes: u > 0.4 && u < 0.8 ? 'happy' : '', headTilt: -6 * bump(c01((u - 0.36) / 0.3)) };
+    },
+  };
+})(window.S01Kit);
+
+/* ================= 锁匠（TLS） ================= */
+(function (K) {
+  'use strict';
+  const { C, STATE } = K, { root, place, q, attr, text, show, f, num, FONT, eyesMarkup, poseEyes, lockMarkup, poseLock } = K._, { c01, eio, bump } = K.ease;
+  // 锁匠：戴围裙和小帽的獾（灰紫），左手可拿锁，右手可拿钥匙。原点 = 两脚中间
+  K.locksmith = {
+    svg(id, o) {
+      o = Object.assign({ scale: 1 }, o || {});
+      const k = C.ink, fur = C.lilac;
+      const s = '<g data-part="lsBody">' +
+        '<ellipse cx="-22" cy="-6" rx="18" ry="9" fill="' + k + '"/><ellipse cx="22" cy="-6" rx="18" ry="9" fill="' + k + '"/>' +
+        '<ellipse cx="0" cy="-74" rx="60" ry="68" fill="' + fur + '" stroke="' + k + '" stroke-width="5"/>' +
+        '<path d="M-40 -100 h80 v70 q-40 18 -80 0 Z" fill="' + C.warm + '" stroke="' + k + '" stroke-width="4" stroke-linejoin="round"/>' +
+        '<rect x="-14" y="-82" width="28" height="18" rx="4" fill="none" stroke="' + k + '" stroke-width="3"/>' +
+        '<g data-part="lsHead" transform="translate(0,-160)">' +
+        '<circle cx="-36" cy="-30" r="14" fill="' + fur + '" stroke="' + k + '" stroke-width="4"/><circle cx="36" cy="-30" r="14" fill="' + fur + '" stroke="' + k + '" stroke-width="4"/>' +
+        '<ellipse rx="50" ry="44" fill="' + fur + '" stroke="' + k + '" stroke-width="5"/>' +
+        '<path d="M-10 -43 Q0 10 10 -43 Z" fill="' + C.paper + '"/>' +
+        eyesMarkup(19, -2, 6.5, k) + '<ellipse cx="0" cy="16" rx="9" ry="7" fill="' + k + '"/>' +
+        '<path data-part="lsMouth" d="M-8 28 q8 6 16 0" stroke="' + k + '" stroke-width="3.5" fill="none" stroke-linecap="round"/>' +
+        '<path d="M-44 -30 q44 -38 88 0 Z" fill="' + C.sandDark + '" stroke="' + k + '" stroke-width="4" stroke-linejoin="round"/><path d="M-50 -30 h100" stroke="' + k + '" stroke-width="6" stroke-linecap="round"/></g>' +
+        '<g data-part="lsArmL" transform="translate(-54,-96)"><path d="M0 0 L-16 30" stroke="' + fur + '" stroke-width="18" stroke-linecap="round"/>' +
+        '<g data-part="lsLock" transform="translate(-18,44) scale(.9)">' + lockMarkup() + '</g><circle cx="-16" cy="30" r="10" fill="' + fur + '" stroke="' + k + '" stroke-width="4"/></g>' +
+        '<g data-part="lsArmR" transform="translate(54,-96)"><path d="M0 0 L16 30" stroke="' + fur + '" stroke-width="18" stroke-linecap="round"/>' +
+        '<g data-part="lsKey" transform="translate(20,36) rotate(-30)"><path d="M10 -4 h44 v8 h-44 Z M40 0 v10 h6 v-5 h6 v8 h4 v-13" fill="' + C.sand + '" stroke="' + k + '" stroke-width="3.5" stroke-linejoin="round"/>' +
+        '<circle data-part="lsKeyBow" r="12" fill="' + C.sand + '" stroke="' + k + '" stroke-width="3.5"/><circle r="4" fill="' + C.paper + '"/></g>' +
+        '<circle cx="16" cy="30" r="10" fill="' + fur + '" stroke="' + k + '" stroke-width="4"/></g>' +
+        '</g>';
+      return root(id, 'locksmith', [-140, -230, 280, 240], o.scale, s);
+    },
+    // p: eyes/blink/look/breath/headTilt / holdLock(bool) / lockOpen(0..1) / lockState / holdKey(bool) / keyTurn(0..1 钥匙插锁转动)
+    //    armL / armR（-1..1 抬臂角度）
+    pose(el, p) {
+      p = p || {}; if (!place(el, p)) return;
+      const b = num(p.breath, 0);
+      attr(q(el, 'lsBody'), 'transform', 'scale(' + f(1 + 0.012 * b, 3) + ',' + f(1 - 0.015 * b, 3) + ')');
+      attr(q(el, 'lsHead'), 'transform', 'translate(' + f(num(p.look, 0) * 7, 1) + ',-160) rotate(' + f(num(p.headTilt, 0)) + ')');
+      poseEyes(el, p, -2);
+      const kt = c01(num(p.keyTurn, 0));
+      attr(q(el, 'lsArmL'), 'transform', 'translate(-54,-96) rotate(' + f(-30 * num(p.armL, 0)) + ')');
+      // keyTurn：右臂把钥匙送到锁上（靠向身体中线）并转 90°
+      attr(q(el, 'lsArmR'), 'transform', 'translate(54,-96) rotate(' + f(30 * num(p.armR, 0) + 50 * eio(c01(kt / 0.6))) + ')');
+      attr(q(el, 'lsKey'), 'transform', 'translate(20,36) rotate(' + f(-30 + 90 * eio(c01((kt - 0.6) / 0.4))) + ')');
+      show(q(el, 'lsLock'), p.holdLock !== false); show(q(el, 'lsKey'), p.holdKey !== false);
+      poseLock(el, { open: num(p.lockOpen, 0), state: p.lockState }, 'ls');
+    },
+  };
+})(window.S01Kit);
+
+/* ================= 背景件：篱笆 / 村子 / 道路 ================= */
+(function (K) {
+  'use strict';
+  const { C } = K, { root, place, q, attr, text, f, num, FONT } = K._;
+  const GR = (st) => (st === 'gray' ? { line: C.gray, wall: C.graySoft, roof: C.grayLine } : st === 'focus' ? { line: C.yellow, wall: C.yellowSoft, roof: C.warm } : { line: C.ink, wall: C.cream, roof: C.warm });
+  // 篱笆：opts.width（px）, posts 间距 40。原点 = 左端底部
+  K.fence = {
+    svg(id, o) {
+      o = Object.assign({ width: 320, scale: 1 }, o || {});
+      const W = o.width, n = Math.max(2, Math.round(W / 40));
+      let s = '<g data-part="fenceG"><path d="M0 -44 H' + W + ' M0 -20 H' + W + '" stroke="' + C.sandDark + '" stroke-width="8" stroke-linecap="round"/>';
+      for (let i = 0; i <= n; i++) { const x = (W * i) / n; s += '<path d="M' + (x - 8) + ' 0 V-58 L' + x + ' -70 L' + (x + 8) + ' -58 V0 Z" fill="' + C.sand + '" stroke="' + C.ink + '" stroke-width="3.5" stroke-linejoin="round"/>'; }
+      return root(id, 'fence', [-12, -76, W + 24, 82], o.scale, s + '</g>');
+    },
+    pose(el, p) { p = p || {}; if (!place(el, p)) return; const g = q(el, 'fenceG'); el.__fl = el.__fl || Array.from(g.querySelectorAll('[stroke="' + C.ink + '"],[data-ink]'));
+      el.__fl.forEach((n) => { n.setAttribute('data-ink', 1); attr(n, 'stroke', p.state === 'gray' ? C.gray : C.ink); }); },
+  };
+  // 村子（一个小网络）：opts.houses（房子数，默认 3）, opts.fence（围篱笆，默认 true）, label 村名牌
+  K.village = {
+    svg(id, o) {
+      o = Object.assign({ houses: 3, fence: true, scale: 1 }, o || {});
+      const n = Math.max(1, o.houses), W = 70 + n * 70;
+      let s = '<ellipse data-part="ground" cx="0" cy="-6" rx="' + (W / 2 + 40) + '" ry="34" fill="' + C.sage + '" opacity=".7"/>';
+      for (let i = 0; i < n; i++) {
+        const x = -W / 2 + 70 + i * 70 - 35, y = -12 - (i % 2) * 18, h = 52 + (i % 3) * 8;
+        s += '<g data-part="house"><rect data-r="wall" x="' + (x - 26) + '" y="' + (y - h) + '" width="52" height="' + h + '" fill="' + C.cream + '" stroke="' + C.ink + '" stroke-width="4"/>' +
+          '<path data-r="roof" d="M' + (x - 34) + ' ' + (y - h + 2) + ' L' + x + ' ' + (y - h - 32) + ' L' + (x + 34) + ' ' + (y - h + 2) + ' Z" fill="' + C.warm + '" stroke="' + C.ink + '" stroke-width="4" stroke-linejoin="round"/>' +
+          '<rect data-r="win" x="' + (x - 8) + '" y="' + (y - h + 14) + '" width="16" height="16" rx="3" fill="' + C.yellowSoft + '" stroke="' + C.ink + '" stroke-width="3"/></g>';
+      }
+      if (o.fence) {
+        const fx = W / 2 + 30;
+        s += '<path data-r="fence" d="M' + -fx + ' 4 V-30 M' + fx + ' 4 V-30 M' + -fx + ' -14 Q0 18 ' + fx + ' -14 M' + -fx + ' -26 Q0 6 ' + fx + ' -26" stroke="' + C.sandDark + '" stroke-width="5" fill="none" stroke-linecap="round"/>';
+        for (let i = 0; i <= 8; i++) { const x = -fx + (2 * fx * i) / 8, yy = -14 + 32 * (1 - Math.pow((2 * i) / 8 - 1, 2)) * 0.5; s += '<path d="M' + f(x, 1) + ' ' + f(yy + 18, 1) + ' v-34" stroke="' + C.sandDark + '" stroke-width="6" stroke-linecap="round"/>'; }
+      }
+      s += '<g data-part="vLabel" transform="translate(0,34)"><rect data-part="vLabelRect" x="-60" y="-18" width="120" height="34" rx="8" fill="' + C.paper + '" stroke="' + C.ink + '" stroke-width="3.5"/>' +
+        '<text data-part="vLabelText" x="0" y="8" text-anchor="middle" font-size="20" fill="' + C.ink + '" style="' + FONT + '"></text></g>';
+      return root(id, 'village', [-W / 2 - 60, -140, W + 120, 200], o.scale, s);
+    },
+    // p: label（空串隐藏牌子）/ state('normal'|'gray'|'focus') / lights(0..1 窗户亮度)
+    pose(el, p) {
+      p = p || {}; if (!place(el, p)) return;
+      const g = GR(p.state); el.__h = el.__h || Array.from(el.querySelectorAll('[data-r]'));
+      el.__h.forEach((n) => { const r = n.getAttribute('data-r');
+        if (r === 'wall') { attr(n, 'fill', g.wall); attr(n, 'stroke', g.line); }
+        else if (r === 'roof') { attr(n, 'fill', g.roof); attr(n, 'stroke', g.line); }
+        else if (r === 'win') { attr(n, 'stroke', g.line); attr(n, 'fill', num(p.lights, 1) > 0.5 && p.state !== 'gray' ? C.yellowSoft : C.paper); } });
+      const lab = p.label == null ? '' : String(p.label); K._.show(q(el, 'vLabel'), lab !== '');
+      text(q(el, 'vLabelText'), lab); const w = Math.max(90, lab.length * 21 + 30), r = q(el, 'vLabelRect'); attr(r, 'x', f(-w / 2, 1)); attr(r, 'width', f(w, 1));
+      attr(r, 'stroke', g.line);
+    },
+  };
+  // 道路：两点间的土路（三次曲线），可按 progress 生长。pose 键直接给世界坐标：from:[x,y], to:[x,y], bend(px 弯曲量), progress 0..1, state, dash(流动虚线相位，传 t)
+  // svg 不需要尺寸：内部用 overflow 可见的 0×0 svg，路径直接用父容器坐标。
+  K.road = {
+    svg(id, o) {
+      o = Object.assign({ width: 34 }, o || {});
+      return '<svg id="' + id + '" data-kit="road" width="1" height="1" style="overflow:visible;position:absolute;left:0;top:0">' +
+        '<path data-part="rEdge" fill="none" stroke="' + C.sandDark + '" stroke-width="' + (o.width + 8) + '" stroke-linecap="round"/>' +
+        '<path data-part="rFill" fill="none" stroke="' + C.sand + '" stroke-width="' + o.width + '" stroke-linecap="round"/>' +
+        '<path data-part="rDash" fill="none" stroke="' + C.paper + '" stroke-width="4" stroke-linecap="round" stroke-dasharray="14 18" opacity=".8"/></svg>';
+    },
+    pose(el, p) {
+      p = p || {};
+      const a = p.from || [0, 0], b = p.to || [100, 0], pr = Math.max(0, Math.min(1, num(p.progress, 1)));
+      if (pr < 0.005 || num(p.opacity, 1) < 0.01 || ![a[0], a[1], b[0], b[1]].every(isFinite)) { el.style.display = 'none'; return; }
+      el.style.display = ''; el.style.opacity = num(p.opacity, 1) < 1 ? f(p.opacity, 3) : '';
+      const dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy) || 1, nx = -dy / L, ny = dx / L, bd = num(p.bend, 0);
+      const c1 = [a[0] + dx / 3 + nx * bd, a[1] + dy / 3 + ny * bd], c2 = [a[0] + (2 * dx) / 3 + nx * bd, a[1] + (2 * dy) / 3 + ny * bd];
+      const d = 'M' + f(a[0], 1) + ' ' + f(a[1], 1) + ' C' + f(c1[0], 1) + ' ' + f(c1[1], 1) + ' ' + f(c2[0], 1) + ' ' + f(c2[1], 1) + ' ' + f(b[0], 1) + ' ' + f(b[1], 1);
+      const len = L * (1 + Math.abs(bd) / L * 0.6) + 2;
+      ['rEdge', 'rFill', 'rDash'].forEach((n) => { const e = q(el, n); attr(e, 'd', d); });
+      ['rEdge', 'rFill'].forEach((n) => { const e = q(el, n); attr(e, 'stroke-dasharray', f(len, 1) + ' ' + f(len, 1)); attr(e, 'stroke-dashoffset', f(len * (1 - pr), 1)); });
+      const ds = q(el, 'rDash'); attr(ds, 'opacity', pr >= 1 ? 0.8 : 0); attr(ds, 'stroke-dashoffset', f(-num(p.dash, 0) * 40, 1));
+      const st = p.state, edge = st === 'gray' ? C.grayLine : st === 'focus' ? C.yellow : st === 'ok' ? C.green : st === 'bad' ? C.red : C.sandDark;
+      attr(q(el, 'rEdge'), 'stroke', edge); attr(q(el, 'rFill'), 'stroke', st === 'gray' ? C.graySoft : C.sand);
+    },
+    // 沿路取点（给老鼠走路用）：返回 {x,y,angle}
+    at(p, k) {
+      const a = p.from || [0, 0], b = p.to || [100, 0], dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy) || 1, nx = -dy / L, ny = dx / L, bd = num(p.bend, 0);
+      const P = [a, [a[0] + dx / 3 + nx * bd, a[1] + dy / 3 + ny * bd], [a[0] + (2 * dx) / 3 + nx * bd, a[1] + (2 * dy) / 3 + ny * bd], b], t = Math.max(0, Math.min(1, k)), u = 1 - t;
+      const x = u * u * u * P[0][0] + 3 * u * u * t * P[1][0] + 3 * u * t * t * P[2][0] + t * t * t * P[3][0];
+      const y = u * u * u * P[0][1] + 3 * u * u * t * P[1][1] + 3 * u * t * t * P[2][1] + t * t * t * P[3][1];
+      const tx = 3 * u * u * (P[1][0] - P[0][0]) + 6 * u * t * (P[2][0] - P[1][0]) + 3 * t * t * (P[3][0] - P[2][0]);
+      const ty = 3 * u * u * (P[1][1] - P[0][1]) + 6 * u * t * (P[2][1] - P[1][1]) + 3 * t * t * (P[3][1] - P[2][1]);
+      return { x, y, angle: (Math.atan2(ty, tx) * 180) / Math.PI };
+    },
+  };
+})(window.S01Kit);
+
+</script>
+<script>
+const TIMELINE={"total":40.912,"voice":"zh-CN-XiaoyiNeural","hook_shots":5,"breath_after":[7,11],"rates":{"hook":"+20%","body":"+12%"},"shots":[{"shot":1,"segment":"hook","start":0.0,"end":2.1,"vo_start":0.25,"vo_end":2.0,"line":"你的手机，也有一个门牌号。","visual":"交代：桌上一部普通手机特写，屏幕亮着，镜头缓推","breath_after":false,"clip_start":0.158,"words":[{"t":0.25,"d":0.115,"text":"你"},{"t":0.365,"d":0.073,"text":"的"},{"t":0.448,"d":0.427,"text":"手机"},{"t":1.073,"d":0.198,"text":"也有"},{"t":1.281,"d":0.177,"text":"一个"},{"t":1.469,"d":0.531,"text":"门牌号"}],"subs":[{"t0":0.25,"t1":2.0,"text":"你的手机 也有一个门牌号"}]},{"shot":2,"segment":"hook","start":2.1,"end":3.394,"vo_start":2.2,"vo_end":3.294,"line":"手机哪来的门牌？","visual":"抛问：推近手机侧面，什么都没有","breath_after":false,"clip_start":2.108,"words":[{"t":2.2,"d":0.385,"text":"手机"},{"t":2.596,"d":0.125,"text":"哪"},{"t":2.721,"d":0.104,"text":"来"},{"t":2.825,"d":0.073,"text":"的"},{"t":2.908,"d":0.385,"text":"门牌"}],"subs":[{"t0":2.2,"t1":3.294,"text":"手机哪来的门牌？"}]},{"shot":3,"segment":"hook","start":3.394,"end":4.792,"vo_start":3.494,"vo_end":4.692,"line":"你看，就挂在门口。","visual":"揭晓：切镜，手机变成一座你家的小城堡，门口挂出蓝色门牌「192.168.1.23」","breath_after":false,"clip_start":3.402,"words":[{"t":3.494,"d":0.104,"text":"你"},{"t":3.598,"d":0.177,"text":"看"},{"t":3.963,"d":0.125,"text":"就"},{"t":4.098,"d":0.125,"text":"挂"},{"t":4.223,"d":0.094,"text":"在"},{"t":4.327,"d":0.365,"text":"门口"}],"subs":[{"t0":3.494,"t1":4.692,"text":"你看 就挂在门口"}]},{"shot":4,"segment":"hook","silent":true,"start":4.792,"end":5.592,"vo_start":4.792,"vo_end":4.792,"line":"","visual":"反应：比特跑到门牌下，仰头看，嘴巴张成 o 形","words":[],"subs":[]},{"shot":5,"segment":"hook","start":5.592,"end":7.283,"vo_start":5.692,"vo_end":7.233,"line":"这串数字，是干嘛的？","visual":"收口：比特把手里的空白门牌签举到镜头前（视线交接到信封）；0.1 秒气口","breath_after":false,"clip_start":5.6,"words":[{"t":5.692,"d":0.167,"text":"这"},{"t":5.858,"d":0.135,"text":"串"},{"t":6.004,"d":0.438,"text":"数字"},{"t":6.619,"d":0.125,"text":"是"},{"t":6.754,"d":0.312,"text":"干嘛"},{"t":7.067,"d":0.167,"text":"的"}],"subs":[{"t0":5.692,"t1":7.234,"text":"这串数字 是干嘛的？"}]},{"shot":6,"segment":"body","start":7.283,"end":9.76,"vo_start":7.333,"vo_end":9.61,"line":"它叫 IP 地址，就是设备的门牌。","visual":"中景：门牌闪黄，字卡「IP 地址 IP address」挂在门牌旁","breath_after":false,"clip_start":7.239,"words":[{"t":7.333,"d":0.179,"text":"它"},{"t":7.512,"d":0.234,"text":"叫"},{"t":7.757,"d":0.279,"text":"IP"},{"t":8.048,"d":0.379,"text":"地址"},{"t":8.561,"d":0.179,"text":"就"},{"t":8.74,"d":0.078,"text":"是"},{"t":8.829,"d":0.279,"text":"设备"},{"t":9.108,"d":0.067,"text":"的"},{"t":9.186,"d":0.424,"text":"门牌"}],"subs":[{"t0":7.333,"t1":9.61,"text":"它叫 IP 地址 就是设备的门牌"}]},{"shot":7,"segment":"body","start":9.76,"end":12.911,"vo_start":9.91,"vo_end":12.511,"line":"信封上写了它，信使才知道往哪送。","visual":"比特把蓝色门牌签贴到信封上，签上数字和城堡门牌一致，两者连一条虚线","breath_after":true,"clip_start":9.816,"words":[{"t":9.91,"d":0.446,"text":"信封"},{"t":10.357,"d":0.156,"text":"上"},{"t":10.524,"d":0.179,"text":"写"},{"t":10.703,"d":0.089,"text":"了"},{"t":10.792,"d":0.223,"text":"它"},{"t":11.216,"d":0.357,"text":"信使"},{"t":11.584,"d":0.167,"text":"才"},{"t":11.752,"d":0.212,"text":"知道"},{"t":11.975,"d":0.145,"text":"往"},{"t":12.12,"d":0.134,"text":"哪"},{"t":12.254,"d":0.257,"text":"送"}],"subs":[{"t0":9.91,"t1":12.511,"text":"信封上写了它 信使才知道往哪送"}]},{"shot":8,"segment":"body","start":12.911,"end":16.351,"vo_start":13.311,"vo_end":16.201,"line":"常见的写法分四段，每段零到二五五。","visual":"特写门牌：四段数字依次弹起，每段下方出现小刻度 0–255","breath_after":false,"clip_start":13.216,"words":[{"t":13.311,"d":0.458,"text":"常见"},{"t":13.768,"d":0.078,"text":"的"},{"t":13.857,"d":0.346,"text":"写法"},{"t":14.215,"d":0.167,"text":"分"},{"t":14.393,"d":0.19,"text":"四"},{"t":14.583,"d":0.212,"text":"段"},{"t":15.041,"d":0.167,"text":"每"},{"t":15.208,"d":0.179,"text":"段"},{"t":15.398,"d":0.145,"text":"零"},{"t":15.543,"d":0.145,"text":"到"},{"t":15.699,"d":0.502,"text":"二五五"}],"subs":[{"t0":13.311,"t1":15.041,"text":"常见的写法分四段"},{"t0":15.041,"t1":16.201,"text":"每段零到二五五"}]},{"shot":9,"segment":"body","start":16.351,"end":19.129,"vo_start":16.501,"vo_end":18.979,"line":"算一算，一共能排出四十多亿个号。","visual":"计数器从 0 数到 4,294,967,296，数字滚动","breath_after":false,"clip_start":16.407,"words":[{"t":16.501,"d":0.301,"text":"算"},{"t":16.803,"d":0.1,"text":"一"},{"t":16.903,"d":0.257,"text":"算"},{"t":17.361,"d":0.257,"text":"一共"},{"t":17.629,"d":0.089,"text":"能"},{"t":17.729,"d":0.379,"text":"排出"},{"t":18.12,"d":0.513,"text":"四十多亿"},{"t":18.633,"d":0.089,"text":"个"},{"t":18.722,"d":0.257,"text":"号"}],"subs":[{"t0":16.501,"t1":18.979,"text":"算一算 一共能排出四十多亿个号"}]},{"shot":10,"segment":"body","start":19.129,"end":21.739,"vo_start":19.279,"vo_end":21.589,"line":"不够用，又有了更长的 IPv6。","visual":"旁边一块长得多的门牌滑入，标「IPv6：128 位」，上面「IPv4：32 位」","breath_after":false,"clip_start":19.184,"words":[{"t":19.279,"d":0.1,"text":"不"},{"t":19.379,"d":0.391,"text":"够用"},{"t":19.904,"d":0.19,"text":"又"},{"t":20.094,"d":0.123,"text":"有"},{"t":20.216,"d":0.1,"text":"了"},{"t":20.328,"d":0.167,"text":"更"},{"t":20.496,"d":0.19,"text":"长"},{"t":20.685,"d":0.179,"text":"的"},{"t":20.942,"d":0.424,"text":"IPv"},{"t":21.366,"d":0.223,"text":"6"}],"subs":[{"t0":19.279,"t1":21.589,"text":"不够用 又有了更长的 IPv6"}]},{"shot":11,"segment":"body","silent":true,"start":21.739,"end":23.339,"vo_start":21.739,"vo_end":21.739,"line":"","visual":"两块门牌并排比长短，长门牌伸出画面边缘，比特退后两步才看全","words":[],"subs":[]},{"shot":12,"segment":"body","start":23.339,"end":25.485,"vo_start":23.739,"vo_end":25.335,"line":"不过，门牌是会变的。","visual":"回到手机小城堡，门牌闪黄","breath_after":false,"clip_start":23.645,"words":[{"t":23.739,"d":0.435,"text":"不过"},{"t":24.342,"d":0.324,"text":"门牌"},{"t":24.677,"d":0.123,"text":"是"},{"t":24.8,"d":0.123,"text":"会"},{"t":24.933,"d":0.223,"text":"变"},{"t":25.157,"d":0.179,"text":"的"}],"subs":[{"t0":23.739,"t1":25.336,"text":"不过 门牌是会变的"}]},{"shot":13,"segment":"body","start":25.485,"end":28.43,"vo_start":25.635,"vo_end":28.28,"line":"比如换个 Wi-Fi，门牌通常就换了一块。","visual":"手机小城堡从家村搬到咖啡馆村，咖啡馆村口的门卫递来一块新门牌，挂上后是另一串数字","breath_after":false,"clip_start":25.541,"words":[{"t":25.635,"d":0.268,"text":"比如"},{"t":25.914,"d":0.201,"text":"换"},{"t":26.115,"d":0.067,"text":"个"},{"t":26.193,"d":0.48,"text":"Wi-Fi"},{"t":26.852,"d":0.335,"text":"门牌"},{"t":27.198,"d":0.391,"text":"通常"},{"t":27.6,"d":0.089,"text":"就"},{"t":27.7,"d":0.167,"text":"换"},{"t":27.867,"d":0.067,"text":"了"},{"t":27.946,"d":0.335,"text":"一块"}],"subs":[{"t0":25.635,"t1":26.852,"text":"比如换个 Wi-Fi"},{"t0":26.852,"t1":28.281,"text":"门牌通常就换了一块"}]},{"shot":14,"segment":"body","start":28.43,"end":32.134,"vo_start":28.58,"vo_end":31.984,"line":"一九二点一六八开头的，只在自家网里有效。","visual":"家村篱笆内，三座小屋门牌都以 192.168 开头，篱笆亮黄；门牌外框是虚线","breath_after":false,"clip_start":28.486,"words":[{"t":28.58,"d":1.161,"text":"一九二点一六八"},{"t":29.83,"d":0.391,"text":"开头"},{"t":30.221,"d":0.167,"text":"的"},{"t":30.645,"d":0.156,"text":"只"},{"t":30.801,"d":0.134,"text":"在"},{"t":30.946,"d":0.324,"text":"自家"},{"t":31.281,"d":0.268,"text":"网里"},{"t":31.56,"d":0.424,"text":"有效"}],"subs":[{"t0":28.58,"t1":30.645,"text":"一九二点一六八开头的"},{"t0":30.645,"t1":31.984,"text":"只在自家网里有效"}]},{"shot":15,"segment":"body","start":32.134,"end":35.526,"vo_start":32.284,"vo_end":35.376,"line":"对外，全家常常共用村口一块大门牌。","visual":"村口大门挂一块大门牌；老鼠出村时，门卫撕下它的小门牌签、贴上大门牌签，在记录本上记一笔","breath_after":false,"clip_start":32.19,"words":[{"t":32.284,"d":0.368,"text":"对外"},{"t":32.921,"d":0.335,"text":"全家"},{"t":33.267,"d":0.525,"text":"常常"},{"t":33.869,"d":0.647,"text":"共用村口"},{"t":34.528,"d":0.246,"text":"一块"},{"t":34.784,"d":0.592,"text":"大门牌"}],"subs":[{"t0":32.284,"t1":32.921,"text":"对外"},{"t0":32.921,"t1":35.376,"text":"全家常常共用村口一块大门牌"}]},{"shot":16,"segment":"body","silent":true,"start":35.526,"end":37.126,"vo_start":35.526,"vo_end":35.526,"line":"","visual":"门卫拍拍比特的信封，大门牌签变实线，比特出村","words":[],"subs":[]},{"shot":17,"segment":"body","start":37.126,"end":40.912,"vo_start":37.276,"vo_end":40.412,"line":"有了门牌，路上那么多门，每扇门怎么指路？","visual":"比特跑到村口，面前是五扇方向不同的门，它停步犹豫，尾音上扬","breath_after":false,"clip_start":37.181,"words":[{"t":37.276,"d":0.179,"text":"有"},{"t":37.455,"d":0.078,"text":"了"},{"t":37.544,"d":0.446,"text":"门牌"},{"t":38.169,"d":0.279,"text":"路上"},{"t":38.459,"d":0.201,"text":"那么"},{"t":38.671,"d":0.156,"text":"多"},{"t":38.827,"d":0.246,"text":"门"},{"t":39.263,"d":0.156,"text":"每"},{"t":39.419,"d":0.167,"text":"扇"},{"t":39.586,"d":0.212,"text":"门"},{"t":39.809,"d":0.223,"text":"怎么"},{"t":40.044,"d":0.368,"text":"指路"}],"subs":[{"t0":37.276,"t1":39.263,"text":"有了门牌 路上那么多门"},{"t0":39.263,"t1":40.412,"text":"每扇门怎么指路？"}]}]};
+</script>
+<script>
+(function(){
+'use strict';
+const TOTAL=TIMELINE.total, S=n=>TIMELINE.shots[n-1];
+const BT=VoiceBeats(TIMELINE), W=(s,p,n)=>BT.at(s,p,n||0);
+const K=S01Kit, C=K.C, R=MouseRig;
+const _cmp=S01Kit.compose;const KC=(...a)=>{const o=_cmp(...a);if(o&&o.blink>.6)o.blink=.6;return o;};
+const $=id=>document.getElementById(id);
+const stage=$('stage');
+function fit(){const s=Math.min(innerWidth/1080,innerHeight/1920);stage.style.transform='scale('+s+')';stage.style.left=(innerWidth-1080*s)/2+'px';stage.style.top=(innerHeight-1920*s)/2+'px';}
+addEventListener('resize',fit);fit();
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),c01=x=>clamp(x,0,1),lerp=(a,b,k)=>a+(b-a)*k;
+const eio=x=>{x=c01(x);return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;};
+const eo=x=>{x=c01(x);return 1-Math.pow(1-x,3);};
+const eback=x=>{x=c01(x);const c=1.7;return 1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,2);};
+const bump=x=>(x<=0||x>=1?0:Math.sin(Math.PI*x));
+const win=(t,a,b,r)=>eio((t-a)/r)*(1-eio((t-b+r)/r));
+const GY=1250,BS=1.4;                       // ground line: fixed screen height at every zoom
+const PLATE0='192.168.1.23', PLATE1='192.168.8.57', BIG='203.0.113.8';
+const BIT_X=370, HOME_X=620, POST_X=400, CAFE_X=1880, CAFE_GATE=2220, GATE_X=-900, DOORS_X=-2170;
+
+/* ---------------- key times (all from the timeline) ---------------- */
+const T={
+ flash:S(3).start, plateIn:W(3,'挂'), run4:S(4).start+.06, tagUp:W(5,'这'), ip:W(6,'IP'),
+ tagFly:W(7,'信封'), write:W(7,'写'), link:W(7,'信使'),
+ pIn:S(8).start, seg:[W(8,'分'),W(8,'四'),W(8,'段'),W(8,'段')+.18], tick:W(8,'每'), tickVal:W(8,'二五五'),
+ cnt0:W(9,'一共'), cnt1:W(9,'个')+.05, cntShow:W(9,'算'),
+ lab4:W(10,'不'), v6:W(10,'更'), lab6:W(10,'IPv'),
+ back:S(11).start+.12, pOut:S(12).start, chg:W(12,'变'),
+ move:W(13,'比如'), gTag:W(13,'门牌'), swap:W(13,'换',1),
+ home:S(14).start, pre:W(14,'开头'), fence:W(14,'只'),
+ toGate:S(15).start, big:W(15,'村口'), retag0:W(15,'全家')+.6, note:W(15,'大门牌'),
+ pat:S(16).start+.18, leave:S(16).start+.75, doors:S(17).start+.05, ask:W(17,'每')
+};
+T.retag1=T.note+.55;
+
+/* ---------------- camera (continuous; ground pinned) ---------------- */
+// [t0, dur, scale, cx]
+const CAM=[[.2,1.9,1.1,540],[S(2).start+.05,1.0,1.6,560],[T.flash,.18,1.42,508],[T.run4,.6,1.42,508],[T.tagUp,.7,1.42,508],
+ [T.tagFly,.9,1.42,508],[T.pIn+.1,.3,1.42,508],[T.move,1.35,1.0,2025],
+ [T.home,.001,1.25,525],[T.toGate,.001,1.15,-945],[T.retag0-.35,.5,1.15,-945],[T.leave-.1,.7,1.3,-930]];
+function bitWX(t){ // bit world x (also drives the follow camera)
+ if(t<T.toGate)return lerp(1000,BIT_X,eio((t-T.run4)/.62));
+ if(t<T.leave)return lerp(-1640,-1170,eio((t-(T.toGate+.25))/1.35));
+ return lerp(-1170,DOORS_X,eio((t-T.leave)/2.1));}
+function camAt(t){let s=1,cx=540;
+ for(const k of CAM){if(t<k[0])break;const e=eio((t-k[0])/k[1]);s=lerp(s,k[2],e);cx=lerp(cx,k[3],e);}
+ const fw=eio((t-(T.leave-.1))/.6);if(fw>0)cx=lerp(cx,bitWX(t)+(t<T.leave+1.4?-60:0)*(1-eio((t-T.leave-1.2)/.8)),fw);
+ return {s,cx};}
+const sx=(x,c)=>540+(x-c.cx)*c.s, sy=(y,c)=>GY+(y-GY)*c.s;
+
+/* ---------------- build ---------------- */
+const world=$('world');
+function div(cls,css,html,host){const d=document.createElement('div');if(cls)d.className=cls;if(css)d.style.cssText=css;if(html)d.innerHTML=html;(host||world).appendChild(d);return d;}
+function mount(html,host){const h=div('host',null,html,host);return h.firstChild;}
+// ground details in world (move with the camera), floor below is screen-space
+div('', 'position:absolute;left:-4000px;top:'+GY+'px;width:9000px;height:700px;background:repeating-linear-gradient(90deg,rgba(217,168,108,0) 0 170px,rgba(217,168,108,.35) 170px 176px)');
+div('', 'position:absolute;left:-4000px;top:'+(GY+40)+'px;width:9000px;height:300px;background:radial-gradient(ellipse 22px 6px at 50% 50%,#e0b57c 98%,transparent 100%) 0 0/190px 60px')
+// scene 1: phone on a desk
+const desk=div('', 'position:absolute;left:-200px;top:'+GY+'px;width:1480px;height:700px;background:#c98a5a repeating-linear-gradient(180deg,transparent 0 120px,rgba(122,84,46,.25) 120px 126px);border-top:14px solid #a8693a');
+const phone=div('', 'position:absolute;left:390px;top:'+(GY-610)+'px;width:300px;height:580px;transform-origin:150px 580px');
+phone.innerHTML='<div style="position:absolute;inset:0;border-radius:44px;background:#3b2a5e;box-shadow:0 18px 0 rgba(59,42,94,.18)"></div>'+
+ '<div id="pscr" style="position:absolute;left:16px;top:16px;right:16px;bottom:16px;border-radius:32px;background:linear-gradient(160deg,#9cc3f2,#dbe8fb 55%,#fff1c7)">'+
+ [0,1,2,3,4,5,6,7].map(i=>'<div style="position:absolute;left:'+(28+(i%3)*80)+'px;top:'+(120+Math.floor(i/3)*90)+'px;width:56px;height:56px;border-radius:16px;background:'+['#f5b3c3','#c3cfa9','#fffaf0','#c7bfd6','#ecc58f','#fffaf0','#b4c3d6','#f2b632'][i]+';opacity:.9"></div>').join('')+
+ '<div style="position:absolute;left:84px;top:40px;width:100px;height:22px;border-radius:11px;background:rgba(59,42,94,.25)"></div></div>'+
+ '<div id="pplate" style="position:absolute;left:40px;top:430px;width:220px;height:70px;border-radius:14px;background:#fff1c7;border:6px solid #f2b632;text-align:center;font-size:32px;font-weight:900;color:#3d7bd9;line-height:58px">'+PLATE0+'</div>'+
+ '<div id="pside" style="position:absolute;inset:0;border-radius:44px;background:linear-gradient(90deg,#4a3a70,#5d4c86 50%,#4a3a70);opacity:0"></div>';
+const stand=div('', 'position:absolute;left:470px;top:'+(GY-40)+'px;width:140px;height:40px;border-radius:12px 12px 0 0;background:#8a6a48');
+// scene 2: home village
+const fenceWrap=div('', 'position:absolute;left:0;top:0;width:0;height:0');
+const fence=mount(K.fence.svg('fence',{width:820}),fenceWrap);
+const houses=[305,515,720].map((x,i)=>({x,el:mount(K.castle.svg('h'+i,{kind:'home',scale:.95})),ip:['192.168.1.2','192.168.1.5','192.168.1.9'][i]}));
+const hplates=houses.map(h=>div('plate small','position:absolute;left:'+(h.x-84)+'px;top:'+(GY-240)+'px;width:168px;text-align:center;font-size:26px;font-weight:900;padding:6px 0;border-radius:12px;background:#dbe8fb;border:4px dashed #3d7bd9;color:#3d7bd9;white-space:nowrap','<b style="color:#3d7bd9">192.168</b><span style="color:#5a6f9a">'+h.ip.slice(7)+'</span>'));
+const castle=mount(K.castle.svg('castle',{kind:'home',scale:1.6}));
+const post=div('', 'position:absolute;left:0;top:0;width:0;height:0');
+post.innerHTML='<div style="position:absolute;left:-7px;top:-300px;width:14px;height:300px;border-radius:6px;background:#a8693a;border:4px solid #3b2a5e"></div>'+
+ '<div id="plate" style="position:absolute;left:-118px;top:-340px;width:236px;height:64px;border-radius:14px;background:#dbe8fb;border:5px solid #3d7bd9;transform-origin:118px 0"><div id="plateT" style="position:absolute;left:0;right:0;top:9px;text-align:center;font-size:31px;font-weight:900;color:#3d7bd9;white-space:nowrap"></div></div>';
+// held tag (shot 5) and the dashed link (shot 7)
+const htag=div('', 'position:absolute;left:0;top:0;width:180px;height:56px;margin:-28px 0 0 -90px;border-radius:12px;background:#dbe8fb;border:5px solid #3d7bd9;transform-origin:90px 28px;text-align:center;font-size:30px;font-weight:900;color:#3d7bd9;line-height:46px;white-space:nowrap','');
+htag.style.zIndex=5;
+const link=div('', 'position:absolute;left:0;top:0;width:0;height:0','<svg width="1" height="1" style="overflow:visible;position:absolute"><path id="linkP" fill="none" stroke="#3d7bd9" stroke-width="5" stroke-dasharray="12 12" stroke-linecap="round"/></svg>');
+// scene 3: cafe village
+const cafeV=mount(K.village.svg('cafeV',{houses:4,fence:false,scale:1.5}));
+const cafeCup=div('', 'position:absolute;left:2370px;top:'+(GY-120)+'px;width:0;height:0','<div style="position:absolute;left:-60px;top:20px;width:120px;height:14px;border-radius:6px;background:#a8693a;border:4px solid #3b2a5e"></div><div style="position:absolute;left:-8px;top:34px;width:16px;height:86px;background:#8a6a48;border:3px solid #3b2a5e"></div><svg width="120" height="110" viewBox="0 0 120 110" style="position:absolute;left:-60px;top:-55px"><path d="M14 30 H86 Q84 92 50 94 Q16 92 14 30 Z" fill="#fffaf0" stroke="#3b2a5e" stroke-width="6" stroke-linejoin="round"/><path d="M85 42 Q112 42 108 60 Q104 76 80 70" fill="none" stroke="#3b2a5e" stroke-width="6"/><path d="M38 20 q-8 -10 0 -18 M60 20 q-8 -10 0 -18" stroke="#c9b79a" stroke-width="5" fill="none" stroke-linecap="round"/></svg>');
+cafeV.parentNode.style.zIndex=-1;cafeCup.style.zIndex=-1;
+const cafeGate=mount(K.gate.svg('cafeGate',{scale:1.1,sign:false}));
+// scene 4: village gate with the big plate + guard's notebook
+const gate=mount(K.gate.svg('gate',{scale:1.5,sign:false}));
+const bigP=div('', 'position:absolute;left:'+(GATE_X-150)+'px;top:'+(GY-470)+'px;width:300px;height:84px;border-radius:18px;background:#dbe8fb;border:6px solid #3d7bd9;box-shadow:0 10px 0 rgba(59,42,94,.15);transform-origin:150px 0','<div style="position:absolute;left:0;right:0;top:11px;text-align:center;font-size:44px;font-weight:900;color:#3d7bd9;white-space:nowrap">'+BIG+'</div>');
+const note=div('', 'position:absolute;left:'+(GATE_X+190)+'px;top:'+GY+'px;width:0;height:0',
+ '<svg width="160" height="150" viewBox="0 0 160 150" style="position:absolute;left:-80px;top:-150px;overflow:visible"><rect x="22" y="70" width="116" height="80" rx="6" fill="#c98a5a" stroke="#3b2a5e" stroke-width="5"/><path d="M22 96 H138 M22 122 H138" stroke="#3b2a5e" stroke-width="3" opacity=".35"/>'+
+ '<path d="M10 66 L80 54 L150 66 L150 30 L80 18 L10 30 Z" fill="#fffaf0" stroke="#3b2a5e" stroke-width="5" stroke-linejoin="round"/><path d="M80 18 V54" stroke="#3b2a5e" stroke-width="4"/>'+
+ '<path d="M24 36 L66 30 M24 46 L66 40" stroke="#b9b3c4" stroke-width="4" stroke-linecap="round"/><path id="noteL" d="M94 32 L138 38" stroke="#3d7bd9" stroke-width="5" stroke-linecap="round" stroke-dasharray="48" stroke-dashoffset="48"/></svg>');
+// scene 5: five doors
+const DOORS=[[-235,0],[-118,-60],[0,-84],[118,-60],[235,0]];
+const roads=DOORS.map((d,i)=>mount(K.road.svg('road'+i,{width:26})));
+const doors=DOORS.map((d,i)=>mount(K.gate.svg('door'+i,{scale:.5,sign:false,guard:false})));
+// the bit (world) + shadow
+const bitSh=div('shadow');
+const bitHost=div('host','top:'+GY+'px');
+const bit=mount(K.bit.svg('bit',{scale:BS,body:'#c7bfd6'}),bitHost);
+// close-up panel (shots 8-11): own wall + floor, ground pinned at GY
+const panel=div('', 'position:absolute;left:0;top:0;width:1080px;height:1920px;overflow:hidden;background:linear-gradient(180deg,#e6eefb 0%,#f4ecf6 60%,#f8ecd6 100%)',
+ '<div style="position:absolute;left:0;top:'+GY+'px;width:1080px;height:670px;background:#ecc58f repeating-linear-gradient(180deg,transparent 0 90px,#e0b57c 90px 96px);border-top:10px solid #d9a86c"></div>',$('stage'));
+$('stage').insertBefore(panel,$('hud'));
+const pz=div('', 'position:absolute;left:0;top:0;width:1080px;height:1920px;transform-origin:540px '+GY+'px',null,panel);pz.appendChild($('lab4'));pz.appendChild($('lab6'));
+const v4=div('', 'position:absolute;left:90px;top:440px;width:770px;height:150px;transform-origin:0 0',null,pz);
+const segs=[192,168,1,23].map((v,i)=>{const d=div('', 'position:absolute;left:'+(i*200)+'px;top:0;width:170px;height:150px;border-radius:22px;background:#dbe8fb;border:6px solid #3d7bd9;transform-origin:85px 150px','<div style="position:absolute;left:0;right:0;top:30px;text-align:center;font-size:76px;font-weight:900;color:#3d7bd9">'+v+'</div>',v4);
+ const dot=i<3?div('', 'position:absolute;left:'+(i*200+177)+'px;top:118px;width:16px;height:16px;border-radius:8px;background:#3d7bd9',null,v4):null;
+ const tk=div('', 'position:absolute;left:'+(i*200+5)+'px;top:178px;width:160px;height:70px',
+  '<div style="position:absolute;left:0;right:0;top:0;height:10px;border-radius:5px;background:#c7bfd6"></div><div class="mk" style="position:absolute;left:0;top:-8px;width:8px;height:26px;margin-left:-4px;border-radius:4px;background:#3d7bd9"></div>'+
+  '<div style="position:absolute;left:-6px;top:22px;font-size:28px;font-weight:700;color:#5a6f9a">0</div><div style="position:absolute;right:-12px;top:22px;font-size:28px;font-weight:700;color:#5a6f9a">255</div>',v4);
+ return {d,dot,tk,v};});
+const v6=div('', 'position:absolute;left:90px;top:700px;width:770px;height:150px;border-radius:22px;border:6px solid #3d7bd9;background:#dbe8fb;text-align:center;font-size:50px;line-height:64px;padding-top:8px;font-weight:900;color:#3d7bd9;white-space:nowrap','<div>2001:0db8:85a3:0000</div><div>0000:8a2e:0370:7334</div>',pz);
+const bitPHost=div('host','top:'+GY+'px',null,pz);
+const bitP=mount(K.bit.svg('bitP',{scale:1.5,body:'#c7bfd6'}),bitPHost);
+const bitPSh=div('shadow',null,null,pz);bitPSh.style.top=GY+'px';
+
+/* ---------------- poses ---------------- */
+function walk(u,n){if(u<=0||u>=1)return {};const k=u*n*Math.PI;return {y:-Math.abs(Math.sin(k))*22,squash:-.08*Math.abs(Math.sin(k)),lean:4*Math.sin(k*2)*0,tailPhase:22*Math.sin(k)};}
+function bitPose(t){
+ const x=bitWX(t),base={x,y:0,envShow:1};
+ let tag='',tagSolid=true;
+ if(t<T.toGate){tag=t>=T.write&&t>=T.tagFly+.55?PLATE0:'';}
+ else{const mid=T.retag0+(T.retag1-T.retag0)*.5;tag=t<T.retag0?PLATE0:t<mid?'':BIG;tagSolid=t>=T.pat+.15;}
+ const d=[R.idleBreath(t,3),R.blinkAt(t,3)];
+ if(t<T.toGate){
+  d.push(walk((t-T.run4)/.62,4),{headTurn:-.8*(1-eio((t-T.run4-.6)/.3)),lean:-6*bump(c01((t-T.run4)/.62))});
+  const lu=K.local(t,T.run4+.5,S(4).end-T.run4-.4);   // look up, jaw drop
+  if(lu!=null){const w=eio(lu/.3);d.push({headTilt:-14*w,eyes:w>.4?'wide':'',mouth:w>.4?'o':'',squash:.15*bump(c01(lu/.25))});}
+  const hu=K.local(t,T.tagUp-.05,.6);if(hu!=null)d.push({squash:-.12*bump(hu),y:-10*bump(hu),eyes:'wide'});
+  if(t>=T.tagUp+.5&&t<T.tagFly)d.push({headTilt:-8,headTurn:.3});
+  const su=K.local(t,T.tagFly+.4,.5);if(su!=null)d.push({squash:.22*bump(su),eyes:'happy'});
+  if(t>=T.link&&t<T.pIn)d.push({headTurn:-.5,headTilt:-6});
+ }else{
+  if(t<T.leave)d.push(walk((t-(T.toGate+.25))/1.35,6),{headTurn:.7*(1-eio((t-T.toGate-1.5)/.3))});
+  const pu=K.local(t,T.pat,.35);if(pu!=null)d.push({squash:.3*bump(pu),eyes:'happy'});
+  if(t>T.pat+.4&&t<T.leave)d.push({eyes:'happy'});
+  if(t>=T.leave){d.push(walk((t-T.leave)/2.1,10),{headTurn:-.8*(1-eio((t-T.leave-2.0)/.3))});
+   const s0=T.leave+2.1,hu=K.local(t,s0,TOTAL-s0);   // hesitate: look left, right, left
+   if(hu!=null){const k=(t-s0);d.push({headTurn:.75*Math.sin(k*2.6),headTilt:-10*eio(k/.6),squash:.12*bump(c01(k/.3)),mouth:k>1.4?'o':'',eyes:k>1.4?'wide':''});}}
+ }
+ return Object.assign(KC(base,...d),{tag,_solid:tagSolid});}
+function applyBit(el,sh,p,show){el.style.visibility=show?'':'hidden';sh.style.visibility=show?'':'hidden';if(!show)return;
+ K.bit.pose(el,p);const tg=el.querySelector('[data-part="tag"]');tg.setAttribute('stroke-dasharray',p._solid?'none':'7 5');
+ const s=R.shadow(p);sh.style.left=s.x+'px';sh.style.top=GY+'px';sh.style.transform='scale('+(s.scaleX*1.2).toFixed(3)+','+s.scaleY.toFixed(3)+')';sh.style.opacity=s.opacity;}
+function castleX(t){return lerp(HOME_X,CAFE_X,eio((t-T.move)/1.3));}
+function plateText(t){return t>=T.swap+.17?PLATE1:PLATE0;}
+
+/* ---------------- render ---------------- */
+function vis(el,on){el.style.visibility=on?'':'hidden';}
+function render(t){
+ t=clamp(t,0,TOTAL);
+ const c=camAt(t);
+ world.style.transform='translate(540px,'+GY+'px) scale('+c.s.toFixed(4)+') translate('+(-c.cx).toFixed(1)+'px,'+(-GY)+'px)';
+ 
+ const preA=1-eio((t-T.flash+.15)/.35),pre=preA>0;
+ // flash cut
+ const fu=(t-T.flash+.06)/.36,fl=$('flash');fl.hidden=true;fl.style.opacity=fu<.3?fu/.3:1-(fu-.3)/.7;
+ // scene 1
+ vis(desk,false);vis(phone,pre);vis(stand,pre);[desk,phone,stand].forEach(e=>e.style.opacity=preA.toFixed(3));$('floor').style.background=pre&&preA>.5?'#c98a5a repeating-linear-gradient(180deg,transparent 0 120px,rgba(122,84,46,.25) 120px 126px)':'#ecc58f';$('floor').style.borderTopColor=pre&&preA>.5?'#a8693a':'#d9a86c';$('bgA').style.opacity=preA.toFixed(3);$('props').style.opacity=(1-preA).toFixed(3);
+ if(pre){const tu=eio((t-S(2).start-.1)/.8);$('pside').style.opacity='0';
+  const pg=win(t,W(1,'门牌号')-.05,S(2).start+.2,.12);$('pplate').style.opacity=pg.toFixed(3);$('pplate').style.transform='scale('+(.7+.3*eback(c01((t-W(1,'门牌号')+.05)/.3)))+')';
+  $('pscr').style.filter='brightness('+(1+.08*Math.sin(t*3))+')';}
+ // scene 2: castle + post plate
+ const pFull=t>=T.pIn+.45&&t<T.pOut+.45,cOn=t>=T.flash-.15&&t<T.home&&!pFull, cX=castleX(t);
+ const ci=K.local(t,T.flash+.04,.45);
+ vis(castle,cOn);vis(post,cOn);const cfa=t>=T.pOut?eio((t-T.pOut-.45)/.3).toFixed(3):'1';const cin=(1-preA).toFixed(3);castle.style.opacity=t>=T.pOut?cfa:cin;post.style.opacity=t>=T.pOut?cfa:cin;
+ if(cOn){const mv=K.local(t,T.move,1.3),hop=mv!=null?Math.abs(Math.sin(mv*Math.PI*3))*16*(1-mv*.3):0;
+  const flashY=Math.max(win(t,T.ip-.05,T.ip+.9,.15),win(t,T.chg-.05,T.chg+.9,.15));
+  K.castle.pose(castle,KC({x:cX,y:GY-hop,state:flashY>.5?'focus':'normal'},ci!=null?K.popIn(ci):null,mv!=null?{rot:3*Math.sin(mv*Math.PI*6)*(1-mv)}:null));
+  const pu=c01((t-T.plateIn)/.4),px=cX-(HOME_X-POST_X);post.style.left=px+'px';post.style.top=(GY-hop)+'px';
+  post.style.transform='scale('+(pu<=0?0:lerp(.35,1,eback(pu))).toFixed(3)+')';post.style.transformOrigin='0 0';vis(post,cOn&&pu>0&&!(t>T.gTag-.1&&t<T.swap-.25));
+  const pl=$('plate'),sw=K.local(t,T.swap-.05,.45),fy=sw!=null?Math.abs(Math.cos(Math.PI*sw)):1;
+  pl.style.transform='scaleY('+Math.max(.22,fy).toFixed(3)+')';$('plateT').textContent=plateText(t);
+  pl.style.background=flashY>.5?C.yellowSoft:'#dbe8fb';pl.style.borderColor=flashY>.5?C.yellow:'#3d7bd9';}
+ // held tag (shot 5) -> flies onto the envelope (shot 7)
+ const bp=bitPose(t);
+ const hOn=t>=T.tagUp&&t<T.tagFly+.55;htag.textContent=t>=T.write?PLATE0:'';vis(htag,hOn);
+ if(hOn){const u=eo((t-T.tagUp)/.55),fu2=eio((t-T.tagFly)/.55);
+  const x0=bp.x+40,y0=GY-150,x1=BIT_X+150,y1=GY-120,ex=bp.x+48*BS,ey=GY-36*BS;
+  const x=lerp(lerp(x0,x1,u),ex,fu2),y=lerp(lerp(y0,y1,u)-60*bump(u),ey,fu2)-90*bump(fu2),s=lerp(lerp(.5,1.1,u),.95,fu2);
+  htag.style.left=x+'px';htag.style.top=y+'px';htag.style.transform='scale('+s.toFixed(3)+') rotate('+(-6*fu2+3*Math.sin(t*3)*(1-fu2))+'deg)';}
+ // link line envelope tag -> plate
+ const lw=win(t,T.link,T.pIn+.4,.3),lk=$('linkP');vis(link,lw>0&&cOn);
+ if(lw>0){const ex=bp.x+48*BS+95,ey=GY-36*BS-60,px=POST_X-118,py=GY-308,gu=eo((t-T.link)/.5);
+  const mx=lerp(ex,px,gu),my=lerp(ey,py,gu);lk.setAttribute('d','M'+ex.toFixed(1)+' '+ey.toFixed(1)+' Q'+((ex+px)/2)+' '+(Math.min(ey,py)-40)+' '+mx.toFixed(1)+' '+my.toFixed(1));lk.style.strokeDashoffset=(-t*30).toFixed(1);}
+ // bit in world
+ const bOn=(t>=T.run4&&t<T.pIn+.2)||t>=T.toGate+.2;
+ applyBit(bit,bitSh,bp,bOn);
+ // home village (shot 14)
+ const hv=t>=T.home&&t<T.toGate;vis(fenceWrap,hv);
+ houses.forEach((h,i)=>{const u=K.local(t,T.home+.1+i*.12,.5);vis(h.el,hv);vis(hplates[i],hv);
+  if(hv){const pp=u!=null?K.popIn(u):{};K.castle.pose(h.el,KC({x:h.x,y:GY,label:'',state:'normal'},pp,{scale:1}));
+   hplates[i].style.transform='scale('+(u!=null?K.popIn(u).scale:1).toFixed(3)+')';
+   const hi=win(t,T.pre,T.toGate+.2,.25);hplates[i].firstChild.style.background=hi>.5?C.yellowSoft:'';}});
+ if(hv){K.fence.pose(fence,{x:115,y:GY-20});const g=win(t,T.fence,T.toGate+.4,.3);fenceWrap.style.filter=g>0?'drop-shadow(0 0 '+(14*g).toFixed(1)+'px #f2b632) drop-shadow(0 0 '+(6*g).toFixed(1)+'px #f2b632)':'';}
+ // cafe village (shot 13)
+ const cv=t>=T.move&&t<T.home;vis(cafeV,cv);vis(cafeCup,cv);vis(cafeGate,cv);
+ if(cv){K.village.pose(cafeV,{x:1960,y:GY-235,label:'',scale:.85});
+  const gu=K.local(t,T.gTag-.15,T.swap+.9-T.gTag);
+  let gp={armRaise:0,tagText:PLATE1};if(gu!=null){const r=eio(c01(gu/.25))*(1-eio((gu-.82)/.18));gp={armRaise:r,tagText:PLATE1,eyes:gu>.5&&gu<.85?'happy':'',bob:.5*bump(c01((gu-.5)/.25))};}
+  K.gate.pose(cafeGate,KC({x:CAFE_GATE,y:GY,look:-.6},K.idle(t,11),gp));}
+ // village gate (shots 15-16)
+ const gf=1-eio((t-T.leave+.15)/.35),gv=t>=T.toGate&&gf>.001;vis(gate,gv);gate.style.opacity=gf.toFixed(3);note.style.opacity=gf.toFixed(3);vis(bigP,gv);bigP.style.opacity=(1-eio((t-T.leave+.2)/.2)).toFixed(3);vis(note,gv);
+ if(gv){const ru=K.local(t,T.retag0,T.retag1-T.retag0+.4);
+  let gp={look:.5};if(ru!=null)gp=Object.assign(K.gate.retag(ru,PLATE0,BIG),{look:.5});
+  const pu=K.local(t,T.pat,.35);if(pu!=null)gp={armRaise:.7*bump(pu),tagText:'',bob:.8*bump(pu),eyes:'happy',look:.5};
+  K.gate.pose(gate,KC({x:GATE_X,y:GY,swing:0},K.idle(t,21),gp));
+  const bu=c01((t-T.big)/.45);bigP.style.transform='scale('+(bu<=0?0:lerp(.35,1,eback(bu))).toFixed(3)+')';vis(bigP,gv&&bu>0&&t<T.leave);
+  $('noteL').style.strokeDashoffset=(48*(1-eio((t-T.note)/.5))).toFixed(1);}
+ // five doors (shot 17)
+ const dv=t>=T.doors+.3;
+ DOORS.forEach((d,i)=>{const u=K.local(t,T.doors+.3+i*.09,.5);vis(doors[i],dv);vis(roads[i],dv);if(!dv)return;
+  K.gate.pose(doors[i],KC({x:DOORS_X+d[0],y:GY-150+d[1]*1.6,state:'gray',swing:[-.6,-.3,0,.3,.6][i]*eio((t-T.ask)/.4)},u!=null?K.popIn(u):(t<T.doors?{scale:0}:null)));
+  K.road.pose(roads[i],{from:[DOORS_X,GY+70],to:[DOORS_X+d[0],GY-154+d[1]*1.6],bend:d[0]*.12,progress:eo((t-T.doors-.15-i*.06)/.6),state:'gray'});});
+ // close-up panel
+ const pin=eio((t-T.pIn)/.25),pout=eio((t-T.pOut)/.45),pOn=pin>0&&pout<1;
+ panel.style.visibility=pOn?'':'hidden';panel.style.opacity=(pin*(1-pout)).toFixed(3);
+ if(pOn){pz.style.transform='none';
+  const v6u=eio((t-T.v6)/.5);v6.style.opacity=v6u.toFixed(3);
+  vis(v6,t>=T.v6+.01);
+  segs.forEach((s,i)=>{const u=c01((t-T.seg[i]+.08)/.45);s.d.style.transform='translateY('+(-30*bump(u)).toFixed(1)+'px) scale('+(1+.12*bump(u)).toFixed(3)+')';
+   s.d.style.borderColor=u>0&&u<1?C.yellow:'#3d7bd9';
+   const tu=c01((t-T.tick-i*.14)/.35);s.tk.style.opacity=(tu*(1-c01((t-T.lab4)/.3))).toFixed(3);vis(s.tk,tu>0&&t<T.lab4+.3);
+   const mv=eio((t-T.tickVal-i*.08)/.5);s.tk.querySelector('.mk').style.left=(160*lerp(0,s.v/255,mv)).toFixed(1)+'px';});
+  const tb=Math.min(T.back,T.v6-1.0),bx=lerp(540,330,eio((t-tb)/1.0)),bk=K.local(t,tb,1.0),bs=lerp(1.9,1.05,eio((t-tb)/1.0));
+  const pp=KC({x:bx,y:0,envShow:1,tag:PLATE0},R.idleBreath(t,5),R.blinkAt(t,5),{headTilt:-10,headTurn:-.4},
+   bk!=null?{y:-46*Math.abs(Math.sin(bk*Math.PI*2)),squash:.2*Math.abs(Math.cos(bk*Math.PI*2))*bump(bk),eyes:'wide',mouth:'o'}:null,
+   t>T.cnt1-.1&&t<T.lab4?{eyes:'wide',mouth:'o'}:null,{scale:bs});
+  K.bit.pose(bitP,pp);bitP.querySelector('[data-part="tag"]').setAttribute('stroke-dasharray','none');
+  const s2=R.shadow(pp);bitPSh.style.left=s2.x+'px';bitPSh.style.transform='scale('+(s2.scaleX*1.1*bs).toFixed(3)+','+(s2.scaleY*bs).toFixed(3)+')';}
+ // HUD: card, counter, labels
+ const cw=win(t,T.ip,S(6).end,.25),cd=$('card');cd.hidden=cw<=.001;cd.style.opacity=cw;cd.style.transform='scale('+(.6+.4*eback(c01((t-T.ip)/.4)))+')';
+ const kw=win(t,T.cntShow,T.lab4,.25),ct=$('counter');ct.hidden=kw<=.001;ct.style.opacity=kw;
+ if(kw>0){const u=c01((t-T.cnt0)/(T.cnt1-T.cnt0)),n=u>=1?4294967296:Math.floor(Math.pow(2,32*eo(u)))-1;ct.textContent=String(Math.max(0,n)).replace(/\B(?=(\d{3})+(?!\d))/g,' ');
+  ct.style.color=u>=1?C.blue:'#3b2a5e';ct.style.transform='scale('+(1+.08*bump(c01((t-T.cnt1)/.35)))+')';}
+ [['lab4',T.lab4],['lab6',T.lab6]].forEach(([id,t0])=>{const w=win(t,t0,T.pOut,.25),e=$(id);e.hidden=w<=.001;e.style.opacity=w;});
+ // subtitles: one card per line, only from subs
+ let line='',sw=0;for(const s of TIMELINE.shots)for(const q of (s.subs||[]))if(t>=q.t0&&t<q.t1){line=q.text;sw=Math.min(c01((t-q.t0)/.08),c01((q.t1-t)/.08));}
+ const sub=$('sub');sub.textContent=line;sub.hidden=!line;sub.style.opacity=Math.max(sw,.02);sub.style.transform='translateX(-50%)';
+ $('bar').style.width=(t/TOTAL*1080).toFixed(1)+'px';
+}
+window.__sfx=()=>({click:[T.plateIn,T.write,...T.seg,T.swap+.17,T.retag0+(T.retag1-T.retag0)*.5,T.pat],ding:[T.cnt1]});
+window.__state=t=>{t=clamp(Number(t)||0,0,TOTAL);const b=bitPose(t);return {order:[t<T.flash?'phone':plateText(t),b.tag||'blank']};};
+let stopped=false,t0=null;
+function loop(now){if(stopped)return;if(t0===null)t0=now;const t=(now-t0)/1000;render(t);if(t<TOTAL)requestAnimationFrame(loop);}
+window.seek=function(t){stopped=true;render(Number(t)||0);};
+render(0);requestAnimationFrame(loop);
+})();
+
+</script>
+</body>
+</html>

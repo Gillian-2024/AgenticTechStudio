@@ -1,0 +1,17 @@
+<div id="stage">
+ <div id="bg" class="abs"><svg id="hills" viewBox="0 0 1080 260" preserveAspectRatio="none"><path d="M0 260 V120 Q160 30 360 100 T740 80 T1080 110 V260 Z" fill="#d8e2bb"/><path d="M0 260 V190 Q220 130 480 180 T1080 170 V260 Z" fill="#cfdcaf"/></svg></div>
+ <div id="floor"></div>
+ <div id="props" class="abs" style="top:1490px;width:1080px;height:430px;background:url(&quot;data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='540' height='380'><g stroke='%233b2a5e' stroke-width='4' stroke-linejoin='round'><ellipse cx='60' cy='60' rx='34' ry='18' fill='%23c9b9a3'/><ellipse cx='110' cy='70' rx='18' ry='11' fill='%23d8cbb6'/><path d='M230 70 l10 -40 l8 40 l10 -32 l6 32z' fill='%2386b06a'/><g transform='translate(360 30) rotate(-8)'><rect width='90' height='60' rx='6' fill='%23fffaf0'/><path d='M0 0 L45 34 L90 0' fill='none'/></g><g transform='translate(390 70) rotate(10)'><rect width='80' height='54' rx='6' fill='%23fff1c7'/><path d='M0 0 L40 30 L80 0' fill='none'/></g><ellipse cx='170' cy='250' rx='26' ry='14' fill='%23c9b9a3'/><path d='M40 260 l9 -36 l7 36 l9 -28 l6 28z' fill='%2386b06a'/><path d='M300 250 l10 -40 l8 40 l10 -32 l6 32z' fill='%2397bd78'/><ellipse cx='450' cy='260' rx='30' ry='16' fill='%23d8cbb6'/><ellipse cx='490' cy='272' rx='14' ry='9' fill='%23c9b9a3'/></g></svg>&quot;) 0 0/540px 380px repeat-x"></div>
+ <div id="world" class="abs"></div>
+ <div id="hud" class="abs" style="width:1080px;height:1920px">
+  <div id="addr"><span id="lockIc"></span><span id="pre">http</span><span id="rest">://example.com</span></div>
+  <div id="term" hidden></div>
+  <div id="intro" class="ov"><div id="card"><div id="cbar"><span id="clk"></span><span id="curl">http://example.com/login</span></div>
+   <div class="fl">账号</div><div class="fi">bit</div><div class="fl">密码</div><div class="fi" id="pw"><span id="stars"></span><i id="caret"></i></div><div id="cbtn">登录</div></div></div>
+  <div id="recap" class="ov"></div>
+  <div id="zoom" class="ov"></div>
+  <div id="grid" class="ov"></div>
+  <div id="sub" hidden></div>
+  <div id="bar"></div>
+ </div>
+</div>
