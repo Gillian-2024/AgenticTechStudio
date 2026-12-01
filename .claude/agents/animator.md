@@ -20,7 +20,8 @@ tools: Read, Write, Edit, Bash, Grep, Glob
 - 动作踩在 `words` 时间戳上；所有时间从时间线推导，不写死秒数
 - 角色形象严格按 outline 角色表
 - 缩放到接近 0 的元素直接隐藏，坐标判空，杜绝 NaN 和细线残影
-- 生成 `beats.json`、`expected_end.json`（如有状态）、`sfx.json`、`voiceover_sfx.m4a`、封面 `cover.html`（1080×1920，主标题在上三分之一，缩到 270 宽仍读得清）
+- 生成 `beats.json`、`expected_end.json`（如有状态）、`sfx.json`、`voiceover_sfx.m4a`
+- 封面只用 `scripts/cover_v2.js` 出（全季同一版式，见 `docs/cover-rules.md`），不要自己另画排版
 
 **分段写代码**：单次 Write 太长会让接口响应被截断、整个任务中断（S01 E02 连续 3 次死在一次写完 main.js 上）。main.js 拆成 `src/js/01-*.js`、`02-*.js`… 每个文件不超过约 250 行，一次只写一个，写完马上存；build.py 按文件名顺序拼接。改已有文件用 Edit，不整份重写。
 

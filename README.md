@@ -159,7 +159,7 @@ flowchart TB
 README.md            项目说明（本文件）
 curriculum/          课程地图与各季大纲
 decisions/           关键决策记录（ADR）
-docs/                流程说明（人工审核任务）
+docs/                流程说明（人工审核任务、封面规则）
 research/            调研结论与动画质量规范
 scripts/             筛选、配音时间线、渲染、验收脚本
 assets/              可复用角色（mouse-rig、第一季素材包）、配音节拍工具、背景音乐许可记录（音频文件不入库）
