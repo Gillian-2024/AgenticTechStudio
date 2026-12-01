@@ -26,6 +26,8 @@ tools: Read, Write, Edit, Bash, Grep, Glob
 
 导出成片只用 `scripts/export_mp4.sh <帧目录> voiceover_sfx.m4a cover.png <时长> /private/tmp/ats-render/out/<名>.mp4`：先测响度，整条音轨加一个固定增益到 -16 LUFS，再过峰值限制器。不要自己写 ffmpeg 合成，也不要用 `loudnorm`。
 
+**静帧先行**：每个镜头写完，先截 3 帧（起始、中段、关键词那一拍）拼成该镜联系表自己看，通过了再写下一镜；全部镜头的静帧都过了才渲视频。镜头平移的结束帧单独看（最容易把角色切掉）。联系表必须来自当前版本目录，不要拼到旧帧。
+
 自检：`NODE_PATH=$HOME/.cache/ats-tools/node_modules node scripts/qa_check.js ...` 无 fail，并对每个关键动作截「预备 / 进行中 / 完成」三帧自己看过。
 
 不提交 git。汇报：文件路径、qa 结果、已知遗留问题。
