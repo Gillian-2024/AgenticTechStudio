@@ -113,6 +113,7 @@ flowchart TB
 | 动画 | 代码渲染 HTML 动画，动作踩在词上；配音效与封面 | `index.html`（确定性 `seek(t)`） | `character-rig` skill、[动画质量规范](research/motion-quality-spec.md) |
 | 验收 | 验收员 Agent 截帧检查状态、字幕、节拍、瑕疵 | 缺陷清单 | `scripts/qa_check.js`、`scripts/keyframes.js` |
 | 导出 | 逐帧截图 + ffmpeg 合成，嵌入封面 | MP4 | `scripts/render_frames.js` |
+| 发布 | 四个平台的个人号没有官方上传接口，出发布包后人工发 | `publish.md`（四平台标题、简介、标签）+ 成片 + 封面 | `scripts/publish_pack.py` |
 
 ## 做了什么
 
@@ -120,8 +121,8 @@ flowchart TB
 |---|---|
 | 11-24 | 立项；调研 MGA 数据集和视频生成路线，选定代码渲染；筛出首批 AI/CS 故事，选「插入排序」做样片（[MGA](research/mga-dataset.md)、[路线](research/video-generation-paths.md)、[筛选](research/mga-story-samples.md)） |
 | 11-26 | 样片 01 迭代到 v3；沉淀讲解、配音节拍、角色骨架三个 skill 和验收脚本 |
-| 12-01 | 样片 01 竖屏版定稿：字幕去标点并按语音分卡，画面居中、地板不再随镜头上下浮动，修掉镜头切换时的抖动；新增逐帧排版检查脚本 `frame_audit.js`；四个平台的个人号都没有官方发布接口，改为每集出发布包（`publish_pack.py`：成片、封面、四平台文案），人手动发 |
 | 11-30 | 样片 01 定稿（钩子、气口、音效、封面）；改为课程先行：132 个知识点、MGA 全量抽样对照、13 季课程地图；第一季 8 集剧本过事实复核和小白测试；新增 `hook-pacing`、`fact-gate` 两个 skill；参照传统动画分工和 CTW 模式定义五个角色 Agent，第一季 8 集并行开工做动画；人审接入任务清单；改为只出竖屏；第二季「程序设计」大纲完成（[知识点](research/curriculum-topics.md)、[抽样](research/mga-sampling.md)、[对照表](research/mga-topic-coverage.md)） |
+| 12-01 | 样片 01 竖屏版定稿：字幕去标点并按语音分卡，画面居中、地板不再随镜头上下浮动，修掉镜头切换时的抖动；新增逐帧排版检查脚本 `frame_audit.js`；四个平台的个人号都没有官方发布接口，改为每集出发布包（`publish_pack.py`：成片、封面、四平台文案），人手动发 |
 
 ## 想自己做一遍，可以怎么做
 
