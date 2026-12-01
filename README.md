@@ -85,7 +85,8 @@ flowchart TB
         P3 -- "共性问题：先改规则" --> D0
         P3 -- "过" --> C3{"验收通过？<br/><small>验收员 Agent</small>"}
         C3 -- "否：修一轮" --> D1
-        C3 -- "是" --> D3["导出 MP4<br/><small>脚本</small>"]
+        C3 -- "是" --> M1["选曲、编排配乐<br/><small>音乐音效师 Agent</small>"]
+        M1 --> D3["混音 + 导出 MP4<br/><small>脚本</small>"]
         D3 --> H3{"人审视频"}
         H3 -- "否：微调" --> D1
         H3 -- "是" --> D4["出发布包<br/><small>脚本</small>"]
@@ -98,7 +99,7 @@ flowchart TB
     classDef agent fill:#e3edff,stroke:#3b6fd8,color:#1b2a4a
     classDef human fill:#ffe9c7,stroke:#e08a00,stroke-width:2px,color:#4a2c00
     classDef script fill:#f1f1f1,stroke:#999,stroke-dasharray:4 3,color:#333
-    class A1,A3,A4,A5,A6,B1,C1,D0,D1,C3 agent
+    class A1,A3,A4,A5,A6,B1,C1,D0,D1,C3,M1 agent
     class H1,H2,H3,H4 human
     class A2,S1,D3,D4,P3 script
 ```
@@ -122,6 +123,7 @@ flowchart TB
 | 配音 | 配音先行，按实际时长排时间线，带逐字时间戳 | `timeline.json`、`voiceover.m4a` | `scripts/build_timeline.py`、`scripts/pacing_report.py`、`voice-beat-sync` skill |
 | 动画 | 代码渲染 HTML 动画，动作踩在词上；配音效与封面 | `index.html`（确定性 `seek(t)`） | `character-rig` skill、[动画质量规范](research/motion-quality-spec.md) |
 | 验收 | 主会话先抽帧把关；验收员 Agent 截帧检查状态、字幕、节拍、瑕疵 | 联系表、缺陷清单 | `scripts/contact_sheet.js`、`scripts/qa_check.js`、`scripts/frame_audit.js`、`scripts/keyframes.js` |
+| 配乐 | 每季一套免版税曲子（主题曲 + 讲解铺底），人声出来时音乐自动压低 | `music.json`、配乐版 MP4 | `scripts/music_probe.py`、`scripts/build_bgm.py`、`scripts/mix_bgm.sh`；曲子来源见 [assets/music/LICENSES.md](assets/music/LICENSES.md) |
 | 导出 | 逐帧截图 + ffmpeg 合成，嵌入封面，整条音轨固定增益到 -16 LUFS | MP4 | `scripts/render_frames.js`、`scripts/export_mp4.sh` |
 | 发布 | 四个平台的个人号没有官方上传接口，出发布包后人工发 | `publish.md`（四平台标题、简介、标签）+ 成片 + 封面 | `scripts/publish_pack.py` |
 
@@ -132,7 +134,7 @@ flowchart TB
 | 11-24 | 立项；调研 MGA 数据集和视频生成路线，选定代码渲染；筛出首批 AI/CS 故事，选「插入排序」做样片（[MGA](research/mga-dataset.md)、[路线](research/video-generation-paths.md)、[筛选](research/mga-story-samples.md)） |
 | 11-26 | 样片 01 迭代到 v3；沉淀讲解、配音节拍、角色骨架三个 skill 和验收脚本 |
 | 11-30 | 样片 01 定稿（钩子、气口、音效、封面）；改为课程先行：132 个知识点、MGA 全量抽样对照、13 季课程地图；第一季 8 集剧本过事实复核和小白测试；新增 `hook-pacing`、`fact-gate` 两个 skill；参照传统动画分工和 CTW 模式定义五个角色 Agent，第一季 8 集并行开工做动画；人审接入任务清单；改为只出竖屏；第二季「程序设计」大纲完成（[知识点](research/curriculum-topics.md)、[抽样](research/mga-sampling.md)、[对照表](research/mga-topic-coverage.md)） |
-| 12-01 | 样片 01 竖屏版定稿：字幕去标点并按语音分卡，画面居中、地板不再随镜头上下浮动，修掉镜头切换时的抖动；新增逐帧排版检查脚本 `frame_audit.js`；四个平台的个人号都没有官方发布接口，改为每集出发布包（`publish_pack.py`：成片、封面、四平台文案），人手动发；第一季 8 集 + 番外竖屏动画全部出片：9 集并行，中途发现整季构图偏小，改为「静帧先行 + 主会话先抽帧把关再进修复轮」后统一返工；导出改为固定增益加限幅；参考 [代码 MV 制作 SOP](references/code-mv-sop.md) |
+| 12-01 | 样片 01 竖屏版定稿：字幕去标点并按语音分卡，画面居中、地板不再随镜头上下浮动，修掉镜头切换时的抖动；新增逐帧排版检查脚本 `frame_audit.js`；四个平台的个人号都没有官方发布接口，改为每集出发布包（`publish_pack.py`：成片、封面、四平台文案），人手动发；第一季 8 集 + 番外竖屏动画全部出片：9 集并行，中途发现整季构图偏小，改为「静帧先行 + 主会话先抽帧把关再进修复轮」后统一返工；导出改为固定增益加限幅；参考 [代码 MV 制作 SOP](references/code-mv-sop.md)；新增音乐音效师 Agent，第一季配上统一的背景音乐（主题曲 + 讲解铺底，Pixabay 免版税） |
 
 ## 想自己做一遍，可以怎么做
 
@@ -160,7 +162,7 @@ decisions/           关键决策记录（ADR）
 docs/                流程说明（人工审核任务）
 research/            调研结论与动画质量规范
 scripts/             筛选、配音时间线、渲染、验收脚本
-assets/              可复用角色（mouse-rig、第一季素材包）与配音节拍工具
+assets/              可复用角色（mouse-rig、第一季素材包）、配音节拍工具、背景音乐许可记录（音频文件不入库）
 .claude/agents/      编剧、复核员、小白测试员、动画师、验收员、音乐音效师六个角色
 .claude/skills/      讲解方法、配音节拍、角色骨架、钩子节奏、准确性关卡五个 skill
 samples/             样片（各版剧本与动画代码都保留；渲染视频只放定稿）
