@@ -4,11 +4,12 @@
 
 **样片 01：插入排序**（48 秒）
 
-![样片 01 片段预览（无声）](samples/01-insertion-sort/v4.4/preview.gif)
+| 竖屏（1080×1920，各平台发布用） | 横屏（1920×1080） |
+|:---:|:---:|
+| <img src="samples/01-insertion-sort/v4.4-vertical/preview.gif" width="240" alt="样片 01 竖屏片段预览"> | <img src="samples/01-insertion-sort/v4.4/preview.gif" width="420" alt="样片 01 横屏片段预览"> |
+| [下载竖屏 MP4](samples/01-insertion-sort/v4.4-vertical/insertion-sort-v4.4.1-vertical.mp4?raw=1) | [下载横屏 MP4](samples/01-insertion-sort/v4.4/insertion-sort-v4.4.1.mp4?raw=1) |
 
-https://github.com/user-attachments/assets/d10df2fb-7a2c-4e20-aaba-bd4314350cec
-
-[下载完整 MP4](samples/01-insertion-sort/v4.4/insertion-sort-v4.4.1.mp4) · [制作过程](samples/01-insertion-sort/README.md)
+动图无声，完整版请下载 MP4。[制作过程](samples/01-insertion-sort/README.md)
 
 ## 现在到哪了
 
