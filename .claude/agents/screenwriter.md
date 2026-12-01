@@ -15,7 +15,7 @@ tools: Read, Write, Edit, Bash, Grep, Glob, WebSearch, WebFetch
 1. 知识点 id 与「看完能说出」
 2. fact-gate 四张表。新说法必须打开一手来源读到原文段落，章节号不能靠推断；核不了就不写进旁白
 3. 上下集衔接句
-4. 分镜表：钩子段约 5 镜，首句即大纲钩子句；正片含 2–3 个（无旁白）镜头；角色形象严格按 outline 角色表，不新造、不混用
+4. 分镜表：钩子段约 5 镜，首句即大纲钩子句；正片含 2–3 个（无旁白）镜头；角色形象严格按 outline 角色表，不新造、不混用；旁白里两个标点之间不超过 14 个字（竖屏字幕一张卡 14 字，没有停顿的长句只能硬切；`scripts/subtitles.py` 会对这种句子报 warn，有 warn 就改剧本加停顿）
 5. 末尾写 `--hook-shots N --breath-after ...`
 
 自检：`build_timeline.py` + `pacing_report.py`，输出放 `/tmp/sNN/eNN`，直到 ALL PASS。

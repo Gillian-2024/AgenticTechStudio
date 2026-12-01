@@ -31,16 +31,31 @@ def width(s):
     return len(s.replace(" ", ""))
 
 
+SOFT = "的了是在和与或把被就都也又还过"  # good places to end a card when a phrase has no pause
+
+
+def cut(ph):
+    """Where to split a pause-free phrase: after a function word nearest the middle, within MAX_CHARS."""
+    n = len(ph)
+    lo, hi = max(1, n - MAX_CHARS), min(MAX_CHARS, n - 1)
+    mid = n / 2
+    soft = [i + 1 for i in range(lo - 1, hi) if ph[i] in SOFT]
+    return min(soft, key=lambda k: abs(k - mid)) if soft else max(lo, min(hi, round(mid)))
+# A pause-free phrase over MAX_CHARS is a script problem: the warning asks the screenwriter to add a pause.
+
+
 def chunks(s):
     """Greedy: pack pause-separated phrases into cards of <= MAX_CHARS."""
     cards, cur = [], ""
     for ph in s.split(" "):
-        while width(ph) > MAX_CHARS:  # a single phrase too long: hard split
+        while width(ph) > MAX_CHARS:  # a single phrase too long: split near the middle, after a function word
             if cur:
                 cards.append(cur)
                 cur = ""
-            cards.append(ph[:MAX_CHARS])
-            ph = ph[MAX_CHARS:]
+            k = cut(ph)
+            print(f"  warn: no pause in {ph!r}, split as {ph[:k]!r} / {ph[k:]!r}", file=sys.stderr)
+            cards.append(ph[:k])
+            ph = ph[k:]
         nxt = (cur + " " + ph).strip()
         if width(nxt) <= MAX_CHARS:
             cur = nxt
