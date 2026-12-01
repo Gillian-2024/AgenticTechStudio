@@ -26,7 +26,7 @@ const HOME_IP='192.168.1.23', SITE_IP='203.0.113.8';
 /* ---------------- key times (all from the timeline) ---------------- */
 const T={
  s1:S(1).start, gap:W(1,'丢掉'), s2:S(2).start, s3:S(3).start, stamp3:W(3,'包'), pit:W(3,'随机'), fallA:W(3,'掉'), fallB:W(3,'掉',1),
- s4:S(4).start, s5:S(5).start, shrug:W(5,'掉'), s6:S(6).start, tstamp:W(6,'乌龟'), tuck:W(6,'信装'), tag6:W(6,'门牌'), go6:W(6,'指路'),
+ s4:S(4).start, s5:S(5).start, shrug:W(5,'掉'), s6:S(6).start, tstamp:W(6,'乌龟'), tuck:W(6,'交给'), gate6:W(6,'照着'), tag6:W(6,'门牌'), go6:W(6,'指路'),
  s7:S(7).start, tcp:W(7,'TCP'), s8:S(8).start, open8:W(8,'送到'), reply8:W(8,'回信'),
  s9:S(9).start, lost9:W(9,'了'), want5:W(9,'一个'), re6:W(9,'就'), re5:W(9,'补寄'), order9:W(9,'按顺'),
  s10:S(10).start, s11:S(11).start, udp:W(11,'UDP'), s12:S(12).start, rstamp:W(12,'不'), ruse:W(12,'回信'), rlost:W(12,'丢'),
@@ -346,7 +346,7 @@ function render(t){
  });
  // gate: guard only reads the tag; nods in shot 10; peeks at the letter in shot 19
  {const g=L[0].gate;const ok=t>=T.s10&&t<T.s11;const peek=t>=T.letter19-.3;
-  K.gate.pose(g,K.compose({x:G.GATE_X,y:G.GA+2,signLines:['203.* → 大城堡','192.* → 你家'],signHi:t>=T.tag6&&t<T.s7?0:-1,swing:ok?.6*eio(c01((t-T.s10)/.4)):0,
+  K.gate.pose(g,K.compose({x:G.GATE_X,y:G.GA+2,signLines:['203.* → 大城堡','192.* → 你家'],signHi:t>=T.gate6&&t<T.s7?0:-1,swing:ok?.6*eio(c01((t-T.s10)/.4)):0,
    bob:ok?Math.sin((t-T.s10)*8)*.6:0,eyes:peek&&t>=T.see19?'wide':''},BK(K.idle(t,40)),peek?{look:1,headTilt:14*eio(c01((t-T.letter19+.3)/.4))}:null));}
  // clerks
  const cp=G.clerkPoses(t);

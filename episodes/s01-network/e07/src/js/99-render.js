@@ -33,7 +33,7 @@ function render(t){
  });
  // gate: guard only reads the tag; nods in shot 10; peeks at the letter in shot 19
  {const g=L[0].gate;const ok=t>=T.s10&&t<T.s11;const peek=t>=T.letter19-.3;
-  K.gate.pose(g,K.compose({x:G.GATE_X,y:G.GA+2,signLines:['203.* → 大城堡','192.* → 你家'],signHi:t>=T.tag6&&t<T.s7?0:-1,swing:ok?.6*eio(c01((t-T.s10)/.4)):0,
+  K.gate.pose(g,K.compose({x:G.GATE_X,y:G.GA+2,signLines:['203.* → 大城堡','192.* → 你家'],signHi:t>=T.gate6&&t<T.s7?0:-1,swing:ok?.6*eio(c01((t-T.s10)/.4)):0,
    bob:ok?Math.sin((t-T.s10)*8)*.6:0,eyes:peek&&t>=T.see19?'wide':''},BK(K.idle(t,40)),peek?{look:1,headTilt:14*eio(c01((t-T.letter19+.3)/.4))}:null));}
  // clerks
  const cp=G.clerkPoses(t);

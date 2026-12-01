@@ -27,7 +27,7 @@ const T={
  st3:W(3,'喊'), n0:W(3,'在'), run3:W(3,'吗')-.05,
  open4:S(4).start+.15, st4:W(4,'回'), n1:W(4,'在'), run4:W(4,'你')+.02,
  st5:W(5,'这边'), run5:W(5,'回')+.02, n2:W(5,'在'), green:W(5,'在')+.12,
- ret6:S(6).start+.08, tcp:W(6,'TCP'), glow0:W(6,'乌龟'), glow1:W(6,'它'), st6:W(6,'信盖'), tuck:W(6,'塞进'), tagHi:W(6,'信封',1), arrow:W(6,'地址'),
+ ret6:S(6).start+.08, tcp:W(6,'TCP'), glow0:W(6,'乌龟'), glow1:W(6,'它'), st6:W(6,'信盖'), tuck:W(6,'交给'), tagHi:W(6,'门牌'),
  fl7:[W(7,'这'),W(7,'三'),W(7,'声')],
  s8:S(8).start, s9:S(9).start, run9:W(9,'不是'), tilt9:W(9,'一'), q10:W(10,'不'),
  s11:S(11).start, run11:W(11,'喊'), q11:W(11,'大城堡'), run12:W(12,'第三'), ok12:W(12,'收到'),
@@ -184,10 +184,8 @@ function render(t){
  // arrows
  [0,1,2].forEach(i=>{const p=$('ar'+i),a=AR[i],u=eio((t-(T.s8+.08+i*.62))/.55),on=t>=T.s8&&t<T.s9;vis(p,on&&u>0);if(!on||u<=0)return;
   const x1=lerp(a[0],a[1],u);p.setAttribute('d','M'+a[0]+' '+a[2]+' L'+x1.toFixed(1)+' '+a[2]);});
- const pw=win(t,T.arrow,S(7).start+.3,.25),ptr=$('ptr');vis(ptr,pw>0);
- if(pw>0){const ex=HOME_D+36,ey=GY-30,px=SITE_X,py=GY-124,g=eo((t-T.arrow)/.45);const mx=lerp(ex,px,g),my=lerp(ey,py,g);
-  ptr.setAttribute('d','M'+ex+' '+ey+' Q'+((ex+px)/2)+' '+(Math.min(ey,py)-120)+' '+mx.toFixed(1)+' '+my.toFixed(1));ptr.setAttribute('stroke-width',4);ptr.style.strokeDashoffset=(-t*30).toFixed(1);ptr.style.opacity=pw.toFixed(3);}
- const ph=win(t,T.tagHi,S(6).end,.2);plate.style.background=ph>.5?C.blue:'#dbe8fb';plate.style.color=ph>.5?C.paper:C.blue;
+ vis($('ptr'),false);
+ const ph=win(t,T.tagHi,S(6).end,.2);plate.style.background=(ph>.5&&(t-T.tagHi>1.5||Math.floor((t-T.tagHi)/.25)%2===0))?C.blue:'#dbe8fb';plate.style.color=(ph>.5&&(t-T.tagHi>1.5||Math.floor((t-T.tagHi)/.25)%2===0))?C.paper:C.blue;
  // bit
  const bp=bitPose(t);applyBit(bit,bitSh,bp,1);
  const tg=bit.querySelector('[data-part="tag"]'),tt=bit.querySelector('[data-part="tagText"]');tg.setAttribute('fill',ph>.5?C.blue:C.blueSoft);tt.setAttribute('fill',ph>.5?C.paper:C.blue);

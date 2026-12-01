@@ -24,9 +24,9 @@ const scr=(x,y)=>[540+(x-CAMC.cx)*CAMC.s,GY+(y-GY)*CAMC.s];
 const T={
  pw:W(1,'密码'), road:W(1,'路上'), s2:S(2).start, s3:S(3).start, look3:W(3,'偷看'), s4:S(4).start, s5:S(5).start, turn5:W(5,'怎么'),
  s6:S(6).start, r0:W(6,'查'), r1:W(6,'打招呼'), r2:W(6,'送信'), s7:S(7).start, http:W(7,'HTTP'), plain:W(7,'明文'),
- s8:S(8).start, smith:W(8,'锁匠'), snap:W(8,'锁'), s9:S(9).start, key:W(9,'对面'), keyEnd:W(9,'开'), s10:S(10).start,
+ s8:S(8).start, smith:W(8,'锁匠'), snap:W(8,'锁',1), tls:W(8,'TLS'), s9:S(9).start, key:W(9,'对面'), keyEnd:W(9,'开'), s10:S(10).start,
  s11:S(11).start, lock11:W(11,'锁'), https:W(11,'HTTPS'), s12:S(12).start, pry:W(12,'偷改'), recv:W(12,'收'), find:W(12,'发现'),
- s13:S(13).start, seal:W(13,'印章'), prove:W(13,'证明'), s14:S(14).start, plate:W(14,'门牌'), name:W(14,'网站'), guard14:W(14,'门卫'),
+ s13:S(13).start, seal:W(13,'证书'), prove:W(13,'证明'), s14:S(14).start, plate:W(14,'门牌'), name:W(14,'网站'), guard14:W(14,'门卫'),
  s15:S(15).start, s16:S(16).start, lock16:W(16,'锁'), nope:W(16,'不管'), good:W(16,'好人'), s17:S(17).start
 };
 
@@ -59,7 +59,7 @@ const gates=G_X.map((x,i)=>mount(K.gate.svg('gate'+i,{scale:GS,sign:false})));
 const smithEl=mount(K.locksmith.svg('smith',{scale:.6}));
 const keys=[0,1].map(i=>mount(K.key.svg('key'+i,{kind:'round',scale:1.8})));
 const bitSh=div('shadow');
-const bit=mount(K.bit.svg('bit',{scale:.7,body:'#c7bfd6'}),div('host','top:'+GY+'px'));
+const bit=mount(K.bit.svg('bit',{scale:.7,body:'#c7bfd6'}),div('host','top:'+GY+'px'));lockOnLetter(bit);
 // letter peek card above the bit (what the guards can read)
 const chip=div('lc','width:150px;height:70px;margin-left:-75px;border-radius:12px;border-width:4px;font-size:30px;line-height:60px');
 const xb=div('bb','left:'+(SITE_X-110)+'px;top:'+(GY-462)+'px;color:#fffaf0;background:#d9483a;border-color:#3b2a5e;font-size:40px;padding:0 16px;transform-origin:50% 100%','✕');
@@ -78,10 +78,14 @@ const bitR=mount(K.bit.svg('bitR',{scale:.5,body:'#c7bfd6'}),div('host','left:0;
 const zoom=$('zoom');
 const zl=div('', 'position:absolute;left:0;top:0;width:0;height:0',null,zoom);
 const bigLock=mount(K.lock.svg('bigLock',{scale:7}),zl);
-const seal=div('', 'position:absolute;left:340px;top:820px;width:270px;height:270px;border-radius:50%;border:9px solid #d9483a;background:#fffaf0;transform-origin:50% 50%',
- '<div class="wt" style="left:0;width:252px;top:92px;text-align:center;font-size:40px;color:#d9483a">'+SITE_NAME+'</div>',zoom);
-const sealT=seal.firstChild;
-const zEnv=mount(K.envelope.svg('zEnv',{scale:4}),zl);
+// certificate card hanging on the lock (not a 章: 章 is reserved for the turtle/rabbit stamps)
+const seal=div('', 'position:absolute;left:520px;top:1010px;width:330px;height:220px;transform-origin:30px 0',
+ '<div style="position:absolute;left:24px;top:0;width:6px;height:60px;background:#3b2a5e"></div>'+
+ '<div class="cert" style="position:absolute;left:0;top:56px;width:312px;height:180px;border-radius:14px;border:7px solid #d9483a;background:#fffaf0">'+
+ '<div class="wt" style="left:0;width:298px;top:10px;line-height:44px;text-align:center;font-size:34px;color:#3b2a5e">证书</div>'+
+ '<div class="wt cn" style="left:0;width:298px;top:104px;line-height:50px;text-align:center;font-size:40px;color:#d9483a">'+SITE_NAME+'</div></div>',zoom);
+const sealT=seal.querySelector('.cn'),sealC=seal.querySelector('.cert');
+const zEnv=mount(K.envelope.svg('zEnv',{scale:4}),zl);lockOnLetter(zEnv);
 const zGate=mount(K.gate.svg('zGate',{scale:.8,sign:false}),zl);
 const sni=div('nt','left:520px;top:780px;font-size:40px;line-height:54px;padding:4px 18px;border-width:5px;transform-origin:0 100%',SITE_NAME,zoom);
 const sniStr=div('', 'position:absolute;left:480px;top:860px;width:6px;height:120px;background:#3b2a5e;transform-origin:50% 0;transform:rotate(-40deg)',null,zoom);
@@ -107,6 +111,8 @@ $('lockIc').innerHTML='<svg width="60" height="60" viewBox="-30 -50 60 56"><g tr
 /* ---------------- poses ---------------- */
 function hop(u,n){if(u==null||u<=0||u>=1)return null;const k=u*n*Math.PI;return {y:-Math.abs(Math.sin(k))*16,squash:-.08*Math.abs(Math.sin(k)),tailPhase:22*Math.sin(k)};}
 function shadowAt(sh,p,k){const s=R.shadow(p);sh.style.left=s.x+'px';sh.style.top=GY+'px';sh.style.transform='scale('+(s.scaleX*k).toFixed(3)+','+(s.scaleY*k).toFixed(3)+')';sh.style.opacity=(s.opacity*(p.opacity==null?1:p.opacity)).toFixed(3);}
+const peekVal=t=>t<T.snap-.7?0:eio((t-T.snap+.7)/.5);
+function lockOnLetter(el){const g=el.querySelector('[data-part="envLock"]'),L=el.querySelector('[data-part="letter"]');if(g&&L&&g.parentNode!==L){g.setAttribute('transform','translate(0,-36) scale(.62)');L.appendChild(g);}}
 const lockVal=t=>t<T.snap-.35?'':t<T.snap?1-eio((t-T.snap+.35)/.35):'closed';
 function lockState(t){if(t>=T.recv&&t<T.s13)return 'bad';return '';}
 function bitPose(t){
@@ -124,7 +130,7 @@ function bitPose(t){
  // shot 4: envelope pulled tight (shrinks a little, flap stays shut)
  const hug=win(t,T.s4+.1,T.s5+.3,.25);
  const pr=t>=T.pry-.3&&t<T.recv?.7*bump(c01((t-T.pry+.3)/.8)):0;
- return K.compose({x,y:0,envShow:1-.15*hug,tag:SITE_IP,letter:'tcp',lock:lockVal(t),lockState:lockState(t),flap:pr},...d);}
+ return K.compose({x,y:0,envShow:1-.15*hug,tag:SITE_IP,letter:'tcp',lock:lockVal(t),lockState:lockState(t),flap:Math.max(pr,.6*peekVal(t)),letterOut:.45*peekVal(t)},...d);}
 function guardPose(t,i){
  const gx=G_X[i]-105*GS,bx=bitX(t),dx=bx-gx,w=t>=T.s3?c01(1-Math.abs(dx)/240):0,ww=eio(w);
  const d=[BK(K.idle(t,11+i)),{look:1.2*Math.sign(dx||1)*ww,headTilt:16*ww,eyes:ww>.5&&(t<T.s8)?'wide':''}];
@@ -169,7 +175,7 @@ function render(t){
  // ---- keys: made at the locksmith, one flies back to the home castle, one into the big castle (high arcs, above the gates)
  keys.forEach((k,i)=>{const t0=T.key-.2,u=(t-t0)/(T.keyEnd-t0),on=t>=t0&&t<T.s10+.3;vis(k,on);if(!on)return;
   const a=[sx+(i?90:-90),GY-170],b=i?[SITE_X-200,GY-262*.8-40]:[HOME_X+150,GY-260],e=eio(u);
-  const x=lerp(a[0],b[0],e),y=lerp(a[1],b[1],e)-260*bump(c01(u));
+  const x=Math.min(lerp(a[0],b[0],e),CAMC.cx+(690-540)/CAMC.s),y=lerp(a[1],b[1],e)-260*bump(c01(u));
   const pop=K.popIn(c01((t-t0)/.3)).scale,fade=1-c01((t-T.s10+.35)/.3);
   K.key.pose(k,{x,y,rot:i?-20+20*e:200-20*e,scale:pop*fade<.15?0:pop*fade,state:t>=T.keyEnd-.1?'ok':'normal'});
   k.style.filter=t>=T.keyEnd-.1?'drop-shadow(0 0 10px #3f9a5f)':'';});
@@ -206,10 +212,10 @@ function render(t){
  if(!zoom.hidden){const is13=t<T.s14;
   vis(bigLock,is13);vis(seal,is13);vis(zEnv,!is13);vis(zGate,!is13);vis(sni,!is13);vis(sniStr,!is13);
   if(is13){const pu=eback(c01((t-T.s13)/.4));K.lock.pose(bigLock,{x:475,y:1150,scale:Math.max(.05,pu),state:'normal'});
-   const su=c01((t-T.seal+.05)/.35),ok=t>=T.prove;seal.style.transform='scale('+(.3+.7*eback(su)).toFixed(3)+') rotate(-8deg)';seal.style.opacity=su.toFixed(3);
-   seal.style.borderColor=ok?C.green:C.red;seal.style.background=ok?C.greenSoft:C.paper;sealT.style.color=ok?C.green:C.red;
-   seal.style.boxShadow=ok?'0 0 '+(30*bump(c01((t-T.prove)/.8))).toFixed(1)+'px #3f9a5f':'';}
-  else{const hi=t>=T.plate;K.envelope.pose(zEnv,{x:380,y:1200,tag:SITE_IP,letter:'tcp',lock:'closed'});
+   const su=c01((t-T.seal+.05)/.35),ok=t>=T.prove;seal.style.transform='rotate('+(-6+4*Math.sin(t*2.6)).toFixed(2)+'deg) scale('+(.3+.7*eback(su)).toFixed(3)+')';seal.style.opacity=su.toFixed(3);
+   sealC.style.borderColor=ok?C.green:C.red;sealC.style.background=ok?C.greenSoft:C.paper;sealT.style.color=ok?C.green:C.red;
+   sealC.style.boxShadow=ok?'0 0 '+(30*bump(c01((t-T.prove)/.8))).toFixed(1)+'px #3f9a5f':'';}
+  else{const hi=t>=T.plate;K.envelope.pose(zEnv,{x:380,y:1200,tag:SITE_IP,letter:'tcp',lock:'closed',flap:.6,letterOut:.45});
    const tg=zEnv.querySelector('[data-part="tag"]'),tt=zEnv.querySelector('[data-part="tagText"]');tg.setAttribute('fill',hi?C.blue:C.blueSoft);tt.setAttribute('fill',hi?C.paper:C.blue);
    zEnv.style.transform+=' scale('+(1+.05*bump(c01((t-T.plate)/.4))).toFixed(3)+')';
    const nu=c01((t-T.name+.05)/.35);sni.style.opacity=nu.toFixed(3);sniStr.style.opacity=nu.toFixed(3);sni.style.transform='rotate('+(-4+3*Math.sin(t*3)).toFixed(2)+'deg) scale('+(.5+.5*eback(nu)).toFixed(3)+')';
@@ -220,7 +226,7 @@ function render(t){
  if(!grid.hidden){const t0=T.s17+.1,step=(W(17,'起来')-t0)/8;
   gc.forEach((g,i)=>{const u=c01((t-t0-i*step)/.3),done=t>=W(17,'起来')+.2;g.className='gc'+(done?' ok':u>0?' on':'');g.style.transform='scale('+(.85+.15*eback(c01((t-T.s17-i*.04)/.35))+.05*bump(u)).toFixed(3)+')';});
   K.village.pose(gV,{x:0,y:0,label:''});gB.forEach((b,i)=>K.bit.pose(b,K.compose({x:0,y:0,envShow:1,tag:'',letter:''},hop(((t*1.3+i*.3)%1),2),{headTurn:.8})));
-  K.envelope.pose(gE,{x:0,y:0,tag:SITE_IP,letter:'tcp'});K.gate.pose(gG,K.compose({x:0,y:0,signLines:['往这走']},BK(K.idle(t,40))));{const bt=gG.querySelector('[data-part="boardText"]');bt.setAttribute('font-size','40');bt.setAttribute('y','14');}
+  K.envelope.pose(gE,{x:0,y:0,tag:SITE_IP,letter:'tcp'});K.gate.pose(gG,K.compose({x:0,y:0,signLines:['往这走']},(o=>{o=Object.assign({},o);delete o.blink;return o;})(K.idle(t,40))));{const bt=gG.querySelector('[data-part="boardText"]');bt.setAttribute('font-size','40');bt.setAttribute('y','14');}
   K.owl.pose(gO,K.compose({x:0,y:0,bookOpen:1},BK(K.idle(t,41))));K.clerk.pose(gT,K.compose({x:0,y:0,deskText:''},BK(K.idle(t,42))));K.clerk.pose(gR,K.compose({x:0,y:0,deskText:''},BK(K.idle(t,43))));
   K.lock.pose(gL,{x:0,y:0,state:t>=t0+7*step?'ok':'normal'});}
  // ---- address bar (shot 11)
@@ -232,8 +238,8 @@ function render(t){
  // ---- term card
  const term=$('term');let tt='',tw=0;
  if(t>=T.http-.05&&t<T.s8+.2){tt='HTTP';tw=win(t,T.http-.05,T.s8+.2,.2);}
- else if(t>=T.snap-.05&&t<T.s10){tt='TLS';tw=win(t,T.snap-.05,T.s10,.2);}
- term.hidden=tw<=.01;if(!term.hidden){if(term.textContent!==tt)term.textContent=tt;term.style.opacity=tw.toFixed(3);term.style.transform='translateX(-50%) scale('+(.6+.4*eback(c01((t-(tt==='HTTP'?T.http:T.snap)+.05)/.35))).toFixed(3)+')';}
+ else if(t>=T.tls-.05&&t<T.s10){tt='TLS';tw=win(t,T.tls-.05,T.s10,.2);}
+ term.hidden=tw<=.01;if(!term.hidden){if(term.textContent!==tt)term.textContent=tt;term.style.opacity=tw.toFixed(3);term.style.transform='translateX(-50%) scale('+(.6+.4*eback(c01((t-(tt==='HTTP'?T.http:T.tls)+.05)/.35))).toFixed(3)+')';}
  // ---- subtitles: one card per line, only from subs
  let line='',sw=0;for(const s of TIMELINE.shots)for(const q of (s.subs||[]))if(t>=q.t0&&t<q.t1){line=q.text;sw=Math.min(c01((t-q.t0)/.08),c01((q.t1-t)/.08));}
  const sub=$('sub');sub.textContent=line;sub.hidden=!line;sub.style.opacity=1;sub.style.transform='translateX(-50%)';
