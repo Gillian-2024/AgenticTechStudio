@@ -1,0 +1,13 @@
+<div id="stage">
+ <div id="bg" class="abs"><svg id="hills" viewBox="0 0 1080 270" preserveAspectRatio="none"><path d="M0 270 V120 Q160 30 360 100 T740 80 T1080 110 V270 Z" fill="#d8e2bb"/><path d="M0 270 V190 Q220 130 480 180 T1080 170 V270 Z" fill="#cfdcaf"/></svg></div>
+ <div id="floor"></div>
+ <div id="props" class="abs" style="width:1080px;height:1920px"></div>
+ <div id="sc1" class="scene"></div>
+ <div id="sc2" class="scene"></div>
+ <div id="sc3" class="scene"></div>
+ <div id="sc4" class="scene"></div>
+ <div id="hud" class="abs" style="width:1080px;height:1920px">
+  <div id="sub" hidden></div>
+  <div id="bar"></div>
+ </div>
+</div>

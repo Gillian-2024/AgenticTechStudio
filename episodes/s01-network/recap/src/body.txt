@@ -1,0 +1,15 @@
+<div id="stage">
+ <div id="bg" class="abs"><svg id="hills" viewBox="0 0 1080 260" preserveAspectRatio="none"><path d="M0 260 V120 Q160 30 360 100 T740 80 T1080 110 V260 Z" fill="#d8e2bb"/><path d="M0 260 V190 Q220 130 480 180 T1080 170 V260 Z" fill="#cfdcaf"/></svg></div>
+ <div id="floor"></div>
+ <div id="props" class="abs" style="background:url(&quot;data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='540' height='380'><g stroke='%233b2a5e' stroke-width='4' stroke-linejoin='round'><ellipse cx='60' cy='60' rx='34' ry='18' fill='%23c9b9a3'/><path d='M230 70 l10 -40 l8 40 l10 -32 l6 32z' fill='%2386b06a'/><g transform='translate(360 30) rotate(-8)'><rect width='90' height='60' rx='6' fill='%23fffaf0'/><path d='M0 0 L45 34 L90 0' fill='none'/></g><g transform='translate(390 70) rotate(10)'><rect width='80' height='54' rx='6' fill='%23fff1c7'/><path d='M0 0 L40 30 L80 0' fill='none'/></g><ellipse cx='170' cy='250' rx='26' ry='14' fill='%23c9b9a3'/><path d='M40 260 l9 -36 l7 36 l9 -28 l6 28z' fill='%2386b06a'/><g transform='translate(260 210) rotate(6)'><rect width='86' height='58' rx='6' fill='%23fffaf0'/><path d='M0 0 L43 32 L86 0' fill='none'/></g><ellipse cx='450' cy='260' rx='30' ry='16' fill='%23d8cbb6'/></g></svg>&quot;) 0 0/540px 380px repeat-x"></div>
+ <div id="world" class="abs"></div>
+ <div id="album" hidden><div id="page"><div id="frame"><div class="empty"></div><img id="clip" alt=""><div id="ftag"></div></div><div id="card"></div></div></div>
+ <div id="flip" hidden><i></i></div>
+ <div id="cover" hidden><b>送信<br>相册</b><u></u></div>
+ <div id="quiz" class="abs" hidden><div id="qtext"></div><div id="qmark"><b>?</b></div><div class="qd" style="left:255px"></div><div class="qd" style="left:405px"></div><div class="qd" style="left:555px"></div></div>
+ <div id="grid" class="abs" hidden><div id="ghead"><b>第一季 · 知识卡</b><i>截图保存</i></div></div>
+ <div id="fg" class="abs"></div>
+ <div id="badge" hidden>第一季 · 总结</div>
+ <div id="sub" hidden></div>
+ <div id="bar"></div>
+</div>
