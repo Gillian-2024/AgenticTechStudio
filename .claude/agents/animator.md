@@ -22,6 +22,7 @@ tools: Read, Write, Edit, Bash, Grep, Glob
 - 缩放到接近 0 的元素直接隐藏，坐标判空，杜绝 NaN 和细线残影
 - 生成 `beats.json`、`expected_end.json`（如有状态）、`sfx.json`、`voiceover_sfx.m4a`
 - 封面只用 `scripts/cover_v2.js` 出（全季同一版式，见 `docs/cover-rules.md`），不要自己另画排版
+- 封面交付三张：竖版 `cover-final.png`（9:16）+ 横版 `cover-169.png`（16:9）+ `cover-43.png`（4:3）。横版两张由竖版定稿生成：`node scripts/cover_wide.js cover-final.png cover <tag> <学科> <标题> <强调色> <钩子> [hero_x]`，B 站投稿两种比例都必填
 
 **分段写代码**：单次 Write 太长会让接口响应被截断、整个任务中断（S01 E02 连续 3 次死在一次写完 main.js 上）。main.js 拆成 `src/js/01-*.js`、`02-*.js`… 每个文件不超过约 250 行，一次只写一个，写完马上存；build.py 按文件名顺序拼接。改已有文件用 Edit，不整份重写。
 
