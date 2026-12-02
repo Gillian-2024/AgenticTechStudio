@@ -13,7 +13,7 @@ export const meta = {
 // 用法：先 stage:'animate' 跑，主会话用 scripts/contact_sheet.js 每集抽帧把关；
 // 多集共有问题先改 .claude/agents/animator.md 再重跑 animate；只剩单集问题时跑 stage:'finish'。
 const A = args || {}
-const ROOT = '/Users/gillian/staystudy/agentic-tech-studio'
+const ROOT = A.root || '.'   // 仓库根目录，默认为当前工作目录（在仓库根运行）；可用 args.root 覆盖
 const NP = 'NODE_PATH=$HOME/.cache/ats-tools/node_modules'
 const SLUG = A.slug
 const REF = A.ref || 'samples/01-insertion-sort/v4.4-vertical/'
