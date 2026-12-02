@@ -1,12 +1,17 @@
 // Save one episode as a B站 draft: upload video (watermark on), set both covers, fill title / 声明
-// (含AI生成内容 + 自制禁止转载) / 分区 / tags / 话题 / 简介, upload the SRT, keep 二创 off, then click 存草稿. Never clicks 立即投稿; a human schedules the post from the draft box.
+// (含AI生成内容 + 自制禁止转载) / 分区 / tags / 话题 / 简介, upload the SRT, keep 二创 off,
+// then either click 存草稿 or (with a 5th arg "YYYY-MM-DD HH:MM") turn on 定时发布, pick that time and stop
+// with the form filled, ready for a human to click 立即投稿. B站 drafts drop the SRT, so scheduled posts
+// are filled live on the upload page. The script itself never clicks 立即投稿.
+// Runs in a background tab: focus emulation keeps the page "visible" so B站 does not throttle it, and the
+// window is never brought to the front.
 //
 // Needs a Chrome started with --remote-debugging-port=9222 and a profile already logged in to B站
 // (Chrome 136+ refuses remote debugging on the default profile, so use a separate one):
 //   "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --remote-debugging-port=9222 \
 //     --user-data-dir=$HOME/.cache/ats-publish-chrome
 //
-// Usage: node publish_bili.js <publish.md> <section> <final_dir> <file_key>
+// Usage: node publish_bili.js <publish.md> <section> <final_dir> <file_key> ["YYYY-MM-DD HH:MM"]
 //   section: the publish.md heading start, e.g. "导览" "第1集" "番外" "总结"
 //   file_key: s01-guide / s01-e01 ...; reads <key>.mp4, <key>.srt, <key>-cover-43.png, <key>-cover-169.png
 const fs = require("fs");
@@ -27,19 +32,18 @@ function bili(md, section) {
 }
 
 (async () => {
-  const [md, section, dir, key] = process.argv.slice(2);
+  const [md, section, dir, key, when] = process.argv.slice(2);
   const m = bili(md, section);
   const b = await puppeteer.connect({ browserURL: "http://127.0.0.1:9222", defaultViewport: null, protocolTimeout: 90000 });
   // reuse an open upload page that already holds this episode's video, so a retry never uploads twice
   let g, fresh = true;
   for (const x of await b.pages())
     if (x.url().includes("upload/video/frame") && (await x.evaluate((k) => (document.querySelector(".file-list-v2-container, [class*=file-item]")?.innerText || "").startsWith(k), key))) { g = x; fresh = false; }
-  if (!g) { g = await b.newPage(); await g.goto("https://member.bilibili.com/platform/upload/video/frame", { waitUntil: "networkidle2" }); }
-  await g.bringToFront();
-  // a narrow window makes the page scroll sideways and clicks land on the sidebar
-  { const c = await g.createCDPSession(); const { windowId } = await c.send("Browser.getWindowForTarget");
-    await c.send("Browser.setWindowBounds", { windowId, bounds: { windowState: "normal" } });
-    await c.send("Browser.setWindowBounds", { windowId, bounds: { left: 0, top: 0, width: 1440, height: 1000 } }); await S(800); }
+  if (!g) g = await b.newPage();
+  // keep a background tab live and wide enough (a narrow viewport scrolls sideways and clicks miss)
+  { const c = await g.createCDPSession(); await c.send("Emulation.setFocusEmulationEnabled", { enabled: true }); }
+  await g.setViewport({ width: 1440, height: 1000 });
+  if (fresh) await g.goto("https://member.bilibili.com/platform/upload/video/frame", { waitUntil: "networkidle2" });
   // real mouse click on the last visible leaf with this text (Vue dropdowns ignore el.click());
   // found in one evaluate and tagged, since walking every node by handle times out on this page
   const clickVis = async (t, scope = "body") => {
@@ -123,18 +127,24 @@ function bili(md, section) {
   // 声明 holds one label (含AI生成内容) plus a separate 自制 toggle at the bottom of the same list;
   // clicking 自制 when it is already on turns it off, so read the state first
   const CL = 'input[placeholder="请选择符合您视频内容的创作声明"]';
+  await g.$eval(CL, (x) => x.closest(".bcc-select").querySelector(".bcc-select-option-list").setAttribute("data-ats-claim", "1"));
   const claimOpen = () => g.$eval(CL, (x) => getComputedStyle(x.closest(".bcc-select").querySelector(".bcc-select-list-wrap")).display != "none");
   const openClaim = async () => { for (let i = 0; i < 3 && !(await claimOpen()); i++) await open(CL); };
-  if (!(await g.evaluate(() => !!document.querySelector(".bcc-select-option-list li.selected") && document.querySelector(".bcc-select-option-list li.selected").innerText.trim() == "含AI生成内容"))) {
-    await openClaim(); await clickVis("含AI生成内容", ".bcc-select-option-list"); await S(600);
+  for (let i = 0; i < 3; i++) {   // retry: the first open sometimes closes again before the click lands
+    if (await g.evaluate(() => document.querySelector('input[placeholder="请选择符合您视频内容的创作声明"]').closest(".bcc-select").querySelector("li.selected")?.innerText.trim() == "含AI生成内容")) break;
+    await openClaim(); await clickVis("含AI生成内容", "[data-ats-claim]"); await S(800);
   }
-  if (!(await g.evaluate(() => !!document.querySelector(".auth-content .option-text-selected")))) {
-    await openClaim(); await clickVis("内容为自制：未经作者允许，禁止转载", ".bcc-select-option-list"); await S(600);
+  if (!(await g.evaluate(() => !!document.querySelector('input[placeholder="请选择符合您视频内容的创作声明"]').closest(".bcc-select").querySelector(".auth-content .option-text-selected")))) {
+    await openClaim(); await clickVis("内容为自制：未经作者允许，禁止转载", "[data-ats-claim]"); await S(600);
   }
   if (await claimOpen()) { await g.keyboard.press("Escape"); await S(400); }
 
-  await open(".video-human-type .select-controller");
-  await clickVis(m.zone, ".video-human-type");
+  for (let i = 0; i < 3; i++) {
+    if ((await g.$eval(".video-human-type .select-controller", (x) => x.innerText.trim())) == m.zone) break;
+    await open(".video-human-type .select-controller");
+    await clickVis(m.zone, ".video-human-type");
+    await S(800);
+  }
   await S(1500);   // changing 分区 resets the auto tags, so tags come after it
 
   // clear the tag box (B站 pre-fills tags from the file name / 分区)
@@ -168,8 +178,11 @@ function bili(md, section) {
 
   // CC subtitles: the dialog opens a native file chooser, language defaults to 中文
   if (!(await g.evaluate(() => /已上传【中文】字幕/.test(document.body.innerText)))) {
-    await clickVis("上传字幕"); await S(1200);
-    await g.evaluate(() => { const e = [...document.querySelectorAll("*")].filter((x) => x.offsetParent && x.childElementCount <= 2 && x.innerText?.trim() == "上传文件").pop(); e.setAttribute("data-ats-up", "1"); });
+    await g.evaluate(() => { const e = [...document.querySelectorAll("button")].find((x) => x.innerText.trim() == "上传字幕" && x.getBoundingClientRect().width > 0); e.setAttribute("data-ats-sb", "1"); e.scrollIntoView({ block: "center" }); });
+    await S(400);
+    { const bx = await (await g.$("[data-ats-sb]")).boundingBox(); await g.mouse.click(bx.x + bx.width / 2, bx.y + bx.height / 2); }
+    await g.waitForFunction(() => [...document.querySelectorAll("*")].some((x) => x.getBoundingClientRect().width > 0 && x.childElementCount <= 2 && x.innerText?.trim() == "上传文件"), { timeout: 10000 });
+    await g.evaluate(() => { const e = [...document.querySelectorAll("*")].filter((x) => x.getBoundingClientRect().width > 0 && x.childElementCount <= 2 && x.innerText?.trim() == "上传文件").pop(); e.setAttribute("data-ats-up", "1"); });
     const ub = await (await g.$("[data-ats-up]")).boundingBox();
     const [fc] = await Promise.all([g.waitForFileChooser({ timeout: 10000 }), g.mouse.click(ub.x + ub.width / 2, ub.y + ub.height / 2)]);
     await fc.accept([`${dir}/${key}.srt`]); await S(2500);
@@ -187,7 +200,7 @@ function bili(md, section) {
     upload: document.querySelector(".file-list-v2-container, [class*=file-item]")?.innerText.replace(/\n+/g, " "),
     cover: !!document.querySelector(".cover-main .cover-img"),
     title: document.querySelector('input[placeholder="请输入稿件标题"]').value,
-    claim: document.querySelector(".bcc-select-option-list li.selected")?.innerText.trim(),
+    claim: document.querySelector('input[placeholder="请选择符合您视频内容的创作声明"]').closest(".bcc-select").querySelector("li.selected")?.innerText.trim(),
     zone: document.querySelector(".video-human-type .select-controller").innerText.trim(),
     tags: [...document.querySelectorAll(".tag-pre-wrp .label-item-v2-content")].map((e) => e.innerText),
     intro: document.querySelector(".ql-editor").innerText,
@@ -195,12 +208,39 @@ function bili(md, section) {
   }));
   got.watermark = (await box("开启"))[1];
   got.recreate = (await box("允许二创"))[1];
-  got.ownWork = await g.evaluate(() => !!document.querySelector(".auth-content .option-text-selected"));
+  got.ownWork = await g.evaluate(() => !!document.querySelector('input[placeholder="请选择符合您视频内容的创作声明"]').closest(".bcc-select").querySelector(".auth-content .option-text-selected"));
   const want = [...m.tags, ...(m.topic ? [m.topic] : [])].sort().join();
   const ok = got.cover && got.title == m.title && got.claim == "含AI生成内容" && got.ownWork && got.zone == m.zone && got.tags.slice().sort().join() == want
     && got.srt && got.watermark && !got.recreate && got.intro.replace(/\s+/g, "") == m.intro.join("").replace(/\s+/g, "");
   console.log(JSON.stringify(got));
-  if (!ok) { console.log("CHECK FAILED, draft not saved; page left open, rerun reuses it"); b.disconnect(); process.exit(1); }
+  if (!ok) { console.log("CHECK FAILED, nothing saved; page left open, rerun reuses it"); b.disconnect(); process.exit(1); }
+  if (when) {
+    const [d, hm] = when.split(" "); const [hh, mm] = hm.split(":");
+    const el = async (sel) => { const e = await g.$(sel); await e.evaluate((x) => x.scrollIntoView({ block: "center" })); await S(300); const bx = await e.boundingBox(); await g.mouse.click(bx.x + bx.width / 2, bx.y + bx.height / 2); await S(900); };
+    if (!(await g.$(".time-container .switch-container-active"))) await el(".time-container .switch-container");
+    // date: the picker shows one month; step forward with its next arrow until the title matches
+    await el(".date-picker-date");
+    const [Y, M, D] = d.split("-").map(Number);
+    for (let i = 0; i < 3; i++) {
+      const t = await g.$eval(".date-picker-nav-title", (x) => x.innerText);
+      if (t == `${Y}年${M}月`) break;
+      await g.evaluate(() => { const n = document.querySelector(".date-picker-nav-wrp"); [...n.querySelectorAll("*")].filter((x) => x.offsetParent && !x.children.length && x.tagName != "P").pop()?.click(); });
+      await S(600);
+    }
+    await g.evaluate((D) => { const e = [...document.querySelectorAll(".date-picker-container .date-item, .date-picker-container .date-item-selected")].find((x) => x.innerText.trim() == String(D)); e.setAttribute("data-ats-d", "1"); }, D);
+    await el("[data-ats-d]");
+    // time: two columns, hours 00-23 and minutes in 5-minute steps
+    await el(".date-picker-timer");
+    for (const [col, v] of [[0, hh], [1, mm]]) {
+      await g.evaluate((col, v) => { const w = document.querySelectorAll(".time-picker-panel-select-wrp")[col]; const e = [...w.children].find((x) => x.innerText.trim() == v); e.scrollIntoView({ block: "center" }); e.setAttribute("data-ats-t", String(col)); }, col, v);
+      await el(`[data-ats-t="${col}"]`);
+    }
+    await g.keyboard.press("Escape"); await S(500);
+    const shown = await g.evaluate(() => [...document.querySelectorAll(".date-picker-date .date-show, .date-picker-timer .date-show")].map((x) => x.innerText.trim()).join(" "));
+    console.log(shown == when ? "READY " + key + " " + shown + " (form filled; click 立即投稿 to schedule)" : "TIME MISMATCH " + shown + " want " + when);
+    b.disconnect();
+    return;
+  }
   await clickText("存草稿");
   await S(4000);
   console.log(g.url().includes("draft") ? "SAVED " + key : "SAVE UNCLEAR " + g.url());
