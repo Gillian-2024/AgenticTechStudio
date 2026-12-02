@@ -3,11 +3,14 @@
 # In the video it shows for the first and last 3 s (fading 0.3 s), top-left of the text
 # safe box (x 60, y 214); on the cover it sits centred above the title.
 #
-# Usage: series_badge.sh <in.mp4> <out.mp4> <cover.png> <tag> <subject> [cover_y=150]
+# Usage: series_badge.sh <in.mp4> <out.mp4> <cover.png> <tag> <subject> [cover_y=150] [tail=1]
+#   tail=0 skips the end badge, for episodes whose last shot already has a title in that corner
+#   (S01 guide: the route map title「第一季 · 八站路线」sat under it). Always look at the last
+#   3 s after stamping.
 #   e.g. series_badge.sh s01-e03.mp4 out.mp4 cover.png "第一季 · 第3集" 计算机网络
 # The cover with badge is written next to out.mp4 as <name>-cover.png and embedded.
 set -e
-IN=$1 OUT=$2 COV=$3 TAG=$4 SUBJ=$5 CY=${6:-150}
+IN=$1 OUT=$2 COV=$3 TAG=$4 SUBJ=$5 CY=${6:-150} TAIL=${7:-1}
 NP=$HOME/.cache/ats-tools/node_modules
 T=$(mktemp -d /tmp/badge.XXXXXX)
 cat > "$T/b.html" <<EOF
@@ -22,7 +25,7 @@ const p=require('puppeteer-core');(async()=>{const b=await p.launch({executableP
 EOF
 NODE_PATH=$NP node "$T/s.js" "$T/b.html" "$T/badge.png"
 D=$(ffprobe -v error -show_entries format=duration -of csv=p=0 "$IN")
-E0=$(awk -v d="$D" 'BEGIN{printf "%.2f", d-3}')
+if [ "$TAIL" = 0 ]; then E0=$(awk -v d="$D" 'BEGIN{printf "%.2f", d+10}'); else E0=$(awk -v d="$D" 'BEGIN{printf "%.2f", d-3}'); fi
 CV="${OUT%.mp4}-cover.png"
 ffmpeg -loglevel error -y -i "$COV" -i "$T/badge.png" -filter_complex "[1]scale=iw*1.2:-1[b];[0][b]overlay=(W-w)/2:$CY" "$CV"
 ffmpeg -loglevel error -y -i "$IN" -loop 1 -i "$T/badge.png" -loop 1 -i "$T/badge.png" -i "$CV" -filter_complex \
