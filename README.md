@@ -128,7 +128,7 @@ flowchart TB
 | 配乐 | 每季一套免版税曲子（主题曲 + 讲解铺底），人声出来时音乐自动压低 | `music.json`、配乐版 MP4 | `scripts/music_probe.py`、`scripts/build_bgm.py`、`scripts/mix_bgm.sh`；曲子来源见 [assets/music/LICENSES.md](assets/music/LICENSES.md) |
 | 导出 | 逐帧截图 + ffmpeg 合成，嵌入竖版封面；另出 16:9 和 4:3 横版封面（`scripts/cover_wide.js`），整条音轨固定增益到 -16 LUFS | MP4 | `scripts/render_frames.js`、`scripts/export_mp4.sh` |
 | 导览 / 总结 | 每季首尾各一集；总结用正片原画面闪回 | `guide.md`、`recap.md` | `scripts/grab_frames.js`（从正片页面截片段） |
-| 发布 | 四个平台的个人号没有官方上传接口，出发布包后人工发 | `publish.md`（四平台标题、简介、标签）+ 成片 + 封面 | `scripts/publish_pack.py` |
+| 发布 | 个人号没有官方上传接口：B 站用浏览器自动化填表存草稿，人确认后定时发；标签和话题按「先相关、再热度」挑，匹配的平台活动一并参加 | `publish.md`（四平台标题、简介、标签、话题、活动）+ 成片 + 三比例封面 | `scripts/publish_bili.js`、`scripts/publish_pack.py`、[标签和活动规则](docs/publish-tags.md) |
 
 ## 做了什么
 
@@ -138,7 +138,7 @@ flowchart TB
 | 11-26 | 样片 01 迭代到 v3；沉淀讲解、配音节拍、角色骨架三个 skill 和验收脚本 |
 | 11-30 | 样片 01 定稿（钩子、气口、音效、封面）；改为课程先行：132 个知识点、MGA 全量抽样对照、13 季课程地图；第一季 8 集剧本过事实复核和小白测试；新增 `hook-pacing`、`fact-gate` 两个 skill；参照传统动画分工和 CTW 模式定义五个角色 Agent，第一季 8 集并行开工做动画；人审接入任务清单；改为只出竖屏；第二季「程序设计」大纲完成（[知识点](research/curriculum-topics.md)、[抽样](research/mga-sampling.md)、[对照表](research/mga-topic-coverage.md)） |
 | 12-01 | 样片 01 竖屏版定稿：字幕去标点并按语音分卡，画面居中、地板不再随镜头上下浮动，修掉镜头切换时的抖动；新增逐帧排版检查脚本 `frame_audit.js`；四个平台的个人号都没有官方发布接口，改为每集出发布包（`publish_pack.py`：成片、封面、四平台文案），人手动发；第一季 8 集 + 番外竖屏动画全部出片：9 集并行，中途发现整季构图偏小，改为「静帧先行 + 主会话先抽帧把关再进修复轮」后统一返工；导出改为固定增益加限幅；参考 [代码 MV 制作 SOP](references/code-mv-sop.md)；新增音乐音效师 Agent，第一季配上统一的背景音乐（主题曲 + 讲解铺底，Pixabay 免版税）；每季新增导览和总结两集（先给地图、后做复习），第一季这两集开始制作 |
-| 12-02 | 封面交付改为三种比例：竖版 9:16 加横版 16:9、4:3（B 站投稿两种都必填），新增 `cover_wide.js`，第一季 11 集补齐；总结集去掉页面里自画的季角标（和 `series_badge.sh` 叠在一起）；B 站投稿开始半自动：浏览器自动化填表、存草稿，人确认后定时发 |
+| 12-02 | 封面交付改为三种比例：竖版 9:16 加横版 16:9、4:3（B 站投稿两种都必填），新增 `cover_wide.js`，第一季 11 集补齐；总结集去掉页面里自画的季角标（和 `series_badge.sh` 叠在一起）；B 站投稿开始半自动：`publish_bili.js` 填表存草稿（重跑复用已上传的页面，不重复上传），第一季 11 条已进草稿箱；标签改为先相关、再按 B 站热度挑，平台活动一并参加（`docs/publish-tags.md`） |
 
 ## 想自己做一遍，可以怎么做
 
@@ -163,7 +163,7 @@ flowchart TB
 README.md            项目说明（本文件）
 curriculum/          课程地图与各季大纲
 decisions/           关键决策记录（ADR）
-docs/                流程说明（人工审核任务、封面规则）
+docs/                流程说明（人工审核任务、封面规则、标签和活动）
 research/            调研结论与动画质量规范
 scripts/             筛选、配音时间线、渲染、验收脚本
 assets/              可复用角色（mouse-rig、第一季素材包）、配音节拍工具、背景音乐许可记录（音频文件不入库）
