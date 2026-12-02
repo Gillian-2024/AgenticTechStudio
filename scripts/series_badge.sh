@@ -7,6 +7,8 @@
 #   tail=0 skips the end badge, for episodes whose last shot already has a title in that corner
 #   (S01 guide: the route map title「第一季 · 八站路线」sat under it). Always look at the last
 #   3 s after stamping.
+#   The page itself must not draw its own season badge: this script is the only source (S01 recap
+#   had one in index.html at the same spot and the two stacked).
 #   e.g. series_badge.sh s01-e03.mp4 out.mp4 cover.png "第一季 · 第3集" 计算机网络
 # The cover with badge is written next to out.mp4 as <name>-cover.png and embedded.
 set -e

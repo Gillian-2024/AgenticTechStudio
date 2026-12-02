@@ -50,8 +50,6 @@ function render(t){
    g.style.transform='scale('+(.6+.4*Math.min(1.02,eback(u))).toFixed(3)+')';});
   const out=c01((t-T.s21)/.3);grid.style.opacity=(1-out).toFixed(3);
   $('ghead').style.opacity=c01((t-gt0)/.3).toFixed(3);}
- // badge (series tag)
- vis($('badge'),t<T.s2||t>=T.s21+.3);
  poseBit(t);
  // subtitles
  let line='';for(const s of TIMELINE.shots)for(const q of (s.subs||[]))if(t>=q.t0&&t<q.t1)line=q.text;

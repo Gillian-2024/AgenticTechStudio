@@ -9,7 +9,6 @@
  <div id="quiz" class="abs" hidden><div id="qtext"></div><div id="qmark"><b>?</b></div><div class="qd" style="left:255px"></div><div class="qd" style="left:405px"></div><div class="qd" style="left:555px"></div></div>
  <div id="grid" class="abs" hidden><div id="ghead"><b>第一季 · 知识卡</b><i>截图保存</i></div></div>
  <div id="fg" class="abs"></div>
- <div id="badge" hidden>第一季 · 总结</div>
  <div id="sub" hidden></div>
  <div id="bar"></div>
 </div>
