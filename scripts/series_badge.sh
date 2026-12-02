@@ -34,4 +34,6 @@ ffmpeg -loglevel error -y -i "$IN" -loop 1 -i "$T/badge.png" -loop 1 -i "$T/badg
  "[1]format=rgba,fade=t=in:st=0:d=0.3:alpha=1,fade=t=out:st=2.7:d=0.3:alpha=1[a];[2]format=rgba,fade=t=in:st=$E0:d=0.3:alpha=1[z];[0:v:0][a]overlay=60:214:shortest=1:enable='lt(t,3)'[v1];[v1][z]overlay=60:214:shortest=1:enable='gte(t,$E0)'[v]" \
  -map "[v]" -map 0:a -map 3 -c:v:0 libx264 -pix_fmt yuv420p -crf 18 -c:a copy -c:v:1 png -disposition:v:1 attached_pic -t "$D" "$OUT"
 rm -rf "$T"
+# explicit AI label (GB 45438-2025 §5.4) goes on every finished episode
+sh "$(dirname "$0")/ai_label.sh" "$OUT" "$OUT.ai.mp4" >/dev/null && mv "$OUT.ai.mp4" "$OUT"
 echo "$OUT"
