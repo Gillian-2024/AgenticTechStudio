@@ -1,0 +1,1165 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>S02E03 如果……就…… 竖屏</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+html,body{width:100%;height:100%;background:#2a2238;overflow:hidden;font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif}
+#stage{position:absolute;left:0;top:0;width:1080px;height:1920px;transform-origin:0 0;overflow:hidden;background:#f6ead2;font-variant-numeric:tabular-nums}
+.abs{position:absolute;left:0;top:0}
+#world,#txt{width:0;height:0;transform-origin:0 0}
+#wall{position:absolute;left:-4000px;top:-2000px;width:12000px;height:3250px;background:
+ repeating-linear-gradient(90deg,rgba(160,120,70,.07) 0 4px,rgba(160,120,70,0) 4px 180px),
+ linear-gradient(180deg,#f9efd9 0%,#f6ead2 60%,#f1e2c4 100%)}
+#wains{position:absolute;left:-4000px;top:1090px;width:12000px;height:170px;background:#e6cfa6;border-top:8px solid #d4b987}
+#floor{position:absolute;left:-4000px;top:1250px;width:12000px;height:4000px;background:
+ repeating-linear-gradient(90deg,rgba(120,80,40,.10) 0 6px,rgba(120,80,40,0) 6px 210px),
+ linear-gradient(180deg,#d9a86c 0%,#c9955a 40%,#b98449 100%);border-top:10px solid #c08a52}
+.gline{position:absolute;height:6px;border-radius:3px;background:rgba(140,95,50,.35)}
+/* 背景货架 */
+.shelf{position:absolute;left:0;top:0;height:22px;border-radius:6px;background:#b98a55;box-shadow:0 8px 0 rgba(120,80,40,.18)}
+.shelf i{position:absolute;top:22px;width:16px;height:60px;background:#a87a48}
+.mote{position:absolute;left:0;top:0;width:12px;height:12px;border-radius:50%;background:#fff6dc}
+.prop{position:absolute;left:0;top:0}
+.crate{position:absolute;left:0;top:0;width:150px;height:110px;border-radius:10px;background:#c9955a;border:6px solid #8f6234}
+.crate:before{content:"";position:absolute;left:0;top:44px;width:100%;height:6px;background:#8f6234}
+.sack{position:absolute;left:0;top:0;width:120px;height:130px;border-radius:52px 52px 26px 26px;background:#e2d3b0;border:6px solid #a8916a}
+.sack:after{content:"";position:absolute;left:36px;top:-14px;width:48px;height:24px;border-radius:10px;background:#a8916a}
+.jar{position:absolute;left:0;top:0;width:84px;height:104px;border-radius:16px 16px 26px 26px;background:#dcebf2;border:6px solid #7f9aa8}
+.jar:before{content:"";position:absolute;left:-6px;top:-18px;width:84px;height:20px;border-radius:8px;background:#7f9aa8}
+/* 指令卡 */
+.card{position:absolute;left:0;top:0;width:150px;height:196px;border-radius:16px;background:#fffaf0;border:5px solid #3b2a5e;box-shadow:0 8px 0 rgba(59,42,94,.16)}
+.card:after{content:"";position:absolute;left:14px;top:14px;width:26px;height:8px;border-radius:4px;background:#b9a8e0}
+.deck{position:absolute;left:0;top:0;width:0;height:0}
+.stand{position:absolute;left:-92px;top:-26px;width:184px;height:26px;border-radius:8px 8px 4px 4px;background:#8f6234;border:5px solid #3b2a5e}
+.sign{position:absolute;left:-56px;top:-322px;width:112px;height:84px;border-radius:16px;border:6px solid #3b2a5e;display:flex;align-items:center;justify-content:center;font-size:52px;font-weight:900;color:#fffaf0}
+.sign:after{content:"";position:absolute;left:50%;top:78px;width:12px;height:40px;margin-left:-6px;background:#3b2a5e}
+.ctext{position:absolute;left:0;top:0;width:150px;text-align:center;font-size:30px;font-weight:900;color:#7a4fd6;line-height:1.2;white-space:nowrap}
+/* 青蛙 */
+#frog{position:absolute;left:0;top:0;overflow:visible}
+.podium{position:absolute;left:-96px;top:-56px;width:192px;height:56px;border-radius:10px 10px 4px 4px;background:#a87a48;border:6px solid #3b2a5e}
+/* 比特 */
+#bit{position:absolute;left:0;top:0;overflow:visible}
+.shadow{position:absolute;left:0;top:0;width:190px;height:26px;margin:-13px 0 0 -95px;border-radius:50%;background:rgba(122,84,46,.26)}
+/* 蓝签盒子 */
+.box{position:absolute;left:0;top:0;width:260px;height:200px;border-radius:14px;background:#cfcbd6;border:6px solid #3b2a5e}
+.box:before{content:"";position:absolute;left:-6px;top:-6px;width:260px;height:26px;border-radius:12px 12px 0 0;background:#b7b2c0;border-bottom:6px solid #3b2a5e}
+.tag{position:absolute;left:34px;top:44px;width:180px;height:60px;border-radius:12px;background:#3d7bd9;border:5px solid #3b2a5e;display:flex;align-items:center;justify-content:center;font-size:38px;font-weight:900;color:#fffaf0;font-family:"SF Mono",Menlo,monospace}
+.slice{position:absolute;left:0;top:0;width:96px;height:78px;border-radius:20px 20px 10px 10px;background:#f0c98a;border:5px solid #b98449}
+.slice:after{content:"";position:absolute;left:14px;top:12px;width:56px;height:14px;border-radius:8px;background:#fbe6bd}
+/* 紫色卡特写 */
+#bigcard{position:absolute;left:0;top:0;width:700px;height:380px;border-radius:26px;background:#fffaf0;border:8px solid #3b2a5e;box-shadow:0 14px 0 rgba(59,42,94,.16)}
+.mono{font-family:"SF Mono",Menlo,Consolas,monospace}
+#expr,#sexpr{position:absolute;left:0;top:0;width:700px;text-align:center;font-size:104px;font-weight:900;color:#7a4fd6;white-space:nowrap}
+#ask{position:absolute;left:0;top:0;width:700px;text-align:center;font-size:44px;font-weight:800;color:#3b2a5e;white-space:nowrap}
+.stamp{position:absolute;left:0;top:0;width:132px;height:132px;border-radius:26px;border:7px solid #3b2a5e;display:flex;align-items:center;justify-content:center;font-size:78px;font-weight:900;color:#fffaf0}
+/* 代码卡 */
+#code{position:absolute;left:0;top:0;width:760px;height:440px;border-radius:24px;background:#fffaf0;border:8px solid #3b2a5e;box-shadow:0 14px 0 rgba(59,42,94,.16)}
+.cl{position:absolute;left:44px;white-space:pre;font-size:28px;font-weight:800;color:#7a4fd6;line-height:58px}
+#out{position:absolute;left:0;top:0;width:700px;text-align:center;font-size:46px;font-weight:900;color:#3b2a5e;white-space:nowrap}
+/* 手机 */
+#phone{position:absolute;left:0;top:0;width:440px;height:820px;border-radius:54px;background:#2f2940;border:8px solid #3b2a5e}
+#pscr{position:absolute;left:20px;top:20px;width:384px;height:764px;border-radius:36px;background:#fdf6ea;overflow:hidden}
+#pscr .hd{position:absolute;left:0;top:60px;width:100%;text-align:center;font-size:46px;font-weight:900;color:#3b2a5e}
+#pscr .fld{position:absolute;left:32px;width:320px;height:74px;border-radius:16px;background:#fffaf0;border:5px solid #e4d9c6}
+#pscr .fld b{position:absolute;left:20px;top:14px;font-size:32px;font-weight:800;color:#3b2a5e;letter-spacing:4px}
+#pscr .btn{position:absolute;left:32px;top:400px;width:320px;height:84px;border-radius:22px;background:#3f9a5f;display:flex;align-items:center;justify-content:center;font-size:40px;font-weight:900;color:#fffaf0}
+#pscr .err{position:absolute;left:0;top:530px;width:100%;text-align:center;font-size:48px;font-weight:900;color:#d6453d;white-space:nowrap}
+#finger{position:absolute;left:0;top:0;width:110px;height:150px}
+#finger:before{content:"";position:absolute;left:30px;top:0;width:50px;height:120px;border-radius:26px;background:#f6d2b8;border:6px solid #3b2a5e}
+#finger:after{content:"";position:absolute;left:8px;top:96px;width:94px;height:54px;border-radius:24px;background:#f6d2b8;border:6px solid #3b2a5e}
+#link{position:absolute;left:0;top:0;width:1080px;height:1920px}
+#slices{position:absolute;left:0;top:0;width:0;height:0}
+#divider{position:absolute;left:540px;top:0;width:10px;height:1920px;background:#3b2a5e}
+/* 三明治（做成后摆在绿旗那叠上） */
+.sand{position:absolute;left:0;top:0;width:150px;height:96px}
+.sand:before{content:"";position:absolute;left:0;top:0;width:150px;height:34px;border-radius:18px 18px 6px 6px;background:#f0c98a;border:5px solid #b98449}
+.sand:after{content:"";position:absolute;left:0;top:60px;width:150px;height:34px;border-radius:6px 6px 18px 18px;background:#f0c98a;border:5px solid #b98449}
+.sand i{position:absolute;left:6px;top:34px;width:138px;height:26px;background:#6fbf73;border:4px solid #3b2a5e}
+.sand b{position:absolute;left:12px;top:41px;width:126px;height:12px;background:#e5708f}
+.tick{position:absolute;left:0;top:0;width:46px;height:46px;border-radius:50%;background:#3f9a5f;border:4px solid #3b2a5e;display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:900;color:#fffaf0}
+.pile{position:absolute;left:0;top:0;width:140px;height:38px;border-radius:10px;background:#fffaf0;border:5px solid #3b2a5e}
+/* HUD */
+#sub{position:absolute;left:475px;bottom:480px;width:max-content;max-width:820px;padding:14px 30px;border-radius:22px;background:rgba(47,36,66,.86);color:#fdf3e1;font-size:44px;line-height:1.35;text-align:center;white-space:nowrap}
+#bar{position:absolute;left:0;bottom:0;height:8px;background:#7a4fd6}
+#flash{width:1080px;height:1920px;background:#fffaf0;pointer-events:none}
+</style>
+
+</head>
+<body>
+<div id="stage">
+ <div id="world" class="abs">
+  <div id="wall"></div>
+  <div id="wains"></div>
+  <div id="shelfs"></div>
+  <div id="floor"></div>
+  <div id="glines"></div>
+  <div id="props"></div>
+  <div id="motes"></div>
+  <div id="frogwrap"></div>
+  <div id="bitwrap"></div>
+  <!-- 卡片叠在比特之上：比特站在卡叠旁时，尾巴和耳朵不再盖住卡和卡上的字 -->
+  <div id="decks"></div>
+  <div id="sand" class="sand" hidden><i></i><b></b></div>
+  <div id="stack"></div>
+  <div id="ticks"></div>
+  <div id="over">
+   <div id="bigScene" class="abs" hidden>
+    <div id="bigslot" class="abs"><div class="stand" style="left:448px;top:1224px"></div></div>
+    <div id="bigwrap" class="abs">
+     <div id="bigcard"></div>
+     <div id="expr" class="mono"></div>
+     <div id="ask"></div>
+    </div>
+    <div id="stampY" class="stamp" style="background:#3f9a5f">是</div>
+    <div id="stampN" class="stamp" style="background:#9a95a6">否</div>
+   </div>
+   <div id="shelfScene" class="abs" hidden>
+    <div id="sbox" class="box"><div id="stag" class="tag">bread</div><div id="slices"></div></div>
+    <div id="sexpr" class="mono"></div>
+    <div id="sstamp" class="stamp" style="background:#9a95a6"></div>
+   </div>
+   <div id="codeScene" class="abs" hidden>
+    <div id="code"></div>
+    <div id="clines"></div>
+    <div id="out"></div>
+   </div>
+   <div id="phoneScene" class="abs" hidden>
+    <div id="phone"><div id="pscr">
+      <div class="hd">登录</div>
+      <div class="fld" style="top:200px"><b>user01</b></div>
+      <div class="fld" style="top:300px"><b>••••••</b></div>
+      <div class="btn">登录</div>
+      <div class="err">密码错误</div>
+    </div></div>
+    <div id="finger"></div>
+   </div>
+   <div id="splitBar" class="abs" hidden><div id="divider"></div><svg id="link" viewBox="0 0 1080 1920"></svg></div>
+   <div id="hand" class="abs"></div>
+  </div>
+ </div>
+ <div id="hud" class="abs" style="width:1080px;height:1920px">
+  <div id="sub" hidden></div>
+  <div id="bar"></div>
+ </div>
+ <div id="flash" class="abs" hidden></div>
+</div>
+<script>
+// Voice beats: find when a word is spoken in timeline.json, so actions land on it.
+//
+// Usage in an animation page (after embedding TIMELINE = <timeline.json>):
+//   const beats = VoiceBeats(TIMELINE);
+//   beats.at(9, "6")          -> time the first "6" is spoken in shot 9
+//   beats.at(9, "5", 0)       -> nth occurrence (0-based)
+//   beats.all(9, ["6","5","4"]) -> [t6, t5, t4], each searched after the previous
+//   beats.progress(t, a, b)   -> 0..1 between two beat times, clamped
+//
+// Matching is on the concatenated spoken characters, so multi-character phrases
+// ("跳过", "停在") work even though edge-tts reports Chinese one character at a time.
+(function (global) {
+  function VoiceBeats(timeline) {
+    const shots = {};
+    for (const s of timeline.shots) shots[s.shot] = s;
+
+    function find(shotNo, phrase, fromT) {
+      const s = shots[shotNo];
+      if (!s || !s.words || !s.words.length) throw new Error("no words for shot " + shotNo);
+      const ws = s.words.filter((w) => w.t >= (fromT ?? -Infinity));
+      const text = ws.map((w) => w.text).join("");
+      // Map character index in the joined string back to the word that holds it.
+      const owner = [];
+      ws.forEach((w, i) => { for (let k = 0; k < w.text.length; k++) owner.push(i); });
+      const idx = text.indexOf(phrase);
+      if (idx < 0) throw new Error(`"${phrase}" not spoken in shot ${shotNo}`);
+      return ws[owner[idx]].t;
+    }
+
+    return {
+      at(shotNo, phrase, nth = 0) {
+        let t = -Infinity;
+        for (let i = 0; i <= nth; i++) t = find(shotNo, phrase, i === 0 ? undefined : t + 1e-3);
+        return t;
+      },
+      all(shotNo, phrases) {
+        let t;
+        return phrases.map((p) => (t = find(shotNo, p, t === undefined ? undefined : t + 1e-3)));
+      },
+      progress(t, a, b) {
+        return b <= a ? (t >= b ? 1 : 0) : Math.min(1, Math.max(0, (t - a) / (b - a)));
+      },
+    };
+  }
+  global.VoiceBeats = VoiceBeats;
+})(typeof window !== "undefined" ? window : globalThis);
+
+</script>
+<script>
+/* MouseRig — reusable, parameterized mouse character for code-rendered explainer videos.
+ * Extracted from samples/01-insertion-sort/v2. Plain browser JS, no deps, global `MouseRig`.
+ * Everything is a pure function of its inputs: no Date.now, no Math.random, no state between calls.
+ *
+ * Usage:
+ *   host.innerHTML = MouseRig.svg('m1', {body:'#c7bfd6', scale:1});
+ *   const el = document.getElementById('m1');
+ *   MouseRig.pose(el, MouseRig.compose(base, MouseRig.jumpOver(u,{from:0,to:-190}), MouseRig.idleBreath(t,7)));
+ * Coordinates: origin = point between the feet on the floor; y negative = up. Units = px at scale 1.
+ */
+(function (G) {
+  'use strict';
+  const INK = '#3b2a5e';
+  const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+  const c01 = (x) => clamp(x, 0, 1);
+  const lerp = (a, b, k) => a + (b - a) * k;
+  const eio = (x) => { x = c01(x); return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; };
+  const eo = (x) => { x = c01(x); return 1 - Math.pow(1 - x, 3); };
+  const ei = (x) => { x = c01(x); return x * x * x; };
+  const bump = (x) => (x <= 0 || x >= 1 ? 0 : Math.sin(Math.PI * x)); // 0→1→0
+  const seg = (u, a, b) => c01((u - a) / (b - a));
+  // seeded hash → [0,1)
+  function hash(n) { let x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); }
+
+  const SIGN_STYLE = {
+    idle: { fill: '#fffaf0', stroke: INK },
+    active: { fill: '#ffe2cc', stroke: '#ff7a2f' },
+    sorted: { fill: '#d7f0d9', stroke: '#3f9a5f' },
+  };
+
+  const DEFAULT = {
+    x: 0, y: 0, squash: 0, lean: 0, headTilt: 0, headTurn: 0,
+    eyes: 'open', blink: 0, mouth: 'smile', chestPuff: 0,
+    signText: '', signState: 'idle', signTilt: 0, signLagX: 0, signLagY: 0, signRaise: 1, signFlip: 1,
+    tailPhase: 0,
+  };
+  const STRING_KEYS = { eyes: 1, mouth: 1, signText: 1, signState: 1 };
+  // channels combined by multiplication rather than addition
+  const MUL_KEYS = { signRaise: 1, signFlip: 1 };
+
+  /* ---------------- markup ---------------- */
+  function svg(id, opts) {
+    const o = Object.assign({ body: '#c7bfd6', ear: '#f5b3c3', belly: '#fff4e4', feet: '#e9a5b8', tail: '#e69aae',
+      stick: '#9a6a3a', ink: INK, scale: 1, sign: true }, opts || {});
+    const s = o.scale, k = o.ink, c = o.body;
+    return '<svg id="' + id + '" class="mouse-rig" data-rig="mouse" width="' + 320 * s + '" height="' + 480 * s +
+      '" viewBox="-160 -440 320 480" style="overflow:visible;position:absolute;left:0;top:0" data-scale="' + s + '">' +
+      '<g data-part="body">' +
+      '<g data-part="tail"><path d="M-52 -36 C-110 -26 -120 -96 -152 -84" stroke="' + o.tail + '" stroke-width="9" fill="none" stroke-linecap="round"/></g>' +
+      '<ellipse cx="-28" cy="-6" rx="20" ry="9" fill="' + o.feet + '" stroke="' + k + '" stroke-width="4"/>' +
+      '<ellipse cx="28" cy="-6" rx="20" ry="9" fill="' + o.feet + '" stroke="' + k + '" stroke-width="4"/>' +
+      '<g data-part="chest"><ellipse cx="0" cy="-62" rx="66" ry="56" fill="' + c + '" stroke="' + k + '" stroke-width="5"/>' +
+      '<ellipse cx="0" cy="-52" rx="40" ry="32" fill="' + o.belly + '" opacity=".65"/></g>' +
+      (o.sign ? '<g data-part="arm"><rect x="-5" y="-176" width="10" height="176" rx="5" fill="' + o.stick + '"/>' +
+        '<g data-part="sign" transform="translate(0,-222)"><rect data-part="signRect" x="-64" y="-54" width="128" height="108" rx="18" fill="#fffaf0" stroke="' + k + '" stroke-width="6"/>' +
+        '<text data-part="signText" x="0" y="25" text-anchor="middle" font-size="74" font-weight="900" fill="' + k + '" style="font-variant-numeric:tabular-nums;font-family:inherit"></text></g></g>' : '') +
+      '<g data-part="head">' +
+      '<g data-part="ears"><circle cx="-46" cy="-40" r="30" fill="' + c + '" stroke="' + k + '" stroke-width="5"/><circle cx="-46" cy="-40" r="15" fill="' + o.ear + '"/>' +
+      '<circle cx="46" cy="-40" r="30" fill="' + c + '" stroke="' + k + '" stroke-width="5"/><circle cx="46" cy="-40" r="15" fill="' + o.ear + '"/></g>' +
+      '<ellipse cx="0" cy="0" rx="56" ry="47" fill="' + c + '" stroke="' + k + '" stroke-width="5"/>' +
+      '<g data-part="face">' +
+      '<g data-part="eyes">' +
+      '<g data-eye="open"><circle cx="-20" cy="-6" r="8" fill="' + k + '"/><circle cx="20" cy="-6" r="8" fill="' + k + '"/><circle cx="-17" cy="-9" r="2.6" fill="#fffaf0"/><circle cx="23" cy="-9" r="2.6" fill="#fffaf0"/></g>' +
+      '<g data-eye="wide"><circle cx="-20" cy="-7" r="11" fill="#fffaf0" stroke="' + k + '" stroke-width="3"/><circle cx="20" cy="-7" r="11" fill="#fffaf0" stroke="' + k + '" stroke-width="3"/><circle cx="-20" cy="-7" r="5" fill="' + k + '"/><circle cx="20" cy="-7" r="5" fill="' + k + '"/></g>' +
+      '<g data-eye="happy"><path d="M-30 -4 q10 -12 20 0 M10 -4 q10 -12 20 0" stroke="' + k + '" stroke-width="5" fill="none" stroke-linecap="round"/></g>' +
+      '<g data-eye="closed"><path d="M-29 -5 h18 M11 -5 h18" stroke="' + k + '" stroke-width="5" fill="none" stroke-linecap="round"/></g>' +
+      '</g>' +
+      '<circle cx="-34" cy="14" r="9" fill="#f08aa6" opacity=".45"/><circle cx="34" cy="14" r="9" fill="#f08aa6" opacity=".45"/>' +
+      '<circle cx="0" cy="12" r="8" fill="#e5708f"/>' +
+      '<g data-part="mouth">' +
+      '<path data-mouth="smile" d="M-9 24 q9 8 18 0" stroke="' + k + '" stroke-width="3.5" fill="none" stroke-linecap="round"/>' +
+      '<ellipse data-mouth="o" cx="0" cy="27" rx="6" ry="7" fill="' + k + '"/>' +
+      '<path data-mouth="flat" d="M-8 26 h16" stroke="' + k + '" stroke-width="3.5" fill="none" stroke-linecap="round"/>' +
+      '</g>' +
+      '<path d="M-24 14 l-34 -5 M-24 20 l-34 6 M24 14 l34 -5 M24 20 l34 6" stroke="' + k + '" stroke-width="3" stroke-linecap="round"/>' +
+      '</g></g>' +
+      '<circle data-part="hand" cx="0" cy="-78" r="11" fill="' + c + '" stroke="' + k + '" stroke-width="4"/>' +
+      '</g></svg>';
+  }
+
+  /* ---------------- pose application ---------------- */
+  function parts(el) {
+    if (el.__rigParts) return el.__rigParts; // DOM cache only; no animation state
+    const q = (n) => el.querySelector('[data-part="' + n + '"]');
+    const p = { body: q('body'), tail: q('tail'), chest: q('chest'), arm: q('arm'), sign: q('sign'), signRect: q('signRect'),
+      signText: q('signText'), head: q('head'), face: q('face'), eyes: q('eyes'), mouth: q('mouth'), hand: q('hand'),
+      eye: {}, mouthV: {} };
+    el.querySelectorAll('[data-eye]').forEach((g) => (p.eye[g.getAttribute('data-eye')] = g));
+    el.querySelectorAll('[data-mouth]').forEach((g) => (p.mouthV[g.getAttribute('data-mouth')] = g));
+    el.__rigParts = p;
+    return p;
+  }
+  const f = (n, d) => Number(n).toFixed(d == null ? 2 : d);
+
+  function pose(el, pIn) {
+    const p = Object.assign({}, DEFAULT, pIn || {});
+    const P = parts(el), s = Number(el.getAttribute('data-scale')) || 1;
+    // root placement: feet at (x,y) in parent pixels
+    el.style.transform = 'translate(' + f(p.x - 160 * s, 1) + 'px,' + f(-440 * s, 1) + 'px)';
+    // squash: + compress, − stretch; area-preserving-ish (sx = sy^-0.5), pivot at feet
+    const sq = clamp(p.squash, -1, 1), sy = 1 - 0.3 * sq, sx = Math.pow(sy, -0.5);
+    P.body.setAttribute('transform', 'translate(0,' + f(p.y, 1) + ') rotate(' + f(p.lean) + ') scale(' + f(sx, 3) + ',' + f(sy, 3) + ')');
+    // head: turn shifts face, tilt rotates, chest puff lifts it
+    const puff = c01(p.chestPuff), turn = clamp(p.headTurn, -1, 1);
+    P.head.setAttribute('transform', 'translate(' + f(turn * 7, 1) + ',' + f(-128 - puff * 10, 1) + ') rotate(' + f(p.headTilt - puff * 6) + ')');
+    P.face.setAttribute('transform', 'translate(' + f(turn * 7, 1) + ',0)');
+    P.chest.setAttribute('transform', 'translate(0,-62) scale(' + f(1 + 0.16 * puff, 3) + ',' + f(1 + 0.1 * puff, 3) + ') translate(0,62)');
+    // eyes + blink (blink squashes the active eye shape vertically)
+    const eyes = p.eyes in P.eye ? p.eyes : 'open';
+    for (const k in P.eye) P.eye[k].setAttribute('opacity', k === eyes ? 1 : 0);
+    const b = c01(p.blink), ey = eyes === 'closed' || eyes === 'happy' ? 1 : Math.max(0.08, 1 - b);
+    P.eyes.setAttribute('transform', 'translate(0,-6) scale(1,' + f(ey, 3) + ') translate(0,6)');
+    const mouth = p.mouth in P.mouthV ? p.mouth : 'smile';
+    for (const k in P.mouthV) P.mouthV[k].setAttribute('opacity', k === mouth ? 1 : 0);
+    // sign: lag offsets + tilt, raise (0 lowered … 1 up), flip (scaleX for card-flip reveals)
+    if (P.arm) {
+      const r = c01(p.signRaise);
+      P.arm.setAttribute('transform', 'translate(' + f(38 + p.signLagX, 1) + ',' + f(-80 + (1 - r) * 70 + p.signLagY, 1) + ') rotate(' + f(p.signTilt + (1 - r) * 40) + ')');
+      P.sign.setAttribute('transform', 'translate(0,-222) scale(' + f(Math.max(0.02, Math.abs(p.signFlip)), 3) + ',1)');
+      const st = SIGN_STYLE[p.signState] || SIGN_STYLE.idle;
+      P.signRect.setAttribute('fill', st.fill); P.signRect.setAttribute('stroke', st.stroke);
+      if (P.signText.textContent !== String(p.signText)) P.signText.textContent = String(p.signText);
+    }
+    // tail: tailPhase is a rotation in degrees around the tail root
+    P.tail.setAttribute('transform', 'rotate(' + f(clamp(p.tailPhase, -50, 50)) + ' -52 -36)');
+    return p;
+  }
+
+  /* ---------------- composition ---------------- */
+  // pose = base + Σ deltas. Numbers add (signRaise/signFlip multiply); strings: last non-empty wins.
+  function compose(base) {
+    const out = Object.assign({}, DEFAULT, base || {});
+    for (let i = 1; i < arguments.length; i++) {
+      const d = arguments[i]; if (!d) continue;
+      for (const k in d) {
+        if (STRING_KEYS[k]) { if (d[k]) out[k] = d[k]; }
+        else if (MUL_KEYS[k]) out[k] = out[k] * d[k];
+        else out[k] = (out[k] || 0) + d[k];
+      }
+    }
+    return out;
+  }
+
+  /* ---------------- actions: pure fns of local progress u∈[0,1] → pose delta ---------------- */
+  // Phase table (fractions of duration). Recommended duration 0.9–1.1 s; chained repeats may shrink to 0.55 s.
+  const JUMP_PH = { antic: 0.22, land: 0.72, settle: 0.86 };
+  function jumpBody(u, o) {
+    const from = o.from || 0, to = o.to == null ? -190 : o.to, H = o.height == null ? 70 : o.height, dir = Math.sign(to - from) || 1;
+    let x = from, y = 0, sq = 0, lean = 0;
+    if (u <= 0) return { x, y, sq, lean };
+    if (u >= 1) return { x: to, y, sq, lean };
+    if (u < JUMP_PH.antic) { // anticipation: crouch, lean back against travel
+      const a = eo(u / JUMP_PH.antic); sq = 0.8 * a; lean = -6 * a * dir;
+    } else if (u < JUMP_PH.land) { // launch + arc: stretch on takeoff, hang near apex, stretch into contact
+      const q = (u - JUMP_PH.antic) / (JUMP_PH.land - JUMP_PH.antic);
+      x = lerp(from, to, eio(q)); y = -H * Math.sin(Math.PI * q);
+      sq = -(0.67 * Math.max(0, 1 - q * 2.5) + 0.33 * Math.max(0, (q - 0.7) / 0.3));
+      lean = lerp(-10, 8, q) * dir;
+    } else if (u < JUMP_PH.settle) { // land squash, recovering
+      const a = (u - JUMP_PH.land) / (JUMP_PH.settle - JUMP_PH.land); x = to; sq = 0.87 * (1 - eo(a)); lean = 8 * (1 - a) * dir;
+    } else { // overshoot (small stretch) → settle
+      const a = (u - JUMP_PH.settle) / (1 - JUMP_PH.settle); x = to; sq = -0.17 * bump(a);
+    }
+    return { x, y, sq, lean };
+  }
+  // Secondary channels are derived from the body itself sampled slightly earlier (lag), so they start later and settle later.
+  function jumpOver(u, opts) {
+    const o = opts || {}, B = jumpBody(u, o), Bs = jumpBody(u - 0.09, o), Bt = jumpBody(u - 0.2, o);
+    const tuck = 60 * bump(seg(u, 0.15, 0.8)); // sign pulled down to clear neighbours mid-air
+    return {
+      x: B.x, y: B.y, squash: B.sq, lean: B.lean,
+      headTurn: u > 0 && u < 0.8 ? Math.sign((o.to == null ? -190 : o.to) - (o.from || 0)) : 0,
+      eyes: B.y < -20 ? 'wide' : '', mouth: B.y < -20 ? 'o' : '',
+      signTilt: clamp((Bs.x - B.x) * 0.16 + (B.y - Bs.y) * 0.05, -28, 28),
+      signLagY: clamp((B.y - Bs.y) * 0.5, -10, 40) + tuck,
+      tailPhase: clamp((Bt.x - B.x) * 0.22 + (B.y - Bt.y) * 0.15, -45, 45),
+    };
+  }
+  // Neighbour being jumped over: ducks and slides the other way (use with the same u and swapped from/to).
+  function duck(u, opts) {
+    const o = opts || {}, from = o.from || 0, to = o.to == null ? 190 : o.to;
+    const q = seg(u, JUMP_PH.antic, JUMP_PH.land), w = bump(q);
+    return { x: u < JUMP_PH.antic ? from : lerp(from, to, eio(q)), squash: 0.5 * w + 0.13 * eo(u / JUMP_PH.antic) * (u < JUMP_PH.antic ? 1 : 0),
+      lean: 9 * w * Math.sign(to - from), signLagX: 40 * w, signTilt: 30 * w, headTurn: -Math.sign(to - from) * (u < 0.85 ? 1 : 0) };
+  }
+  // Flinch (0.4–0.6 s): fast recoil back + wide eyes, slower recovery.
+  function flinch(u, opts) {
+    const dir = (opts && opts.dir) || 1, hit = u < 0.18 ? eo(u / 0.18) : 1 - eio((u - 0.18) / 0.82);
+    return { x: -14 * hit * dir, squash: 0.35 * hit, lean: -12 * hit * dir, headTilt: -8 * hit * dir,
+      eyes: hit > 0.3 ? 'wide' : '', mouth: hit > 0.3 ? 'o' : '', signLagX: -10 * hit * dir, signTilt: -10 * hit * dir,
+      tailPhase: 20 * Math.sin(Math.PI * 3 * u) * (1 - u) };
+  }
+  // Head shake "no" (0.9–1.2 s): sin oscillation under an envelope.
+  function shakeHead(u, times) {
+    const n = times || 3, env = bump(u);
+    return { headTilt: Math.sin(u * Math.PI * 2 * n) * 14 * env, headTurn: Math.sin(u * Math.PI * 2 * n) * 0.4 * env,
+      eyes: env > 0.2 ? 'closed' : '', mouth: env > 0.2 ? 'flat' : '', signTilt: -Math.sin((u - 0.08) * Math.PI * 2 * n) * 4 * env };
+  }
+  // Chest puff / proud (hold 1.5–3 s): eased in, held, eased out.
+  function puffChest(u) {
+    const w = eio(u / 0.2) * (1 - eio((u - 0.8) / 0.2));
+    return { chestPuff: w, lean: -3 * w, eyes: w > 0.5 ? 'happy' : '', squash: -0.1 * w };
+  }
+  // Cheer (0.55 s per hop; pass u over N hops via u = k/N): crouch → hop → land.
+  function cheer(u, hops) {
+    const n = hops || 1, k = c01(u) * n, fr = k - Math.floor(k);
+    if (u <= 0 || u >= 1) return {};
+    let sq = -0.27;
+    if (fr < 0.12) sq = 0.6 * (1 - fr / 0.12); else if (fr > 0.9) sq = 0.67 * ((fr - 0.9) / 0.1);
+    return { y: -75 * Math.sin(Math.PI * fr), squash: sq, eyes: 'happy', mouth: 'o', signLagY: -12 * Math.sin(Math.PI * (fr - 0.1)),
+      tailPhase: 18 * Math.sin(Math.PI * 2 * fr) };
+  }
+  // Look at a side (dir −1 left / +1 right) for the window u∈[0,1]; ease in/out over ~0.22 of the window.
+  function lookAt(u, dir) {
+    const w = eio(u / 0.2) * (1 - eio((u - 0.8) / 0.2));
+    return { headTurn: w * (dir || 1), headTilt: 3 * w * (dir || 1) };
+  }
+  // Idle breathing: always on, tiny, seeded so neighbours never sync.
+  function idleBreath(t, seed) {
+    const s = seed || 0, ph = hash(s) * 6.283, sp = 2.1 + hash(s + 1) * 0.5;
+    return { squash: -0.05 * Math.sin(t * sp + ph), headTurn: 0.12 * Math.sin(t * 0.9 + s * 1.7), signTilt: 2 * Math.sin(t * 1.7 + ph),
+      tailPhase: 6 * Math.sin(t * 2.1 + ph * 2) };
+  }
+  // Blink: deterministic schedule (period 2.8–4.2 s per seed), 0.12 s close/open.
+  function blinkAt(t, seed) {
+    const s = seed || 0, per = 2.8 + hash(s + 3) * 1.4, off = hash(s + 5) * per, ph = ((t + off) % per + per) % per;
+    return { blink: ph < 0.12 ? bump(ph / 0.12) : 0 };
+  }
+  // Local progress of an action window: returns u, or null outside [t0, t0+d] (pass to compose → skipped).
+  function local(t, t0, d) { return t < t0 || t > t0 + d ? null : (t - t0) / d; }
+  function shadow(p) { const h = 1 - Math.min(0.5, -p.y / 300); return { x: p.x, scaleX: h * Math.pow(1 - 0.3 * clamp(p.squash, -1, 1), -0.5), scaleY: h, opacity: 0.4 + 0.6 * h }; }
+
+  G.MouseRig = { svg, pose, compose, DEFAULT, jumpOver, duck, flinch, shakeHead, puffChest, cheer, lookAt, idleBreath, blinkAt,
+    local, shadow, hash, ease: { eio, eo, ei, bump, lerp, clamp, c01 }, JUMP_PHASES: JUMP_PH };
+})(typeof window !== 'undefined' ? window : this);
+
+</script>
+<script>
+const TIMELINE={"total":49.377,"voice":"zh-CN-XiaoyiNeural","hook_shots":5,"breath_after":[10,16,20],"rates":{"hook":"+20%","body":"+12%"},"shots":[{"shot":1,"segment":"hook","start":0.0,"end":3.131,"vo_start":0.25,"vo_end":3.031,"line":"你输错一次密码，背后就跑了一句“如果”。","visual":"交代：手机登录框特写，手指点下「登录」，红字「密码错误」弹出；镜头缓推","breath_after":false,"clip_start":0.158,"words":[{"t":0.25,"d":0.135,"text":"你"},{"t":0.385,"d":0.333,"text":"输错"},{"t":0.729,"d":0.229,"text":"一次"},{"t":0.969,"d":0.385,"text":"密码"},{"t":1.562,"d":0.292,"text":"背后"},{"t":1.865,"d":0.094,"text":"就"},{"t":1.969,"d":0.177,"text":"跑"},{"t":2.146,"d":0.073,"text":"了"},{"t":2.229,"d":0.104,"text":"一"},{"t":2.333,"d":0.208,"text":"句"},{"t":2.635,"d":0.396,"text":"如果"}],"subs":[{"t0":0.25,"t1":1.562,"text":"你输错一次密码"},{"t0":1.562,"t1":3.031,"text":"背后就跑了一句“如果”"}]},{"shot":2,"segment":"hook","start":3.131,"end":5.29,"vo_start":3.231,"vo_end":5.19,"line":"举灰旗说“否”的，是青蛙判官。","visual":"揭晓：切镜作坊；系着围裙的比特转身走向一张紫字卡「提示错误」，青蛙判官举起灰旗「否」","breath_after":false,"clip_start":3.14,"words":[{"t":3.231,"d":0.469,"text":"举灰旗"},{"t":3.71,"d":0.167,"text":"说"},{"t":3.877,"d":0.156,"text":"否"},{"t":4.033,"d":0.177,"text":"的"},{"t":4.377,"d":0.115,"text":"是"},{"t":4.502,"d":0.271,"text":"青蛙"},{"t":4.783,"d":0.406,"text":"判官"}],"subs":[{"t0":3.231,"t1":5.19,"text":"举灰旗说“否”的 是青蛙判官"}]},{"shot":3,"segment":"hook","start":5.29,"end":7.115,"vo_start":5.39,"vo_end":7.015,"line":"它只回答是，或者否。","visual":"反应：比特回头看青蛙，青蛙纹丝不动；比特眨一下眼","breath_after":false,"clip_start":5.298,"words":[{"t":5.39,"d":0.167,"text":"它"},{"t":5.556,"d":0.125,"text":"只"},{"t":5.692,"d":0.323,"text":"回答"},{"t":6.015,"d":0.271,"text":"是"},{"t":6.463,"d":0.344,"text":"或者"},{"t":6.806,"d":0.208,"text":"否"}],"subs":[{"t0":5.39,"t1":7.015,"text":"它只回答是 或者否"}]},{"shot":4,"segment":"hook","start":7.115,"end":9.096,"vo_start":7.215,"vo_end":8.996,"line":"绿旗走这条，灰旗走那条。","visual":"再反转：青蛙另一只翅膀举起绿旗「是」；左右两叠指令卡入画，各压一块路线牌","breath_after":false,"clip_start":7.123,"words":[{"t":7.215,"d":0.271,"text":"绿旗"},{"t":7.485,"d":0.115,"text":"走"},{"t":7.61,"d":0.135,"text":"这"},{"t":7.746,"d":0.26,"text":"条"},{"t":8.183,"d":0.302,"text":"灰旗"},{"t":8.485,"d":0.125,"text":"走"},{"t":8.621,"d":0.104,"text":"那"},{"t":8.725,"d":0.271,"text":"条"}],"subs":[{"t0":7.215,"t1":8.996,"text":"绿旗走这条 灰旗走那条"}]},{"shot":5,"segment":"hook","start":9.096,"end":10.735,"vo_start":9.196,"vo_end":10.685,"line":"那走哪条，谁说了算？","visual":"收口：镜头拉远到岔口；比特抬头，望向高处拿笔的写卡的手；尾音上扬；0.1 秒气口","breath_after":false,"clip_start":9.104,"words":[{"t":9.196,"d":0.135,"text":"那"},{"t":9.331,"d":0.115,"text":"走"},{"t":9.456,"d":0.146,"text":"哪"},{"t":9.602,"d":0.281,"text":"条"},{"t":10.05,"d":0.198,"text":"谁"},{"t":10.248,"d":0.438,"text":"说了算"}],"subs":[{"t0":9.196,"t1":10.686,"text":"那走哪条 谁说了算？"}]},{"shot":6,"segment":"body","start":10.735,"end":12.677,"vo_start":10.785,"vo_end":12.527,"line":"岔口上，写着一个问题。","visual":"正片：特写紫色卡片 `bread >= 2`，旁边小字「面包够两片？」；写卡的手刚收笔","breath_after":false,"clip_start":10.691,"words":[{"t":10.785,"d":0.647,"text":"岔口上"},{"t":11.611,"d":0.19,"text":"写"},{"t":11.801,"d":0.089,"text":"着"},{"t":11.902,"d":0.156,"text":"一个"},{"t":12.069,"d":0.458,"text":"问题"}],"subs":[{"t0":10.785,"t1":12.527,"text":"岔口上 写着一个问题"}]},{"shot":7,"segment":"body","start":12.677,"end":14.751,"vo_start":12.827,"vo_end":14.601,"line":"问题都能算出“是”或“否”。","visual":"算式下方浮出绿「是」、灰「否」两枚旗印","breath_after":false,"clip_start":12.732,"words":[{"t":12.827,"d":0.391,"text":"问题"},{"t":13.228,"d":0.134,"text":"都"},{"t":13.362,"d":0.112,"text":"能"},{"t":13.485,"d":0.335,"text":"算出"},{"t":13.82,"d":0.257,"text":"是"},{"t":14.155,"d":0.179,"text":"或"},{"t":14.344,"d":0.257,"text":"否"}],"subs":[{"t0":12.827,"t1":14.601,"text":"问题都能算出“是”或“否”"}]},{"shot":8,"segment":"body","start":14.751,"end":16.714,"vo_start":14.901,"vo_end":16.564,"line":"连问什么，都是写好的。","visual":"写卡的手把这张卡插进卡叠，转身离开；紫字微亮","breath_after":false,"clip_start":14.806,"words":[{"t":14.901,"d":0.312,"text":"连问"},{"t":15.214,"d":0.335,"text":"什么"},{"t":15.749,"d":0.145,"text":"都"},{"t":15.894,"d":0.089,"text":"是"},{"t":15.995,"d":0.156,"text":"写"},{"t":16.151,"d":0.201,"text":"好"},{"t":16.352,"d":0.212,"text":"的"}],"subs":[{"t0":14.901,"t1":16.564,"text":"连问什么 都是写好的"}]},{"shot":9,"segment":"body","start":16.714,"end":18.8,"vo_start":16.864,"vo_end":18.65,"line":"是，比特就翻这叠。","visual":"青蛙举绿旗；右侧一叠卡先亮黄（先指再动），比特抬脚走向它","breath_after":false,"clip_start":16.769,"words":[{"t":16.864,"d":0.402,"text":"是"},{"t":17.5,"d":0.402,"text":"比特"},{"t":17.913,"d":0.134,"text":"就"},{"t":18.047,"d":0.156,"text":"翻"},{"t":18.214,"d":0.145,"text":"这"},{"t":18.36,"d":0.29,"text":"叠"}],"subs":[{"t0":16.864,"t1":18.65,"text":"是 比特就翻这叠"}]},{"shot":10,"segment":"body","start":18.8,"end":20.789,"vo_start":18.95,"vo_end":20.389,"line":"否，就翻另一叠。","visual":"青蛙换灰旗；右侧卡叠变灰，左侧卡叠亮黄，比特转身","breath_after":true,"clip_start":18.855,"words":[{"t":18.95,"d":0.379,"text":"否"},{"t":19.552,"d":0.167,"text":"就"},{"t":19.72,"d":0.156,"text":"翻"},{"t":19.887,"d":0.145,"text":"另"},{"t":20.032,"d":0.1,"text":"一"},{"t":20.133,"d":0.257,"text":"叠"}],"subs":[{"t0":18.95,"t1":20.39,"text":"否 就翻另一叠"}]},{"shot":11,"segment":"body","silent":true,"start":20.789,"end":22.389,"vo_start":20.789,"vo_end":20.789,"line":"","visual":"无旁白：比特站在岔口，左看右看；两叠卡静静等它；只有背景灰尘微动","words":[],"subs":[]},{"shot":12,"segment":"body","start":22.389,"end":24.431,"vo_start":22.539,"vo_end":24.281,"line":"答案，是比特自己算的。","visual":"特写货架：蓝签「bread」盒里只有 1 片面包；紫色算式亮黄","breath_after":false,"clip_start":22.445,"words":[{"t":22.539,"d":0.368,"text":"答案"},{"t":23.098,"d":0.19,"text":"是"},{"t":23.298,"d":0.301,"text":"比特"},{"t":23.611,"d":0.246,"text":"自己"},{"t":23.868,"d":0.234,"text":"算"},{"t":24.102,"d":0.179,"text":"的"}],"subs":[{"t0":22.539,"t1":24.281,"text":"答案 是比特自己算的"}]},{"shot":13,"segment":"body","start":24.431,"end":26.773,"vo_start":24.581,"vo_end":26.623,"line":"比如盒里只有一片面包。","visual":"盒里 1 片；算式 `1 >= 2` 旁浮出灰旗「否」；青蛙举灰旗","breath_after":false,"clip_start":24.486,"words":[{"t":24.581,"d":0.48,"text":"比如"},{"t":25.161,"d":0.234,"text":"盒"},{"t":25.395,"d":0.223,"text":"里"},{"t":25.63,"d":0.246,"text":"只有"},{"t":25.886,"d":0.346,"text":"一片"},{"t":26.244,"d":0.379,"text":"面包"}],"subs":[{"t0":24.581,"t1":26.623,"text":"比如盒里只有一片面包"}]},{"shot":14,"segment":"body","start":26.773,"end":29.372,"vo_start":26.923,"vo_end":29.222,"line":"写卡的人，早把两条路写好了。","visual":"紫色代码卡亮起文末那五行代码；输出行「还差 1 片」","breath_after":false,"clip_start":26.828,"words":[{"t":26.923,"d":0.246,"text":"写"},{"t":27.169,"d":0.19,"text":"卡"},{"t":27.358,"d":0.123,"text":"的"},{"t":27.481,"d":0.223,"text":"人"},{"t":27.905,"d":0.19,"text":"早"},{"t":28.095,"d":0.112,"text":"把"},{"t":28.218,"d":0.156,"text":"两"},{"t":28.374,"d":0.167,"text":"条"},{"t":28.541,"d":0.112,"text":"路"},{"t":28.664,"d":0.167,"text":"写"},{"t":28.831,"d":0.201,"text":"好"},{"t":29.032,"d":0.19,"text":"了"}],"subs":[{"t0":26.923,"t1":29.222,"text":"写卡的人 早把两条路写好了"}]},{"shot":15,"segment":"body","start":29.372,"end":31.335,"vo_start":29.522,"vo_end":31.185,"line":"不够两片，就还差一片。","visual":"灰旗那叠第一张卡执行：「还差 1 片」落定，卡角打勾变绿","breath_after":false,"clip_start":29.427,"words":[{"t":29.522,"d":0.234,"text":"不够"},{"t":29.768,"d":0.179,"text":"两"},{"t":29.946,"d":0.268,"text":"片"},{"t":30.393,"d":0.134,"text":"就"},{"t":30.538,"d":0.123,"text":"还"},{"t":30.661,"d":0.167,"text":"差"},{"t":30.839,"d":0.346,"text":"一片"}],"subs":[{"t0":29.522,"t1":31.185,"text":"不够两片 就还差一片"}]},{"shot":16,"segment":"body","start":31.335,"end":33.749,"vo_start":31.485,"vo_end":33.349,"line":"换成三片，就做三明治。","visual":"盒里数值数到 3；同一张代码卡重跑，输出变「做三明治」；青蛙换绿旗","breath_after":true,"clip_start":31.39,"words":[{"t":31.485,"d":0.379,"text":"换成"},{"t":31.876,"d":0.435,"text":"三片"},{"t":32.501,"d":0.156,"text":"就"},{"t":32.657,"d":0.1,"text":"做"},{"t":32.769,"d":0.58,"text":"三明治"}],"subs":[{"t0":31.485,"t1":33.349,"text":"换成三片 就做三明治"}]},{"shot":17,"segment":"body","silent":true,"start":33.749,"end":35.349,"vo_start":33.749,"vo_end":33.749,"line":"","visual":"无旁白：绿旗那叠的卡从上到下依次亮黄再收起；比特点头","words":[],"subs":[]},{"shot":18,"segment":"body","start":35.349,"end":37.669,"vo_start":35.499,"vo_end":37.519,"line":"程序不犹豫，也不看心情。","visual":"青蛙的两面旗瞬时切换又定住；两条路一直摆在那里，不随比特走不走而变","breath_after":false,"clip_start":35.404,"words":[{"t":35.499,"d":0.413,"text":"程序"},{"t":35.923,"d":0.123,"text":"不"},{"t":36.046,"d":0.446,"text":"犹豫"},{"t":36.682,"d":0.123,"text":"也"},{"t":36.816,"d":0.089,"text":"不"},{"t":36.905,"d":0.156,"text":"看"},{"t":37.073,"d":0.446,"text":"心情"}],"subs":[{"t0":35.499,"t1":37.519,"text":"程序不犹豫 也不看心情"}]},{"shot":19,"segment":"body","silent":true,"start":37.669,"end":39.669,"vo_start":37.669,"vo_end":37.669,"line":"","visual":"无旁白：比特沿绿旗那叠走到底；三明治做成，整条路变绿；青蛙收旗","words":[],"subs":[]},{"shot":20,"segment":"body","start":39.669,"end":42.775,"vo_start":39.819,"vo_end":42.375,"line":"输错密码，走的也是这种岔口。","visual":"画面左侧手机「密码错误」，右侧作坊灰旗那叠，两条线并在一起","breath_after":true,"clip_start":39.724,"words":[{"t":39.819,"d":0.424,"text":"输错"},{"t":40.254,"d":0.435,"text":"密码"},{"t":40.913,"d":0.19,"text":"走"},{"t":41.103,"d":0.179,"text":"的"},{"t":41.393,"d":0.167,"text":"也"},{"t":41.56,"d":0.134,"text":"是"},{"t":41.705,"d":0.1,"text":"这"},{"t":41.806,"d":0.112,"text":"种"},{"t":41.928,"d":0.446,"text":"岔口"}],"subs":[{"t0":39.819,"t1":42.375,"text":"输错密码 走的也是这种岔口"}]},{"shot":21,"segment":"body","start":42.775,"end":45.635,"vo_start":43.175,"vo_end":45.485,"line":"程序走哪条，卡上早就写好了。","visual":"镜头拉远：作坊里一个岔口，两叠卡分别标「是」「否」，青蛙站在中间","breath_after":false,"clip_start":43.08,"words":[{"t":43.175,"d":0.368,"text":"程序"},{"t":43.543,"d":0.123,"text":"走"},{"t":43.677,"d":0.145,"text":"哪"},{"t":43.822,"d":0.301,"text":"条"},{"t":44.347,"d":0.167,"text":"卡"},{"t":44.514,"d":0.167,"text":"上"},{"t":44.693,"d":0.167,"text":"早"},{"t":44.86,"d":0.112,"text":"就"},{"t":44.983,"d":0.134,"text":"写"},{"t":45.117,"d":0.19,"text":"好"},{"t":45.307,"d":0.179,"text":"了"}],"subs":[{"t0":43.175,"t1":45.486,"text":"程序走哪条 卡上早就写好了"}]},{"shot":22,"segment":"body","start":45.635,"end":49.377,"vo_start":45.785,"vo_end":48.877,"line":"要是要做一百个三明治，卡片得写一百遍吗？","visual":"比特回头，身后一摞指令卡越堆越高；它抬头看向镜头；尾音上扬","breath_after":false,"clip_start":45.691,"words":[{"t":45.785,"d":0.312,"text":"要是"},{"t":46.109,"d":0.134,"text":"要"},{"t":46.243,"d":0.112,"text":"做"},{"t":46.366,"d":0.346,"text":"一百"},{"t":46.712,"d":0.067,"text":"个"},{"t":46.79,"d":0.592,"text":"三明治"},{"t":47.593,"d":0.379,"text":"卡片"},{"t":47.973,"d":0.089,"text":"得"},{"t":48.073,"d":0.145,"text":"写"},{"t":48.229,"d":0.301,"text":"一百"},{"t":48.531,"d":0.19,"text":"遍"},{"t":48.72,"d":0.156,"text":"吗"}],"subs":[{"t0":45.785,"t1":47.593,"text":"要是要做一百个三明治"},{"t0":47.593,"t1":48.877,"text":"卡片得写一百遍吗？"}]}]};
+</script>
+<script>
+(function(){
+/* 01-core — 时间线取词、缓动、镜头与通用工具。所有时间从 TIMELINE 推导，不写死秒数。 */
+const TOTAL = TIMELINE.total, S = (n) => TIMELINE.shots[n - 1];
+const BT = VoiceBeats(TIMELINE);
+const W = (shot, ph, n) => BT.at(shot, ph, n || 0);          // 念到某个词的绝对时刻
+const R = MouseRig;
+const $ = (id) => document.getElementById(id);
+const clamp = (x, a, b) => Math.max(a, Math.min(b, x)), c01 = (x) => clamp(x, 0, 1);
+const lerp = (a, b, k) => a + (b - a) * k;
+const eio = (x) => { x = c01(x); return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; };
+const eo = (x) => { x = c01(x); return 1 - Math.pow(1 - x, 3); };
+const ei = (x) => { x = c01(x); return x * x * x; };
+const eback = (x) => { x = c01(x); const c = 1.7; return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); };
+const bump = (x) => (x <= 0 || x >= 1 ? 0 : Math.sin(Math.PI * x));
+const seg = (u, a, b) => c01((u - a) / (b - a));
+/* 进度：从 a 到 b 的 0..1；d<0 表示还没开始，>1 表示已结束 */
+const prog = (t, a, b) => (b <= a ? (t >= b ? 1 : 0) : c01((t - a) / (b - a)));
+const INK = '#3b2a5e', PURPLE = '#7a4fd6', GREEN = '#3f9a5f', GRAY = '#9a95a6', YELLOW = '#ffc93c', BLUE = '#3d7bd9', RED = '#d6453d';
+const GROUND = 1250;
+
+/* 舞台按窗口等比缩放（渲染时窗口正好 1080×1920） */
+const stage = $('stage');
+function fit() { const s = Math.min(innerWidth / 1080, innerHeight / 1920); stage.style.transform = 'scale(' + s + ')'; stage.style.left = (innerWidth - 1080 * s) / 2 + 'px'; stage.style.top = (innerHeight - 1920 * s) / 2 + 'px'; }
+addEventListener('resize', fit); fit();
+
+/* 镜头：屏幕 = (540,960) + s·(世界 − c) */
+const camApply = (c) => { $('world').style.transform = 'translate(540px,960px) scale(' + c.s.toFixed(4) + ') translate(' + (-c.cx).toFixed(2) + 'px,' + (-c.cy).toFixed(2) + 'px)'; };
+const viewX = (c) => [c.cx - 540 / c.s, c.cx + 540 / c.s];
+const viewY = (c) => [c.cy - 960 / c.s, c.cy + 960 / c.s];
+/* 屏幕坐标（用于文字安全框判断） */
+const sx = (x, c) => 540 + c.s * (x - c.cx), sy = (y, c) => 960 + c.s * (y - c.cy);
+/* 屏幕坐标 → 世界坐标（s 恒为 1）：镜头横移时让屏幕空间的元件留在原位 */
+const wx = (x, c) => x - 540 + c.cx, wy = (y, c) => y - 960 + c.cy;
+const safeBox = (x, y, hw, hh, c) => sx(x, c) - hw >= 58 && sx(x, c) + hw <= 892 && sy(y, c) - hh >= 198 && sy(y, c) + hh <= 1462;
+/* 带文字的元件：屏幕投影落在文字安全框外就隐藏 */
+const safeText = (el, x, y, hw, hh, c) => { const on = safeBox(x, y, hw, hh, c); el.style.visibility = on ? '' : 'hidden'; return on; };
+
+const mk = (host, html) => { const w = document.createElement('div'); w.innerHTML = html.trim(); const el = w.firstChild; $(host).appendChild(el); return el; };
+const setT = (el, s) => { if (el.textContent !== s) el.textContent = s; };
+const attr = (el, k, v) => { if (el && el.getAttribute(k) !== String(v)) el.setAttribute(k, String(v)); };
+const show = (el, on) => { if (el) attr(el, 'opacity', on ? 1 : 0); };
+const vis = (el, on) => { if (el) el.hidden = !on; };
+const tf = (el, s) => { if (el) el.style.transform = s; };
+/* 放在世界坐标 (x,y)，以自身中心为原点 */
+const at = (el, x, y, s) => { el.style.transform = 'translate(' + (x).toFixed(1) + 'px,' + (y).toFixed(1) + 'px)' + (s == null ? '' : ' scale(' + s.toFixed(3) + ')'); };
+const hash = R.hash;
+
+/* 02-bg — 作坊背景：后墙货架、地面木纹、地面道具、缓慢漂浮的灰尘。全部确定性。 */
+const DECO = [];                                           // {el, x0, x1}：镜头横移时按可见范围隐藏
+const reg = (el, x0, x1) => { DECO.push({ el, x0, x1 }); return el; };
+/* 后墙两层货架（装饰，不带蓝名签：蓝签只留给变量盒子） */
+const SHELF = [[80, 230, 920], [80, 400, 920]];
+SHELF.forEach((s, i) => {
+  /* 架板不设 z-index：#over 里的手机和手要压在后墙货架之上，架板一旦带上 z-index 就会画到它们前面 */
+  reg(mk('shelfs', '<div class="shelf" style="left:' + s[0] + 'px;top:' + s[1] + 'px;width:' + s[2] + 'px"><i style="left:60px"></i><i style="right:60px"></i></div>'), s[0], s[0] + s[2]);
+  const items = i === 0
+    ? [[150, 96, 'crate'], [330, 84, 'jar'], [700, 110, 'sack'], [860, 92, 'crate']]
+    : [[210, 78, 'jar'], [430, 98, 'crate'], [770, 80, 'jar']];
+  const BASE = { crate: 110, sack: 130, jar: 104 };
+  items.forEach((d) => { const p = reg(mk('shelfs', '<div class="' + d[2] + '"></div>'), d[0], d[0] + d[1]); p.style.left = d[0] + 'px'; p.style.top = (s[1] - BASE[d[2]]) + 'px'; p.style.transformOrigin = '0 100%'; p.style.transform = 'scale(' + (d[1] / BASE[d[2]]).toFixed(3) + ')'; });
+});
+/* 地面木纹 */
+for (let i = 0; i < 16; i++) { const x = -1200 + i * 260 + (i % 3) * 60, g = reg(mk('glines', '<div class="gline"></div>'), x, x + 400); g.style.left = x + 'px'; g.style.top = (1300 + (i % 5) * 92) + 'px'; g.style.width = (180 + (i % 4) * 70) + 'px'; }
+/* 地面道具：字幕下方不留空地板 */
+const PROPS = [[-90, 1320, 'crate', 1.25], [130, 1400, 'sack', 1.15], [330, 1330, 'jar', 1.3], [560, 1410, 'crate', 1.1], [760, 1330, 'sack', 1.2], [940, 1400, 'jar', 1.25], [1120, 1330, 'crate', 1.2], [-330, 1400, 'jar', 1.2]];
+PROPS.forEach((p) => { const el = reg(mk('props', '<div class="' + p[2] + '"></div>'), p[0], p[0] + 190); el.style.left = p[0] + 'px'; el.style.top = p[1] + 'px'; el.style.transform = 'scale(' + p[3] + ')'; el.style.transformOrigin = '0 0'; });
+/* 灰尘：8 颗，各自的相位与速度，互不同步 */
+const MOTES = [];
+for (let i = 0; i < 8; i++) MOTES.push({ el: reg(mk('motes', '<div class="mote"></div>'), 0, 1080), x: 80 + hash(i + 1) * 920, y: 300 + hash(i + 9) * 800, sp: 0.22 + hash(i + 17) * 0.3, ph: hash(i + 23) * 6.28, r: 26 + hash(i + 31) * 34 });
+function renderBg(t, c) {
+  const v = viewX(c);
+  DECO.forEach((d) => { d.el.style.visibility = d.x0 >= v[0] && d.x1 <= v[1] ? '' : 'hidden'; });
+  MOTES.forEach((m, i) => {
+    const x = m.x + m.r * Math.sin(t * m.sp + m.ph), y = m.y + m.r * 0.6 * Math.cos(t * m.sp * 0.8 + m.ph * 1.7);
+    const a = 0.28 + 0.22 * Math.sin(t * m.sp * 1.7 + m.ph * 2.3);
+    m.el.style.visibility = x - 12 >= v[0] && x + 12 <= v[1] ? '' : 'hidden';
+    m.el.style.transform = 'translate(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px) scale(' + (0.7 + 0.5 * hash(i + 41)).toFixed(2) + ')';
+    m.el.style.opacity = a.toFixed(3);
+  });
+}
+
+/* 03-bit — 比特（沿用 S01 老鼠形象，卸下信封，系一条围裙）。纯姿态函数，无状态。 */
+const BIT_S = 1.8;
+$('bitwrap').innerHTML = '<div id="bit" style="position:absolute;left:0;top:0"></div><div class="shadow" id="bitShadow"></div>';
+$('bit').innerHTML = R.svg('bitRig', { scale: BIT_S, sign: false });
+/* 围裙：挂在 chest 组里，跟着身体的挤压一起动 */
+(function () {
+  const chest = $('bitRig').querySelector('[data-part="chest"]');
+  const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+  g.setAttribute('data-part', 'apron');
+  g.innerHTML = '<path d="M-30 -100 L-46 -112 M30 -100 L46 -112" stroke="' + INK + '" stroke-width="4" fill="none" stroke-linecap="round"/>' +
+    '<path d="M-32 -84 L32 -84 L40 -22 Q0 -8 -40 -22 Z" fill="#d8b48a" stroke="' + INK + '" stroke-width="4" stroke-linejoin="round"/>' +
+    '<rect x="-15" y="-56" width="30" height="22" rx="5" fill="#c79f72" stroke="' + INK + '" stroke-width="3"/>';
+  chest.appendChild(g);
+})();
+const BIT = { el: $('bitRig'), sh: $('bitShadow'), wrap: $('bit'), ears: $('bitRig').querySelector('[data-part="ears"]') };
+
+/* 走路：x 走 eio，y 是小碎步的弧线，落脚处挤压、起步处拉伸 */
+function bitWalk(u, from, to) {
+  if (u <= 0) return { x: from, y: 0, squash: 0, lean: 0 };
+  if (u >= 1) return { x: to, y: 0, squash: 0, lean: 0 };
+  const dir = Math.sign(to - from) || 1, steps = Math.max(2, Math.round(Math.abs(to - from) / 90));
+  const q = eio(u), ph = (u * steps) % 1;
+  return {
+    x: lerp(from, to, q),
+    y: -22 * Math.sin(Math.PI * ph) * (0.55 + 0.45 * bump(u)),
+    squash: ph < 0.14 ? 0.5 * (1 - ph / 0.14) : ph > 0.86 ? 0.55 * ((ph - 0.86) / 0.14) : -0.22 * Math.sin(Math.PI * ph),
+    lean: 7 * dir * bump(u),
+  };
+}
+/* 转身：先向反方向蓄一点，再转过去（headTurn 从 a 到 b） */
+function bitTurn(u, a, b) { const e = eio(u); return { headTurn: lerp(a, b, e), headTilt: 5 * bump(u) * Math.sign(b - a || 1) }; }
+/* 点头 */
+function bitNod(u, n) { const k = u * (n || 2); return { headTilt: 12 * Math.abs(Math.sin(Math.PI * k)) * bump(u) }; }
+
+/* st: {x, y, squash, lean, headTurn, headTilt, eyes, mouth, blink, puff, tail, ear}
+   tail / ear 是待机加成的尾巴摆角和耳朵抖动倍数（镜 21–22 用），缺省不改变原有动作 */
+function renderBit(t, st) {
+  /* pose 的 y 是 SVG 用户单位（未乘缩放），换算成世界像素要除以 BIT_S */
+  const gy = GROUND / BIT_S;
+  const p = R.compose(
+    { x: 0, y: 0, squash: 0, lean: 0, headTurn: 0, headTilt: 0, eyes: 'open', mouth: 'smile', chestPuff: 0 },
+    R.idleBreath(t, 3), R.blinkAt(t, 3),
+    { x: st.x || 0, y: gy + (st.y || 0), squash: st.squash || 0, lean: st.lean || 0, headTurn: st.headTurn || 0, headTilt: st.headTilt || 0,
+      chestPuff: st.puff || 0, tailPhase: st.tail || 0 },
+    st.eyes ? { eyes: st.eyes } : null, st.mouth ? { mouth: st.mouth } : null,
+    st.blink ? { blink: st.blink } : null);
+  p.x = 0; p.y = 0; p.blink = Math.min(0.7, p.blink || 0);
+  R.pose(BIT.el, p);
+  /* 耳朵每隔 2.9 秒抖一下（站着不动时也有活气） */
+  const eph = ((t + 0.7) % 2.9 + 2.9) % 2.9, tw = eph < 0.2 ? Math.sin(Math.PI * eph / 0.2) : 0;
+  const ek = 1 + 1.3 * (st.ear || 0);
+  BIT.ears.setAttribute('transform', 'translate(0,' + (-3.5 * ek * tw).toFixed(2) + ') rotate(' + (5 * ek * tw).toFixed(2) + ')');
+  BIT.wrap.style.transform = 'translate(' + (st.x || 0).toFixed(1) + 'px,' + (GROUND + (st.y || 0)).toFixed(1) + 'px)';
+  const air = st.y || 0, h = 1 - Math.min(0.5, -air / 300);
+  const sx2 = h * Math.pow(1 - 0.3 * clamp(st.squash || 0, -1, 1), -0.5);
+  BIT.sh.style.transform = 'translate(' + (st.x || 0).toFixed(1) + 'px,' + GROUND + 'px) scale(' + sx2.toFixed(3) + ',' + h.toFixed(3) + ')';
+  BIT.sh.style.opacity = (0.4 + 0.6 * h).toFixed(3);
+}
+
+/* 04-frog — 青蛙判官：只举两面小旗（绿「是」/ 灰「否」），不干活、不表态。带呼吸、眨眼、旗面飘动。 */
+const FROG_X = 540, FROG_Y = GROUND - 300, FROG_S = 1.15, STICK = 138, PIVOT = 70;
+/* 旗上文字在旗面里的外框：宽 68、高 96，中心在旗面 y=-37（字基线 y=-18，字号 60）。
+   旗子转到侧面时这个外框会跟着转，安全框和避让都要按转完的实际外框算。 */
+const FT = { hw: 34, hh: 48, off: 37 };
+$('frogwrap').innerHTML = '<div class="podium" style="left:' + (FROG_X - 120) + 'px;top:' + FROG_Y + 'px;width:240px;height:300px"></div>' +
+  '<div id="frog" style="left:' + FROG_X + 'px;top:' + FROG_Y + 'px;transform:scale(' + FROG_S + ');transform-origin:0 0"></div>';
+const arm = (side, fill, ch) => '<g data-part="arm' + side + '" transform="translate(' + (side === 'R' ? PIVOT : -PIVOT) + ',-152)">' +
+  '<rect x="-7" y="-' + STICK + '" width="14" height="' + STICK + '" rx="7" fill="#8f6234" stroke="' + INK + '" stroke-width="4"/>' +
+  '<circle cx="0" cy="-6" r="16" fill="#6fbf73" stroke="' + INK + '" stroke-width="4"/>' +
+  '<g data-part="flag' + side + '" transform="translate(0,-' + STICK + ')"><rect x="-62" y="-86" width="124" height="86" rx="14" fill="' + fill + '" stroke="' + INK + '" stroke-width="6"/>' +
+  '<text data-part="ft' + side + '" x="0" y="-18" text-anchor="middle" font-size="60" font-weight="900" fill="#fffaf0">' + ch + '</text></g></g>';
+const frogEye = (s) => '<g transform="translate(' + (s * 42) + ',-246)"><circle r="32" fill="#6fbf73" stroke="' + INK + '" stroke-width="6"/>' +
+  '<g data-part="feye' + s + '"><circle r="21" fill="#fffaf0"/><circle data-part="fpup' + s + '" r="10" fill="' + INK + '"/></g></g>';
+$('frog').innerHTML = '<svg width="400" height="420" viewBox="-200 -340 400 420" style="overflow:visible;position:absolute;left:-200px;top:-340px">' +
+  arm('L', GRAY, '否') + arm('R', GREEN, '是') +
+  '<g data-part="fbody">' +
+  '<ellipse cx="-50" cy="-8" rx="36" ry="13" fill="#5aa860" stroke="' + INK + '" stroke-width="5"/>' +
+  '<ellipse cx="50" cy="-8" rx="36" ry="13" fill="#5aa860" stroke="' + INK + '" stroke-width="5"/>' +
+  '<ellipse cx="0" cy="-92" rx="96" ry="88" fill="#6fbf73" stroke="' + INK + '" stroke-width="6"/>' +
+  '<ellipse cx="0" cy="-78" rx="62" ry="54" fill="#d8efd0"/>' +
+  '<g data-part="fhead"><ellipse cx="0" cy="-196" rx="88" ry="60" fill="#6fbf73" stroke="' + INK + '" stroke-width="6"/>' +
+  frogEye(-1) + frogEye(1) +
+  '<path d="M-40 -186 Q0 -166 40 -186" stroke="' + INK + '" stroke-width="5" fill="none" stroke-linecap="round"/></g>' +
+  '</g></svg>';
+const fq = (n) => $('frog').querySelector('[data-part="' + n + '"]');
+const FR = { L: fq('armL'), R: fq('armR'), tL: fq('ftL'), tR: fq('ftR'), flagL: fq('flagL'), flagR: fq('flagR'),
+  body: fq('fbody'), head: fq('fhead'), eyeL: fq('feye-1'), eyeR: fq('feye1'), pupL: fq('fpup-1'), pupR: fq('fpup1') };
+/* 旗上文字的实际外框（世界坐标）：按手臂转角算，含旋转后的轴对齐外框 */
+const flagBox = (side, ang) => {
+  const s = side === 'R' ? 1 : -1, a = ang * Math.PI / 180, r = STICK + FT.off;
+  return {
+    cx: FROG_X + FROG_S * s * (PIVOT + r * Math.sin(a)),
+    cy: FROG_Y + FROG_S * (-152 - r * Math.cos(a)),
+    hw: FROG_S * (FT.hw * Math.abs(Math.cos(a)) + FT.hh * Math.abs(Math.sin(a))),
+    hh: FROG_S * (FT.hw * Math.abs(Math.sin(a)) + FT.hh * Math.abs(Math.cos(a))),
+  };
+};
+/* 待机微动：呼吸、眨眼、旗面飘、瞳孔游移。幅度都小，只让画面有生命感，不抢戏、不改节拍。
+   amb（0..1）是镜 21–22 的加成：那一段青蛙和比特都站着不动，微动要更明显才看得出画面是活的。 */
+function frogIdle(t, amb) {
+  const a = amb || 0;
+  const br = Math.sin(t * 2.0 + 0.6), per = 3.4, ph = ((t + 1.1) % per + per) % per;
+  return {
+    sx: 1 + (0.010 + 0.020 * a) * br, sy: 1 - (0.018 + 0.030 * a) * br,
+    headY: -(2.2 + 4.5 * a) * Math.sin(t * 2.0 + 1.4), headR: (1.5 + 3.0 * a) * Math.sin(t * 1.3 + 0.4),
+    blink: ph < 0.14 ? Math.sin(Math.PI * ph / 0.14) : 0,
+    swayL: (4 + 7 * a) * Math.sin(t * 2.6 + 1.1) + 5 * a * Math.sin(t * 4.7 + 0.2),
+    swayR: (4 + 7 * a) * Math.sin(t * 2.3 + 2.7) + 5 * a * Math.sin(t * 4.1 + 1.4),
+    pupX: (2.2 + 2.4 * a) * Math.sin(t * 0.9 + 0.3), pupY: (1.5 + 1.6 * a) * Math.sin(t * 1.1 + 1.9),
+  };
+}
+/* raise ∈[0,1]：0 = 旗子垂下，1 = 举到头顶外侧。obstacles：牌上文字的世界矩形，旗上的字扫到就藏起来 */
+function renderFrog(t, raiseN, raiseY, c, obstacles, amb) {
+  const a = lerp(175, 26, c01(raiseN)), b = lerp(175, 26, c01(raiseY)), id = frogIdle(t, amb);
+  FR.L.setAttribute('transform', 'translate(' + (-PIVOT) + ',-152) rotate(' + (-a).toFixed(2) + ')');
+  FR.R.setAttribute('transform', 'translate(' + PIVOT + ',-152) rotate(' + b.toFixed(2) + ')');
+  FR.flagL.setAttribute('transform', 'translate(0,-' + STICK + ') rotate(' + id.swayL.toFixed(2) + ')');
+  FR.flagR.setAttribute('transform', 'translate(0,-' + STICK + ') rotate(' + id.swayR.toFixed(2) + ')');
+  FR.body.setAttribute('transform', 'scale(' + id.sx.toFixed(4) + ',' + id.sy.toFixed(4) + ')');
+  FR.head.setAttribute('transform', 'translate(0,' + id.headY.toFixed(2) + ') rotate(' + id.headR.toFixed(2) + ' 0 -150)');
+  const ey = (1 - 0.9 * id.blink).toFixed(3), pt = 'translate(' + id.pupX.toFixed(2) + ',' + id.pupY.toFixed(2) + ')';
+  FR.eyeL.setAttribute('transform', 'scale(1,' + ey + ')'); FR.eyeR.setAttribute('transform', 'scale(1,' + ey + ')');
+  FR.pupL.setAttribute('transform', pt); FR.pupR.setAttribute('transform', pt);
+  if (!c) return;
+  [[FR.tL, 'L', a], [FR.tR, 'R', b]].forEach(([el, side, ang]) => {
+    const bx = flagBox(side, ang);
+    let on = safeBox(bx.cx, bx.cy, bx.hw, bx.hh, c);
+    if (on) for (const o of obstacles || []) if (bx.cx + bx.hw > o[0] && bx.cx - bx.hw < o[2] && bx.cy + bx.hh > o[1] && bx.cy - bx.hh < o[3]) { on = false; break; }
+    el.style.visibility = on ? '' : 'hidden';
+  });
+}
+
+/* 05-decks — 两叠指令卡：左叠走「否」，右叠走「是」。卡上的字用本季专用紫色。 */
+const DECK = { L: { x: 250, ch: '否', bg: GRAY }, R: { x: 830, ch: '是', bg: GREEN } };
+const DECKS = {};
+['L', 'R'].forEach((k) => {
+  const d = DECK[k], host = mk('decks', '<div class="deck" style="left:' + d.x + 'px;top:' + GROUND + 'px"></div>');
+  const cards = [], texts = [];
+  for (let i = 0; i < 3; i++) {
+    const top = -(26 + 196 + i * 46);                       // 第 i 张卡（0 在最下）
+    const c = mk('decks', '<div class="card"></div>');
+    c.style.left = (d.x - 70) + 'px'; c.style.top = (GROUND + top) + 'px'; c.style.width = '140px';
+    const tx = mk('decks', '<div class="ctext" style="width:116px;font-size:24px"></div>');
+    tx.style.left = (d.x - 58) + 'px'; tx.style.top = (GROUND + top + 46) + 'px';
+    cards.push(c); texts.push(tx);
+  }
+  const st = mk('decks', '<div class="stand" style="left:' + (d.x - 92) + 'px;top:' + (GROUND - 26) + 'px"></div>');
+  const sg = mk('decks', '<div class="sign" style="left:' + (d.x - 56) + 'px;top:' + (GROUND - 440) + 'px;background:' + d.bg + '">' + d.ch + '</div>');
+  DECKS[k] = { host, cards, texts, stand: st, sign: sg, x: d.x };
+});
+/* 卡片状态：'idle' 米白 / 'yellow' 正在执行（先指再动）/ 'gray' 没执行到 / 'green' 跑完 */
+const CARD_BG = { idle: '#fffaf0', yellow: '#fff3c4', gray: '#e6e3ec', green: '#d7f0d9' };
+const CARD_BD = { idle: INK, yellow: YELLOW, gray: '#9a95a6', green: GREEN };
+function renderDecks(t, c, st) {
+  ['L', 'R'].forEach((k) => {
+    const D = DECKS[k], s = st[k] || {};
+    const on = s.show !== false;
+    const al = s.alpha == null ? 1 : s.alpha;               // 整叠淡入（镜 21 开头右叠跟着作坊一起出现）
+    [D.host, D.stand].forEach((e) => { vis(e, on); e.style.opacity = al.toFixed(3); });
+    const rise = s.enter == null ? 1 : eo(s.enter);          // 入场：从地面升起
+    D.cards.forEach((cd, i) => {
+      vis(cd, on); vis(D.texts[i], on);
+      if (!on) return;
+      const state = (s.states && s.states[i]) || 'idle';
+      cd.style.background = CARD_BG[state];
+      cd.style.borderColor = CARD_BD[state];
+      cd.style.boxShadow = state === 'yellow' ? '0 0 0 8px rgba(255,201,60,.45),0 8px 0 rgba(59,42,94,.16)' : '0 8px 0 rgba(59,42,94,.16)';
+      cd.style.opacity = ((state === 'gray' ? 0.62 : 1) * al).toFixed(3);
+      const top = GROUND - (26 + 196 + i * 46) + (1 - rise) * 260;
+      cd.style.top = top.toFixed(1) + 'px';
+      cd.style.transform = 'rotate(' + ((i - 1) * 1.6 * (s.tilt || 0)).toFixed(2) + 'deg)';
+      D.texts[i].style.top = (top + 46).toFixed(1) + 'px';
+      setT(D.texts[i], s.texts ? (s.texts[i] || '') : '');
+      vis(D.texts[i], on && !!(s.texts && s.texts[i]));
+      D.texts[i].style.opacity = ((state === 'gray' ? 0.55 : 1) * al).toFixed(3);
+      safeText(D.texts[i], D.x, top + 46 + 20, 58, 24, c);
+    });
+    vis(D.sign, on && s.sign !== false);
+    if (on && s.sign !== false) {
+      /* 路线牌在原位从上方落定（不穿过下面那叠卡的字） */
+      const sr = s.signRise == null ? rise : eo(c01(s.signRise));
+      D.sign.style.transform = 'translateY(' + ((1 - sr) * -60).toFixed(1) + 'px) scale(' + (lerp(0.4, 1, sr) * (1 + 0.12 * (s.pulse || 0))).toFixed(3) + ')';
+      D.sign.style.opacity = (Math.min(1, sr * 2.5) * (s.signDim ? 0.5 : 1) * al).toFixed(3);
+      safeText(D.sign, D.x, GROUND - 440 + 42, 56, 42, c);
+    }
+  });
+}
+/* 本帧两叠卡上「有字的元件」的世界矩形 [x0,y0,x1,y1]，青蛙旗子上的字扫到就藏起来 */
+function deckTextRects(fk) {
+  const out = [];
+  ['L', 'R'].forEach((k) => {
+    const s = fk[k] || {};
+    if (s.show === false) return;
+    const rise = s.enter == null ? 1 : eo(s.enter);
+    for (let i = 0; i < 3; i++) {
+      if (!s.texts || !s.texts[i]) continue;
+      const top = GROUND - (26 + 196 + i * 46) + (1 - rise) * 260;
+      out.push([DECK[k].x - 58, top + 46, DECK[k].x + 58, top + 46 + 36]);
+    }
+    if (s.sign !== false) {
+      const sr = s.signRise == null ? rise : eo(c01(s.signRise));
+      out.push([DECK[k].x - 56, GROUND - 440 - 60 * (1 - sr), DECK[k].x + 56, GROUND - 440 + 84]);
+    }
+  });
+  return out;
+}
+
+/* 06-hand — 写卡的人：全季只露出一只手，握着笔。笔尖是原点，方便对准正在写的字。 */
+$('hand').innerHTML = '<svg width="360" height="560" viewBox="-120 -500 360 560" style="overflow:visible;position:absolute;left:-120px;top:-500px">' +
+  '<g transform="rotate(18)">' +
+  '<rect x="34" y="-520" width="104" height="240" rx="22" fill="#8f86a8" stroke="' + INK + '" stroke-width="6"/>' +
+  '<rect x="34" y="-300" width="104" height="36" rx="10" fill="#fdf3e1" stroke="' + INK + '" stroke-width="5"/>' +
+  '<ellipse cx="42" cy="-218" rx="70" ry="56" fill="#f6d2b8" stroke="' + INK + '" stroke-width="6"/>' +
+  '<rect x="-22" y="-150" width="26" height="150" rx="12" fill="' + PURPLE + '" stroke="' + INK + '" stroke-width="5"/>' +
+  '<path d="M-22 0 L9 0 L-6 26 Z" fill="' + INK + '"/>' +
+  '<rect x="-34" y="-214" width="76" height="34" rx="17" fill="#f6d2b8" stroke="' + INK + '" stroke-width="5"/>' +
+  '<rect x="-30" y="-176" width="66" height="30" rx="15" fill="#f6d2b8" stroke="' + INK + '" stroke-width="5"/>' +
+  '</g></svg>';
+const HAND = $('hand');
+/* o: {on, x, y, rot, wob}  rot 为笔的整体倾角，wob 是写字时的轻微抖动幅度 */
+function renderHand(t, o) {
+  vis(HAND, !!o.on);
+  if (!o.on) return;
+  const wob = o.wob || 0;
+  HAND.style.transform = 'translate(' + (o.x + wob * Math.sin(t * 26)).toFixed(1) + 'px,' + (o.y + wob * 0.6 * Math.cos(t * 19)).toFixed(1) + 'px) rotate(' + (o.rot || 0).toFixed(2) + 'deg) scale(' + (o.scale || 0.85).toFixed(3) + ')';
+  HAND.style.opacity = (o.alpha == null ? 1 : o.alpha).toFixed(3);
+}
+
+/* 07-phone — 手机登录框：手指点「登录」，红字「密码错误」弹出。镜 1 特写，镜 20 缩到左半屏。 */
+const PH = { phone: $('phone'), err: $('phone').querySelector('.err'), btn: $('phone').querySelector('.btn'), finger: $('finger'),
+  pwd: $('phone').querySelectorAll('.fld')[1] };
+const PH_ERR = PH.err;
+/* 密码框里的光标：一直在闪，报错后边框跟着泛红 */
+const CARET = document.createElement('i');
+CARET.style.cssText = 'position:absolute;left:168px;top:15px;width:5px;height:38px;border-radius:2px;background:' + INK;
+PH.pwd.appendChild(CARET);
+function renderPhone(t, o) {
+  vis($('phoneScene'), !!o.on);
+  if (!o.on) return;
+  $('phoneScene').style.opacity = (o.alpha == null ? 1 : o.alpha).toFixed(3);   // 镜 21 开头退场时淡出
+  const s = o.scale || 1, x = o.cx - 220 * s, y = o.cy - 410 * s + (o.float || 0) * Math.sin(t * 1.9);
+  PH.phone.style.transformOrigin = '0 0';
+  PH.phone.style.transform = 'translate(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px) scale(' + s.toFixed(4) + ')';
+  /* 错误红字：弹出（eback）+ 落定后轻晃一下，之后保持极轻的呼吸 */
+  const e = c01(o.errU || 0), breathe = e >= 1 ? 1 + 0.025 * Math.sin(t * 4.2) : 1;
+  PH_ERR.style.opacity = (e > 0 ? Math.min(1, e * 4) : 0).toFixed(3);
+  PH_ERR.style.transform = 'scale(' + (e > 0 ? eback(e) * breathe : 0.02).toFixed(3) + ') translateX(' + (o.shake ? 10 * Math.sin(o.shake * Math.PI * 6) * (1 - o.shake) : 0).toFixed(1) + 'px)';
+  CARET.style.opacity = Math.sin(t * 6.0) > -0.15 ? '1' : '0';
+  const red = e * (0.55 + 0.45 * Math.sin(t * 5.2));
+  PH.pwd.style.borderColor = e > 0 ? 'rgb(' + Math.round(lerp(228, 214, red)) + ',' + Math.round(lerp(217, 69, red)) + ',' + Math.round(lerp(198, 61, red)) + ')' : '#e4d9c6';
+  /* 手指：从右下滑入 → 按下（挤压）→ 抬起退场 */
+  const bx = x + (20 + 32 + 160) * s, by = y + (20 + 400 + 46) * s;
+  const a = c01(o.approachU || 0), r = c01(o.retreatU || 0);
+  const fx = lerp(bx + 300, bx, eo(a)) + 320 * ei(r), fy = lerp(by + 520, by, eo(a)) + 620 * ei(r);
+  const press = o.press || 0;
+  PH.finger.style.transform = 'translate(' + (fx - 55).toFixed(1) + 'px,' + (fy - 22 + 14 * press).toFixed(1) + 'px) rotate(' + (-18 + 6 * press).toFixed(2) + 'deg) scale(' + (1 - 0.08 * press).toFixed(3) + ')';
+  PH.finger.style.opacity = (o.fingerOn === false ? 0 : 1).toFixed(2);
+  PH.btn.style.transform = 'scale(' + (1 - 0.06 * press).toFixed(3) + ')';
+  PH.btn.style.background = press > 0.3 ? '#2f7a48' : GREEN;
+}
+
+/* 08-scenes — 特写层：紫色问题卡、货架上的蓝签盒子、紫色代码卡、镜 20 的并线。 */
+const EXPR = 'bread >= 2', CODE = ['bread = 1', 'if bread >= 2:', '    print("做三明治")', 'else:', '    print("还差", 2 - bread, "片")'];
+const BIG = { wrap: $('bigwrap'), card: $('bigcard'), expr: $('expr'), ask: $('ask'), sy: $('stampY'), sn: $('stampN'), slot: $('bigslot') };
+const SH = { box: $('sbox'), slices: [], expr: $('sexpr'), stamp: $('sstamp') };
+SH.box.style.width = '320px'; SH.box.style.height = '230px';
+SH.box.style.transform = 'translate(380px,190px)';
+$('stag').style.left = '70px'; $('stag').style.top = '34px';
+for (let i = 0; i < 3; i++) { const s = mk('slices', '<div class="slice"></div>'); s.style.left = (36 + i * 88) + 'px'; s.style.top = '120px'; SH.slices.push(s); }
+const SHELFBOARD = mk('shelfScene', '<div class="shelf" style="left:300px;top:420px;width:480px"></div>');
+$('shelfScene').insertBefore(SHELFBOARD, SH.box);
+SH.expr.style.transform = 'translate(60px,250px)'; SH.expr.style.width = '310px'; SH.expr.style.fontSize = '50px';
+SH.stamp.style.transform = 'translate(740px,200px)';
+const CO = { card: $('code'), lines: [], out: $('out') };
+CO.card.style.transform = 'translate(160px,470px)';
+CODE.forEach((s, i) => { const el = mk('clines', '<div class="cl mono"></div>'); el.style.top = (510 + i * 58) + 'px'; el.style.left = '204px'; el.textContent = s; CO.lines.push(el); });
+CO.out.style.transform = 'translate(190px,960px)';
+
+/* 紫色问题卡特写（镜 6–8） */
+function renderBig(t, o) {
+  vis($('bigScene'), !!o.on); if (!o.on) return;
+  const a = eback(c01(o.appear || 0)), ins = eio(c01(o.insertU || 0));
+  const sc = lerp(1, 0.2, ins), dy = lerp(0, 470, ins) + (1 - a) * -160;
+  BIG.wrap.style.transformOrigin = '540px 700px';
+  BIG.wrap.style.transform = 'translate(0px,' + dy.toFixed(1) + 'px) scale(' + sc.toFixed(4) + ')';
+  BIG.wrap.style.opacity = (o.alpha == null ? 1 : o.alpha).toFixed(3);
+  BIG.card.style.transform = 'translate(190px,510px)';
+  BIG.card.style.background = o.glow > 0.02 ? '#fff7e0' : '#fffaf0';
+  BIG.card.style.boxShadow = '0 0 0 ' + (10 * o.glow).toFixed(1) + 'px rgba(255,201,60,' + (0.5 * o.glow).toFixed(3) + '),0 14px 0 rgba(59,42,94,.16)';
+  const n = Math.round(EXPR.length * c01(o.exprU || 0));
+  setT(BIG.expr, EXPR.slice(0, n)); vis(BIG.expr, n > 0);
+  BIG.expr.style.transform = 'translate(190px,560px)';
+  BIG.expr.style.color = o.glow > 0.5 ? '#5b32b8' : PURPLE;
+  BIG.expr.style.textShadow = '0 0 ' + (18 * o.glow).toFixed(1) + 'px rgba(255,201,60,' + (0.9 * o.glow).toFixed(3) + ')';
+  const q = eo(c01(o.askU || 0));
+  BIG.ask.style.transform = 'translate(190px,' + (720 + 14 * (1 - q)).toFixed(1) + 'px)';
+  BIG.ask.style.opacity = q.toFixed(3);
+  setT(BIG.ask, '面包够两片？'); vis(BIG.ask, q > 0.02);
+  [['sy', o.stampY, 334], ['sn', o.stampN, 614]].forEach(([k, u, x]) => {
+    const e = c01(u || 0), el = BIG[k];
+    el.style.transform = 'translate(' + x + 'px,' + (900 + 40 * (1 - eback(e))).toFixed(1) + 'px) scale(' + (e > 0 ? eback(e) : 0.02).toFixed(3) + ')';
+    el.style.opacity = (e > 0 ? Math.min(1, e * 5) * (1 - c01((o.insertU || 0) * 2.5)) : 0).toFixed(3);
+  });
+  vis(BIG.slot, (o.insertU || 0) > 0);
+}
+/* 货架特写：蓝签 bread 盒 + 算式（镜 12–13） */
+function renderShelf(t, o) {
+  vis($('shelfScene'), !!o.on); if (!o.on) return;
+  SH.slices.forEach((s, i) => {
+    const on = i < (o.n || 0), pop = o.pop && o.pop[i] != null ? eback(c01(o.pop[i])) : 1;
+    s.style.opacity = on ? '1' : '0';
+    s.style.transform = 'translate(0px,' + (-26 * (1 - pop)).toFixed(1) + 'px) scale(' + (on ? lerp(0.6, 1, pop) : 0.02).toFixed(3) + ')';
+  });
+  setT(SH.expr, o.expr || EXPR); vis(SH.expr, true);
+  SH.expr.style.color = o.glow > 0.5 ? '#5b32b8' : PURPLE;
+  SH.expr.style.textShadow = '0 0 ' + (20 * (o.glow || 0)).toFixed(1) + 'px rgba(255,201,60,' + (0.9 * (o.glow || 0)).toFixed(3) + ')';
+  const e = c01(o.stampU || 0);
+  SH.stamp.style.opacity = (e > 0 ? Math.min(1, e * 5) : 0).toFixed(3);
+  SH.stamp.style.transform = 'translate(740px,' + (215 + 40 * (1 - eback(e))).toFixed(1) + 'px) scale(' + (e > 0 ? eback(e) : 0.02).toFixed(3) + ')';
+  SH.stamp.style.background = o.stampBg || GRAY;
+  setT(SH.stamp, o.stampCh || '否');
+}
+/* 紫色代码卡（镜 14、16） */
+function renderCode(t, o) {
+  vis($('codeScene'), !!o.on); if (!o.on) return;
+  const a = eback(c01(o.appear || 0));
+  CO.card.style.transform = 'translate(160px,' + (470 + (1 - a) * -140).toFixed(1) + 'px)';
+  CO.card.style.opacity = Math.min(1, c01(o.appear || 0) * 4).toFixed(3);
+  CO.card.style.boxShadow = '0 0 0 ' + (10 * (o.glow || 0)).toFixed(1) + 'px rgba(255,201,60,' + (0.45 * (o.glow || 0)).toFixed(3) + '),0 14px 0 rgba(59,42,94,.16)';
+  CO.lines.forEach((el, i) => {
+    const r = c01((o.lineU && o.lineU[i]) || 0);
+    el.style.opacity = r.toFixed(3);
+    el.style.transform = 'translateX(' + (16 * (1 - eo(r))).toFixed(1) + 'px)';
+    el.textContent = (o.lines && o.lines[i]) || CODE[i];
+    const hl = o.hl && o.hl[i] ? o.hl[i] : 0;
+    el.style.background = hl > 0.02 ? 'rgba(255,201,60,' + (0.38 * hl).toFixed(3) + ')' : 'transparent';
+    el.style.borderRadius = '8px';
+  });
+  const e = c01(o.outU || 0);
+  CO.out.style.opacity = (e > 0 ? Math.min(1, e * 4) : 0).toFixed(3);
+  CO.out.style.transform = 'translate(190px,' + (960 + 30 * (1 - eo(e))).toFixed(1) + 'px) scale(' + (e > 0 ? lerp(0.85, 1, eo(e)) : 0.02).toFixed(3) + ')';
+  setT(CO.out, o.out || ''); vis(CO.out, !!o.out);
+  CO.out.style.color = o.outColor || INK;
+}
+/* 镜 20：把手机的「密码错误」和作坊里灰旗那叠并成一条线 */
+function renderSplit(t, o) {
+  vis($('splitBar'), !!o.on); if (!o.on) return;
+  $('splitBar').style.opacity = (o.alpha == null ? 1 : o.alpha).toFixed(3);
+  const u = eio(c01(o.linkU || 0)), L = 760;
+  $('link').innerHTML = '<path d="M371 884 C 520 884, 640 880, 778 858" fill="none" stroke="' + INK + '" stroke-width="10" stroke-linecap="round" stroke-dasharray="' + L + '" stroke-dashoffset="' + (L * (1 - u)).toFixed(1) + '"/>' +
+    (u > 0.96 ? '<circle cx="778" cy="858" r="16" fill="' + GRAY + '" stroke="' + INK + '" stroke-width="6"/>' : '');
+}
+
+/* 09-shots — 节拍表：所有时刻由 timeline 的 words 推导，不写死秒数。 */
+const T = {
+  tap: W(1, '输错'), err: W(1, '密码'),
+  gray2: W(2, '举灰旗'), turn2: W(2, '否'),
+  look3: W(3, '回答'), blink3: W(3, '或者'),
+  green4: W(4, '绿旗'), signL4: W(4, '走这条'), deckR4: W(4, '走那条'),
+  look5: W(5, '谁'),
+  write6: W(6, '岔口上'), ask6: W(6, '问题'),
+  stampY7: W(7, '是'), stampN7: W(7, '否'),
+  insert8: W(8, '写'), glow8: W(8, '好'),
+  green9: W(9, '是'), deckR9: W(9, '比特'), step9: W(9, '翻'),
+  gray10: W(10, '否'), deckL10: W(10, '另一叠'),
+  boxGlow12: W(12, '算'),
+  expr13: W(13, '比如'), stamp13: W(13, '一片'), flag13: W(13, '面包'),
+  code14: W(14, '写'), hl14: W(14, '两条路'), out14: W(14, '写好'),
+  exec15: W(15, '还差'), tick15: W(15, '一片'),
+  n16: W(16, '三片'), out16: W(16, '三明治'),
+  flip18a: W(18, '犹豫'), flip18b: W(18, '心情'),
+  link20: W(20, '岔口'),
+  stack22: W(22, '一百'), look22: W(22, '一百', 1),
+};
+/* 岔口两叠卡的文字：钩子段演密码（提示错误），正片演面包（还差 1 片 / 做三明治） */
+const TXT = { err: ['', '', '提示错误'], gray: ['', '', '还差 1 片'], green: ['', '', '做三明治'] };
+const X_L = 450, X_R = 650, X_END = 600;          // 比特在岔口的三个站位
+/* 场景分区：每段用哪种画面 */
+const SCENES = [
+  ['phone', 0], ['fork', S(2).start], ['big', S(6).start], ['fork', S(9).start], ['shelf', S(12).start],
+  ['code', S(14).start], ['fork', S(15).start], ['shelf', S(16).start], ['code', T.out16 - 0.3],
+  ['fork', S(17).start], ['split', S(20).start], ['fork', S(21).start],
+];
+const sceneAt = (t) => { let k = SCENES[0][0]; for (const s of SCENES) if (t >= s[1]) k = s[0]; return k; };
+/* 硬切点（转场本身就是离场）：在这些时刻闪一下。镜 20→21 改成手机退场 + 全景淡入的过渡，不闪 */
+const T21 = S(21).start;
+const CUTS = SCENES.slice(1).map((s) => s[1]).filter((t) => t !== T21);
+/* 镜头：岔口全景只做纵向倾斜和横移（横向缩放会把右叠卡上的字推出文字安全框） */
+function camAt(t) {
+  let cx = 540, cy = 960;
+  const up = eio(prog(t, S(5).start + 0.1, S(5).start + 1.1));       // 镜 5 抬头看向高处的写卡的手
+  if (t >= S(5).start && t < S(6).start) cy = lerp(960, 880, up);
+  if (t >= S(2).start && t < S(5).start) cy = 950;
+  if (t >= S(20).start && t < S(21).start) cx = -22;                  // 镜 20：灰旗那叠在右半屏
+  if (t >= S(21).start) cx = lerp(-22, 540, eio(prog(t, S(21).start + 0.1, S(21).start + 1.15)));
+  return { s: 1, cx, cy };
+}
+/* 执行过的卡（业务状态）：灰旗那叠第 1 张 → 绿旗那叠第 1、2 张 */
+const EXEC1 = T.exec15, EXEC2 = S(17).start + 0.1, EXEC3 = S(19).start + 1.3;
+function orderAt(t) { return t < EXEC1 ? [] : t < EXEC2 ? ['否-1'] : t < EXEC3 ? ['否-1', '是-1'] : ['否-1', '是-1', '是-2']; }
+
+/* 10-fork — 岔口全景的逐镜状态：比特、青蛙、两叠卡、三明治、卡堆。全部是 t 的纯函数。 */
+const sw = (t, a, d) => eio(prog(t, a, a + d));            // 从 a 起、历时 d 的 0→1
+const pulse = (t, a, d) => bump(prog(t, a, a + d));        // 0→1→0
+const IDLE = { x: X_L, headTurn: 0, headTilt: 0, eyes: 'open', mouth: 'smile' };
+const st3 = (a, b, c) => ['', '', ''].map((_, i) => (i === 2 ? a : b || c || ''));
+function forkState(t) {
+  const s = { L: { show: true, sign: true, texts: TXT.gray, states: ['idle', 'idle', 'idle'] },
+    R: { show: true, sign: true, texts: TXT.green, states: ['idle', 'idle', 'idle'] },
+    frog: { n: 0, y: 0, show: true }, bit: Object.assign({}, IDLE), sand: 0, pile: 0, tickL: 0, tickR: 0, showBit: true };
+  const b = s.bit;
+  if (t < S(6).start) {                                     // 镜 2–5：钩子段，密码的例子
+    s.L.texts = TXT.err; s.R.texts = ['', '', '']; s.R.show = t >= T.deckR4;
+    s.L.enter = prog(t, S(2).start + 0.05, S(2).start + 0.55);
+    s.L.sign = t >= T.signL4; s.L.signRise = prog(t, T.signL4, T.signL4 + 0.35);
+    s.R.enter = prog(t, T.deckR4, T.deckR4 + 0.45);
+    s.frog.n = sw(t, T.gray2 - 0.1, 0.4); s.frog.y = sw(t, T.green4 - 0.1, 0.4);
+    const w = bitWalk(prog(t, T.turn2 + 0.15, T.turn2 + 0.75), 640, X_L);
+    b.x = w.x; b.y = w.y; b.squash = w.squash; b.lean = w.lean;
+    const turn = bitTurn(prog(t, T.turn2, T.turn2 + 0.3), 0.7, -1);
+    b.headTurn = turn.headTurn; b.headTilt = turn.headTilt;
+    if (t >= T.look3) b.headTurn = lerp(-1, 1, sw(t, T.look3, 0.25));
+    if (t >= T.signL4) b.headTurn = lerp(1, -1, sw(t, T.signL4, 0.25));
+    if (t >= T.deckR4) b.headTurn = lerp(-1, 1, sw(t, T.deckR4, 0.25));
+    if (t >= T.look5) { b.headTurn = lerp(1, 0.5, sw(t, T.look5, 0.3)); b.headTilt = -20 * sw(t, T.look5, 0.35); b.eyes = 'wide'; }
+    b.blink = pulse(t, T.blink3, 0.14);
+  } else if (t < S(12).start) {                             // 镜 9–11：是→右叠，否→左叠
+    s.frog.y = sw(t, T.green9 - 0.05, 0.3) * (1 - sw(t, T.gray10 - 0.05, 0.3));
+    s.frog.n = sw(t, T.gray10 - 0.05, 0.3);
+    s.R.states[2] = t >= T.deckR9 && t < T.gray10 ? 'yellow' : t >= T.gray10 && t < S(11).start + 0.2 ? 'gray' : 'idle';
+    s.L.states[2] = t >= T.deckL10 && t < S(11).start + 0.2 ? 'yellow' : 'idle';
+    const w1 = bitWalk(prog(t, T.step9, T.step9 + 0.55), X_L, X_R), w2 = bitWalk(prog(t, T.deckL10, T.deckL10 + 0.6), X_R, X_L);
+    const w = t < T.deckL10 ? w1 : w2;
+    b.x = w.x; b.y = w.y; b.squash = w.squash; b.lean = w.lean;
+    b.headTurn = t < T.deckR9 ? 1 : t < T.deckL10 ? 1 : t < S(11).start + 0.15 ? -1 : t < S(11).start + 0.85 ? lerp(-1, 1, sw(t, S(11).start + 0.15, 0.25)) : lerp(1, -1, sw(t, S(11).start + 0.85, 0.25));
+    b.eyes = t >= T.deckR9 && t < T.step9 ? 'wide' : 'open';
+  } else if (t < S(15).start) {                             // 镜 12–14：货架特写 / 代码卡（不在岔口）
+    s.L.show = false; s.R.show = false;
+  } else if (t < S(16).start) {                             // 镜 15：灰旗那叠第 1 张卡执行
+    s.frog.n = 1;
+    s.L.states[2] = t < T.tick15 ? 'yellow' : 'green'; s.R.states[2] = 'gray';
+    s.tickL = sw(t, T.tick15, 0.3);
+    b.headTurn = -1; const nd = bitNod(prog(t, T.tick15 + 0.1, T.tick15 + 0.6), 1); b.headTilt = nd.headTilt;
+  } else if (t < S(17).start) {                             // 镜 16：货架 / 代码卡
+    s.L.show = false; s.R.show = false;
+  } else if (t < S(20).start) {                             // 镜 17–19：绿旗那叠
+    const a = S(17).start;
+    s.L.states = ['gray', 'gray', 'gray'];
+    s.frog.y = 1;
+    if (t < S(18).start) {
+      [2, 1, 0].forEach((i, k) => { s.R.states[i] = t >= a + 0.1 + k * 0.3 && t < a + 1.15 ? 'yellow' : 'idle'; });
+      b.headTurn = 1; const nd = bitNod(prog(t, a + 0.5, a + 1.2), 2); b.headTilt = nd.headTilt;
+    } else if (t < S(19).start) {
+      s.L.states = ['idle', 'idle', 'idle'];
+      const f1 = sw(t, T.flip18a, 0.08), f2 = sw(t, T.flip18b, 0.08);
+      s.frog.n = f1 * (1 - f2); s.frog.y = (1 - f1) + f2;
+      b.headTurn = 1; b.blink = pulse(t, T.flip18b + 0.2, 0.14);
+    } else {
+      const a19 = S(19).start, done = a19 + 1.3;
+      const w = bitWalk(prog(t, a19 + 0.15, done), X_L, X_END);
+      b.x = w.x; b.y = w.y; b.squash = w.squash; b.lean = w.lean; b.headTurn = 1;
+      if (t >= done) { s.R.states = ['green', 'green', 'green']; s.R.texts = ['', '', '']; s.sand = prog(t, done, done + 0.35); s.tickR = sw(t, done, 0.3); b.eyes = 'happy'; b.puff = pulse(t, done, 1.0); }
+      const down = sw(t, a19 + 1.15, 0.35);
+      s.frog.y = 1 - down; s.frog.n = 0;
+    }
+  } else if (t < S(21).start) {                             // 镜 20：左手机、右灰旗那叠
+    s.R.show = false; s.frog.show = false; s.showBit = false;
+  } else {                                                  // 镜 21–22：拉远 / 卡堆
+    s.frog.n = 0; s.frog.y = 0;
+    b.headTurn = 1;
+    if (t >= S(22).start) {
+      s.L.show = false;
+      const back = sw(t, T.stack22 - 0.55, 0.3), front = sw(t, T.look22, 0.25);
+      b.headTurn = lerp(1, -1, back) * (1 - front);
+      s.pile = Math.round(lerp(1, 13, eo(prog(t, T.stack22 - 0.3, T.look22 - 0.1))));
+      if (t >= T.look22) { b.eyes = 'wide'; b.mouth = 'o'; b.headTilt = -6 * front; }
+    }
+  }
+  return s;
+}
+/* 镜 21–22 的待机加成（0..1，渐入）：青蛙和比特都站着，只有字幕在走，这段微动要更明显 */
+const ambient = (t) => eio(prog(t, T21 + 0.15, T21 + 0.85));
+/* 把加成写进比特姿态：重心小幅左右挪、头微歪、呼吸起伏、尾巴摆、耳朵抖得更开 */
+function applyAmbient(t, b, amb) {
+  b.x = (b.x || 0) + amb * 9 * Math.sin(t * 1.25 + 0.4);
+  b.headTilt = (b.headTilt || 0) + amb * 4.5 * Math.sin(t * 1.7 + 1.1);
+  b.squash = (b.squash || 0) + amb * 0.07 * Math.sin(t * 2.4 + 0.8);
+  b.tail = amb * 16 * Math.sin(t * 2.6 + 0.5);
+  b.ear = amb;
+}
+
+/* 11-over — 特写层与手机的逐镜状态（镜 1、6–8、12–14、16、20）。 */
+function phoneState(t) {
+  if (t < S(2).start) {
+    const push = eio(prog(t, 0, S(1).end));
+    return { on: true, cx: 540, cy: 760, scale: lerp(1, 1.06, push), float: 5,
+      approachU: prog(t, T.tap - 0.45, T.tap), press: pulse(t, T.tap - 0.03, 0.22), retreatU: prog(t, T.tap + 0.22, T.tap + 0.72),
+      errU: prog(t, T.err, T.err + 0.4), shake: prog(t, T.err + 0.05, T.err + 0.45) };
+  }
+  /* 镜 20 → 镜 21：手机不硬切，缩着往左退场（镜头同时向右摇），和作坊全景交叉淡入 */
+  if (t >= S(20).start && t < T21 + 0.24) {
+    const out = eio(prog(t, T21 - 0.24, T21 + 0.24));
+    return { on: true, cx: lerp(300, 236, out), cy: 780, scale: lerp(0.74, 0.6, out), approachU: 1, press: 0, retreatU: 0,
+      errU: 1, shake: 0, fingerOn: false, alpha: 1 - out };
+  }
+  return { on: false };
+}
+function bigState(t) {
+  const ins = prog(t, T.insert8, T.insert8 + 0.55);
+  const o = { on: true, appear: prog(t, S(6).start + 0.05, S(6).start + 0.5), exprU: prog(t, T.write6, T.ask6 - 0.1),
+    askU: prog(t, T.ask6, T.ask6 + 0.3), stampY: prog(t, T.stampY7, T.stampY7 + 0.35), stampN: prog(t, T.stampN7, T.stampN7 + 0.35),
+    insertU: ins, glow: 0.9 * pulse(t, T.glow8, 0.7), alpha: 1 - 0.0 };
+  o.hand = { on: false };
+  const n = Math.round(EXPR.length * o.exprU);
+  /* 算式是居中排的：已写出的字右沿在 540 + n·31（等宽字宽 62）。笔尖停在字的右侧，笔杆往右上斜，不压字 */
+  const penX = 540 + n * 31 + 26;
+  if (t >= T.write6 - 0.25 && t < T.ask6 + 0.2) o.hand = { on: true, x: penX, y: 646, rot: -8, wob: 3, scale: 0.8 };
+  else if (t >= T.ask6 + 0.2 && t < S(7).start) { const k = eio(prog(t, T.ask6 + 0.2, T.ask6 + 0.6)); o.hand = { on: true, x: lerp(penX, 880, k), y: lerp(646, 380, k), rot: lerp(-8, -24, k), wob: 0, scale: 0.8 }; }
+  else if (t >= T.insert8 - 0.3 && t < T.insert8 + 0.8) {
+    /* 插卡：笔尖一直贴在卡片上沿跟着往下走，从上面推，不盖住卡上的字（卡片本身用的是 eio(insertU)） */
+    const k = eio(ins), sc = lerp(1, 0.2, k), dy = lerp(0, 470, k);
+    const topY = 700 + (510 - 700) * sc + dy;
+    o.hand = { on: true, x: 540, y: topY - 34, rot: -6, wob: 0, scale: 0.8, alpha: sw(t, T.insert8 - 0.3, 0.2) * (1 - sw(t, T.insert8 + 0.6, 0.2)) };
+  }
+  return o;
+}
+function shelfState(t) {
+  const o = { on: true, n: 1, pop: [1, 1, 1], expr: EXPR, glow: 0, stampU: 0, stampCh: '否', stampBg: GRAY, frog: { n: 0, y: 0, show: true }, bit: { x: 330, headTurn: 1 } };
+  if (t < S(14).start) {                                   // 镜 12–13
+    o.glow = sw(t, T.boxGlow12 - 0.1, 0.3) * (1 - sw(t, S(13).start - 0.05, 0.25));
+    if (t >= T.expr13) o.expr = '1 >= 2';
+    o.stampU = prog(t, T.stamp13, T.stamp13 + 0.35);
+    o.frog.n = sw(t, T.flag13 - 0.05, 0.3);
+    o.bit.nod = pulse(t, T.stamp13 + 0.1, 0.5);
+  } else {                                                 // 镜 16 前半：盒里数到 3
+    const a = T.n16 - 0.14, b = T.n16 + 0.06;
+    o.n = t >= b ? 3 : t >= a ? 2 : 1;
+    o.pop = [1, prog(t, a, a + 0.25), prog(t, b, b + 0.25)];
+    o.expr = t >= b ? '3 >= 2' : t >= a ? '2 >= 2' : '1 >= 2';
+    o.stampU = prog(t, b + 0.1, b + 0.45); o.stampCh = '是'; o.stampBg = GREEN;
+    o.frog.y = sw(t, b + 0.05, 0.3); o.frog.n = 1 - o.frog.y;
+  }
+  return o;
+}
+function codeState(t) {
+  const o = { on: true, appear: 1, lines: CODE.slice(), lineU: [1, 1, 1, 1, 1], hl: [0, 0, 0, 0, 0], out: '', outU: 0, outColor: INK, glow: 0 };
+  if (t < S(15).start) {                                   // 镜 14：五条代码 + 输出「还差 1 片」
+    o.appear = prog(t, S(14).start + 0.05, S(14).start + 0.5);
+    o.lineU = CODE.map((_, i) => prog(t, T.code14 + i * 0.14, T.code14 + i * 0.14 + 0.25));
+    const h = sw(t, T.hl14, 0.3); o.hl[1] = h; o.hl[3] = h;
+    o.out = '还差 1 片'; o.outU = prog(t, T.out14, T.out14 + 0.35);
+    o.glow = 0.6 * pulse(t, T.hl14, 0.9);
+  } else {                                                 // 镜 16 后半：同一张卡重跑，输出变「做三明治」
+    o.lines[0] = 'bread = 3';
+    o.hl[1] = sw(t, T.out16 - 0.15, 0.2);
+    o.out = '做三明治'; o.outU = prog(t, T.out16, T.out16 + 0.35); o.outColor = GREEN;
+    o.glow = 0.6 * pulse(t, T.out16, 0.8);
+  }
+  return o;
+}
+/* 并线在镜 21 开头跟着手机一起淡出，不硬切 */
+const splitState = (t) => ({ on: true, linkU: prog(t, T.link20 - 0.25, T.link20 + 0.4), alpha: 1 - eio(prog(t, T21 - 0.12, T21 + 0.22)) });
+
+/* 12-extra — 岔口里的小道具：镜 22 身后越堆越高的卡堆、卡角打勾、镜 19 做成三明治。 */
+const PILE = [];
+for (let i = 0; i < 13; i++) { const p = mk('stack', '<div class="pile"></div>'); p.style.left = '110px'; p.style.top = (GROUND - 38 * (i + 1) - i * 3) + 'px'; p.style.transform = 'rotate(' + ((i % 2 ? 1 : -1) * (1 + (i % 3))).toFixed(1) + 'deg)'; PILE.push(p); }
+const TICK = { L: mk('ticks', '<div class="tick">✓</div>'), R: mk('ticks', '<div class="tick">✓</div>') };
+TICK.L.style.left = (DECK.L.x - 68) + 'px'; TICK.R.style.left = (DECK.R.x - 68) + 'px';
+TICK.L.style.top = TICK.R.style.top = (GROUND - (26 + 196 + 92) - 22) + 'px';
+const SAND = $('sand');
+function renderExtra(t, c, fk) {
+  PILE.forEach((p, i) => { const on = i < (fk.pile || 0); vis(p, on); if (on) p.style.opacity = '1'; });
+  [['L', fk.tickL], ['R', fk.tickR]].forEach(([k, u]) => {
+    const e = c01(u || 0), el = TICK[k];
+    vis(el, e > 0);
+    if (e > 0) el.style.transform = 'scale(' + eback(e).toFixed(3) + ')';
+  });
+  const s = c01(fk.sand || 0);
+  vis(SAND, s > 0);
+  if (s > 0) SAND.style.transform = 'translate(745px,' + (940 - 30 * (1 - eback(s))).toFixed(1) + 'px) scale(' + lerp(0.5, 1, eback(s)).toFixed(3) + ')';
+}
+
+/* 13-render — 逐帧渲染、字幕、进度条、确定性 seek / __state / __sfx。 */
+function renderHud(t) {
+  $('bar').style.width = (t / TOTAL * 1080).toFixed(1) + 'px';
+  let line = '', sw = 0;
+  for (const s of TIMELINE.shots) for (const c of (s.subs || [])) if (t >= c.t0 && t < c.t1) { line = c.text; sw = Math.min(c01((t - c.t0) / 0.08), c01((c.t1 - t) / 0.08)); }
+  const sub = $('sub');
+  setT(sub, line); sub.hidden = !line;
+  sub.style.opacity = Math.max(sw, 0.02).toFixed(3);
+  sub.style.transform = 'translateX(-50%)';
+  let fl = 0; for (const c of CUTS) { const u = (t - c) / 0.16; if (u >= 0 && u < 1) fl = Math.max(fl, 0.5 * (1 - u)); }
+  const f = $('flash'); f.hidden = fl <= 0.01; if (!f.hidden) f.style.opacity = fl.toFixed(3);
+}
+function render(t) {
+  t = clamp(t, 0, TOTAL);
+  const c = camAt(t), sc = sceneAt(t), amb = ambient(t);
+  /* 镜 21–22：镜头跟着一起慢慢浮动（只动纵向，横向一动右叠路线牌的字就出安全框） */
+  if (amb > 0) c.cy += amb * 7 * Math.sin(t * 0.9 + 0.3);
+  camApply(c); renderBg(t, c);
+  const forkOn = !(sc === 'phone' || sc === 'big' || sc === 'code');
+  const fk = forkState(t);
+  if (sc === 'shelf') { const sh = shelfState(t); fk.frog = sh.frog; Object.assign(fk.bit, sh.bit); if (sh.bit.nod) fk.bit.headTilt = 12 * sh.bit.nod; }
+  /* 镜 20→21 过渡：作坊里的青蛙、比特、右叠卡淡入（手机同时退场） */
+  const fin = t >= T21 ? eio(prog(t, T21, T21 + 0.32)) : 1;
+  fk.R.alpha = fin;
+  $('frogwrap').style.opacity = fin.toFixed(3); $('bitwrap').style.opacity = fin.toFixed(3);
+  if (amb > 0) applyAmbient(t, fk.bit, amb);
+  vis($('shelfs'), sc !== 'shelf'); vis($('decks'), forkOn); vis($('frogwrap'), forkOn && fk.frog.show); vis($('bitwrap'), forkOn && fk.showBit);
+  vis($('stack'), forkOn && (fk.pile || 0) > 0); vis($('ticks'), forkOn);
+  if (forkOn) { renderDecks(t, c, fk); renderFrog(t, fk.frog.n, fk.frog.y, c, deckTextRects(fk), amb); renderBit(t, fk.bit); renderExtra(t, c, fk); }
+  /* 特写层 */
+  const ph = phoneState(t), bg = sc === 'big' ? bigState(t) : { on: false }, sh2 = sc === 'shelf' ? shelfState(t) : { on: false },
+    co = sc === 'code' ? codeState(t) : { on: false },
+    sp = (sc === 'split' || (t >= T21 && t < T21 + 0.24)) ? splitState(t) : { on: false };
+  if (ph.on) { ph.cx = wx(ph.cx, c); ph.cy = wy(ph.cy, c); }
+  $('splitBar').style.transform = 'translate(' + wx(0, c).toFixed(1) + 'px,' + wy(0, c).toFixed(1) + 'px)';
+  renderPhone(t, ph); renderBig(t, bg); renderShelf(t, sh2); renderCode(t, co); renderSplit(t, sp);
+  /* 写卡的手：镜 5 高处那只；镜 6–8 在写卡 / 插卡 */
+  let hand = { on: false };
+  if (sc === 'big' && bg.hand) hand = bg.hand;
+  else if (sc === 'fork' && t >= S(5).start && t < S(6).start) hand = { on: true, x: 760, y: 380, rot: -24, wob: 2, alpha: sw(t, T.look5 - 0.35, 0.3) };
+  renderHand(t, hand);
+  /* 手机 / 写卡的手在前景时，后墙两排货架退成远景（调暗），不跟前景抢层次 */
+  const fg = Math.max(ph.on ? (ph.alpha == null ? 1 : ph.alpha) : 0, hand.on ? (hand.alpha == null ? 1 : hand.alpha) : 0);
+  $('shelfs').style.opacity = lerp(1, 0.3, c01(fg)).toFixed(3);
+  renderHud(t);
+}
+/* 业务状态：order = 已经执行过的卡（按执行顺序） */
+window.__state = (t) => {
+  t = clamp(Number(t) || 0, 0, TOTAL);
+  return { order: orderAt(t), scene: sceneAt(t), shot: TIMELINE.shots.filter((s) => t >= s.start).pop().shot,
+    flag: t < T.green9 ? (t < T.gray2 ? '' : t < T.green4 ? '否' : '是+否') : t < T.gray10 ? '是' : t < T.n16 ? '否' : t < T.out16 ? '是' : '是' };
+};
+window.__sfx = () => ({ click: [T.tap, T.err, T.gray2, T.green4, T.signL4, T.deckR4, T.stampY7, T.stampN7, T.insert8, T.green9, T.deckR9, T.step9, T.gray10, T.deckL10, T.stamp13, T.out14, T.exec15, T.tick15, T.n16, T.out16, T.flip18a, T.flip18b, S(19).start + 1.3, T.link20, T.look22],
+  ding: [T.tick15] });
+let stopped = false, t0 = null;
+function loop(now) { if (stopped) return; if (t0 === null) t0 = now; const t = (now - t0) / 1000; render(t); if (t < TOTAL) requestAnimationFrame(loop); }
+window.seek = (t) => { stopped = true; render(Number(t) || 0); };
+render(0); requestAnimationFrame(loop);
+
+})();
+</script>
+</body>
+</html>

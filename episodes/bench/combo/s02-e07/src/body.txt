@@ -1,0 +1,36 @@
+<div id="stage">
+ <div id="bg" class="abs">
+  <div id="wallpat"></div>
+ </div>
+ <div id="world" class="abs">
+  <div id="floor"></div>
+  <div id="fprops"></div>
+  <div id="lamp"><i></i><b></b><u></u></div>
+  <div id="peg"></div>
+  <div id="shelf">
+   <div class="shelfrow" style="top:0"></div>
+   <div class="shelfrow" style="top:150px"></div>
+  </div>
+  <div id="cards"></div>
+  <div id="bit"></div>
+  <div id="books"></div>
+  <div id="dolls"></div>
+  <div id="arms"></div>
+  <div id="lab" class="txt" hidden></div>
+ </div>
+ <div id="tone" class="abs"></div>
+ <div id="red" class="abs"></div>
+ <div id="vig" class="abs"></div>
+ <div id="codelayer" class="abs" style="width:1080px;height:1920px">
+  <div id="board" hidden><div class="cd" id="code"></div><div class="eq" id="eq" hidden></div></div>
+  <div id="term" hidden><div class="tl" id="tl"></div></div>
+ </div>
+ <div id="hud" class="abs" style="width:1080px;height:1920px">
+  <div id="scale" hidden><i></i><b></b><u></u><em class="txt" id="scl0">0</em><em class="txt" id="scl1">0</em><em class="txt" id="scl2">可调</em></div>
+  <div id="note" class="txt" hidden></div>
+  <div id="sub" hidden></div>
+  <div id="bar"></div>
+ </div>
+ <div id="flash" class="abs" hidden></div>
+ <div id="fade" class="abs" hidden></div>
+</div>

@@ -1,0 +1,23 @@
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;background:#2a2238;overflow:hidden;font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif}
+#stage{position:absolute;left:0;top:0;width:1080px;height:1920px;transform-origin:0 0;overflow:hidden;background:#c3dbe0;font-variant-numeric:tabular-nums}
+.abs{position:absolute;left:0;top:0}
+#bg{left:-300px;top:-380px;width:1680px;height:2680px;transform-origin:840px 1340px}
+#world{width:0;height:0;transform-origin:0 0}
+#fore{width:1080px;height:1920px;pointer-events:none}
+#net{position:absolute;left:0;top:0;width:1080px;height:1920px;pointer-events:none}
+.w{position:absolute;left:0;top:0;overflow:visible}
+#hud{width:1080px;height:1920px;pointer-events:none}
+#lab11{position:absolute;left:540px;top:290px;transform:translateX(-50%);padding:18px 44px;border-radius:28px;background:#fffaf0;border:6px solid #3b2a5e;
+ box-shadow:0 10px 0 rgba(59,42,94,.18);font-size:78px;font-weight:900;color:#3b2a5e;white-space:nowrap;line-height:1.1}
+#lab11 i{font-style:normal;font-size:44px;color:#3d7bd9;margin-left:18px;font-weight:800}
+.card{position:absolute;left:540px;top:280px;transform:translateX(-50%);padding:22px 52px;border-radius:30px;background:#3b2a5e;color:#fdf3e1;
+ text-align:center;white-space:nowrap;box-shadow:0 12px 0 rgba(59,42,94,.2)}
+.card h2{font-size:82px;line-height:1.15;font-weight:900;letter-spacing:6px}
+.card h2 i{font-style:normal;font-size:46px;color:#ffc79e;letter-spacing:2px;margin-left:14px}
+.card p{font-size:40px;color:#ffc79e;margin-top:4px;font-weight:700}
+#sub{position:absolute;left:540px;bottom:480px;width:max-content;max-width:700px;padding:14px 36px;border-radius:22px;background:rgba(47,36,66,.86);
+ color:#fdf3e1;font-size:44px;line-height:1.4;text-align:center;white-space:nowrap;transform:translateX(-50%)}
+#bar{position:absolute;left:0;bottom:0;height:8px;background:#f2b632}
+</style>

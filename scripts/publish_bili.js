@@ -128,7 +128,10 @@ function bili(md, section) {
   // clicking 自制 when it is already on turns it off, so read the state first
   const CL = 'input[placeholder="请选择符合您视频内容的创作声明"]';
   await g.$eval(CL, (x) => x.closest(".bcc-select").querySelector(".bcc-select-option-list").setAttribute("data-ats-claim", "1"));
-  const claimOpen = () => g.$eval(CL, (x) => getComputedStyle(x.closest(".bcc-select").querySelector(".bcc-select-list-wrap")).display != "none");
+  const claimOpen = () => g.$eval(CL, (x) => {   // 2026-12 leave animation keeps display:block with height 0; judge by real height
+    const w = x.closest(".bcc-select").querySelector(".bcc-select-list-wrap");
+    return !!w && w.getBoundingClientRect().height > 0 && !/leave/.test(w.className);
+  });
   const openClaim = async () => { for (let i = 0; i < 3 && !(await claimOpen()); i++) await open(CL); };
   for (let i = 0; i < 3; i++) {   // retry: the first open sometimes closes again before the click lands
     if (await g.evaluate(() => document.querySelector('input[placeholder="请选择符合您视频内容的创作声明"]').closest(".bcc-select").querySelector("li.selected")?.innerText.trim() == "含AI生成内容")) break;
@@ -140,9 +143,10 @@ function bili(md, section) {
   if (await claimOpen()) { await g.keyboard.press("Escape"); await S(400); }
 
   for (let i = 0; i < 3; i++) {
-    if ((await g.$eval(".video-human-type .select-controller", (x) => x.innerText.trim())) == m.zone) break;
+    const shown = await g.$eval(".video-human-type .select-controller", (x) => x.innerText.trim());
+    if (shown == m.zone || shown == m.zone.split(" › ")[0]) break;   // 2026-12 upload UI shows one level: compare against the first segment
     await open(".video-human-type .select-controller");
-    await clickVis(m.zone, ".video-human-type");
+    for (const part of m.zone.split(" › ")) { await clickVis(part, ".video-human-type"); await S(600); }
     await S(800);
   }
   await S(1500);   // changing 分区 resets the auto tags, so tags come after it
@@ -210,7 +214,7 @@ function bili(md, section) {
   got.recreate = (await box("允许二创"))[1];
   got.ownWork = await g.evaluate(() => !!document.querySelector('input[placeholder="请选择符合您视频内容的创作声明"]').closest(".bcc-select").querySelector(".auth-content .option-text-selected"));
   const want = [...m.tags, ...(m.topic ? [m.topic] : [])].sort().join();
-  const ok = got.cover && got.title == m.title && got.claim == "含AI生成内容" && got.ownWork && got.zone == m.zone && got.tags.slice().sort().join() == want
+  const ok = got.cover && got.title == m.title && got.claim == "含AI生成内容" && got.ownWork && (got.zone == m.zone || got.zone == m.zone.split(" › ")[0]) && got.tags.slice().sort().join() == want
     && got.srt && got.watermark && !got.recreate && got.intro.replace(/\s+/g, "") == m.intro.join("").replace(/\s+/g, "");
   console.log(JSON.stringify(got));
   if (!ok) { console.log("CHECK FAILED, nothing saved; page left open, rerun reuses it"); b.disconnect(); process.exit(1); }

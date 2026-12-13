@@ -1,0 +1,21 @@
+<div id="stage">
+ <div id="bg" class="abs"></div>
+ <div id="world" class="abs">
+  <div id="floor"></div>
+  <div id="dogs"></div>
+  <div id="bit"></div>
+  <div id="arm"></div>
+  <div id="fx"></div>
+ </div>
+ <div id="cards" class="abs"><div id="phone"></div></div>
+ <div id="hud" class="abs">
+  <div id="labA" class="lab">属性<em>attribute</em></div>
+  <div id="labM" class="lab">方法<em>method</em></div>
+  <div id="labO" class="lab">对象<em>object</em></div>
+  <div id="code"></div>
+  <div id="out"></div>
+  <div id="sub"></div>
+  <div id="fade"></div>
+  <div id="bar"></div>
+ </div>
+</div>

@@ -1,0 +1,7 @@
+[
+  { "shot": 7, "phrase": "一步", "after": [1] },
+  { "shot": 8, "phrase": "五张", "after": [1, 2] },
+  { "shot": 8, "phrase": "跳", "after": [1, 2, 3, 4, 5] },
+  { "shot": 14, "phrase": "扣", "after": [] },
+  { "shot": 20, "phrase": "对了", "after": [1, 2, 3, 4, 5] }
+]

@@ -4,8 +4,8 @@
 
 | 用途 | 曲名 | 作者 | 页面 | 下载日期 | 许可 |
 |---|---|---|---|---|---|
-| 主题曲（第一季在用） | Funny Whistle | The_Mountain | [搜索页](https://pixabay.com/music/search/funny%20whistle/) | 2026-12-01 | Pixabay Content License |
-| 讲解铺底（第一季在用） | Upbeat Ukulele | Caldena | [搜索页](https://pixabay.com/music/search/upbeat%20ukulele/) | 2026-12-01 | Pixabay Content License |
+| 主题曲（第一季在用） | Funny Whistle | The_Mountain | [曲目页](https://pixabay.com/music/modern-country-funny-whistle-618219/) | 2026-12-01 | Pixabay Content License |
+| 讲解铺底（第一季在用） | Upbeat Ukulele | Caldena | [曲目页](https://pixabay.com/music/happy-childrens-tunes-upbeat-ukulele-617550/) | 2026-12-01 | Pixabay Content License |
 | 备选 | Happy Whistle | The_Mountain | [搜索页](https://pixabay.com/music/search/happy%20whistle/) | 2026-12-01 | Pixabay Content License |
 | 备选 | Whistle Joyride | Top-Flow | [搜索页](https://pixabay.com/music/search/whistle%20joyride/) | 2026-12-01 | Pixabay Content License |
 | 备选 | Funny Ukulele | AtlasAudio | [搜索页](https://pixabay.com/music/search/funny%20ukulele/) | 2026-12-01 | Pixabay Content License |

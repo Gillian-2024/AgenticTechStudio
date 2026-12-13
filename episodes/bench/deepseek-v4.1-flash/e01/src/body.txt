@@ -1,0 +1,19 @@
+<div id="stage">
+ <div id="bg" class="abs">
+  <div id="sky"></div><div id="haze"></div>
+  <div id="clouds"></div>
+  <div id="sea"></div>
+  <div id="waves"></div>
+  <div id="deco"></div>
+ </div>
+ <div id="world"></div>
+ <canvas id="net" width="1080" height="1920"></canvas>
+ <div id="dip"></div>
+ <div id="hud" class="abs">
+  <div id="labRouter" hidden>路由器<i>router</i></div>
+  <div id="cardNet" hidden><h2>互联网<i>Internet</i></h2><p>不是一张网</p></div>
+  <div id="cardRecap" hidden><h2>网络的网络</h2><p>network of networks</p></div>
+  <div id="sub" hidden></div>
+  <div id="bar"></div>
+ </div>
+</div>

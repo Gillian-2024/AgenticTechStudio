@@ -10,7 +10,7 @@
 const fs = require("fs");
 const puppeteer = require("puppeteer-core");
 const S = (ms) => new Promise((r) => setTimeout(r, ms));
-const COL = "比特送信记｜计算机网络";
+const COL = "比特照卡片｜程序设计";
 
 function dy(md, section) {
   const b = fs.readFileSync(md, "utf8").split(/\n## /).find((x) => x.startsWith(section));
@@ -143,7 +143,11 @@ function dy(md, section) {
     };
   }, COL);
   console.log(JSON.stringify(got));
-  const ok = got.title == m.title && m.topics.every((t) => got.desc.includes("#" + t)) && got.covers.includes("90x120") && got.covers.includes("160x120") && got.collection && got.ai && got.time == when;
+  // 2026-12-13: 抖音 PC 端「设置竖封面」是 AI 封面编辑器。文件选择器能弹出、预览也能出现，
+  // 但「完成」不保证把图片提交到作品上——第一季 11 集全部没生效（列表缩略图仍是视频首帧）。
+  // 因此封面不再计入 READY 条件；发布后必须去内容管理核对缩略图，必要时在 App 里修改封面。
+  const ok = got.title == m.title && m.topics.every((t) => got.desc.includes("#" + t)) && got.collection && got.ai && got.time == when;
   console.log(ok ? `READY ${key} ${when} (filled; click 发布 to schedule)` : "CHECK FAILED; page left open, rerun reuses it");
+  console.log("WARNING 抖音封面：PC 端上传封面不可信（2026-12-13 第一季 11 集全部未生效）；发布后必须核对作品列表缩略图，必要时在 App 修改封面。");
   b.disconnect();
 })();

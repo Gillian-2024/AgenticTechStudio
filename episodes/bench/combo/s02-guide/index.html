@@ -1,0 +1,1262 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>S02 GUIDE 比特的作坊 · 程序设计 竖屏</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;background:#2a2238;overflow:hidden;font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif}
+#stage{position:absolute;left:0;top:0;width:1080px;height:1920px;transform-origin:0 0;overflow:hidden;background:#fbf3e4;font-variant-numeric:tabular-nums}
+#wbg{position:absolute;left:-3000px;top:-2200px;width:10000px;height:3480px;background-color:#fbf3e4;
+ background-image:linear-gradient(#f3e6d0 5px,transparent 5px),linear-gradient(90deg,#f3e6d0 5px,transparent 5px);background-size:420px 300px}
+#bench{position:absolute;left:150px;top:1040px;width:4350px;height:240px;background:#f6e2c0;border-top:14px solid #e3bd8c;
+ background-image:repeating-linear-gradient(90deg,transparent 0 290px,#ecd3aa 290px 296px)}
+#floor{position:absolute;left:-3000px;top:1236px;width:10000px;height:2200px;background:#e9c99a;border-top:44px solid #d9b07c;
+ background-image:repeating-linear-gradient(90deg,transparent 0 360px,rgba(160,108,60,.16) 360px 366px);box-shadow:inset 0 8px 0 rgba(255,244,220,.4)}
+#world{position:absolute;left:0;top:0;width:0;height:0;transform-origin:0 0}
+#hud{position:absolute;left:0;top:0;width:1080px;height:1920px}
+svg.z{position:absolute;left:0;top:0;width:1px;height:1px;overflow:visible}
+.card{position:absolute;left:0;top:0;width:400px;height:80px;border-radius:16px;background:#fffaf0;border:5px solid #3b2a5e;
+ box-shadow:0 8px 0 rgba(59,42,94,.16);display:flex;align-items:center;justify-content:center;gap:18px;font-size:46px;font-weight:900;
+ color:#7a35c9;transform-origin:200px 40px;white-space:nowrap}
+.card span{position:relative;display:block;line-height:1}
+.card .ic{width:50px;height:60px;flex:none}
+.card.cur{border-color:#f2b632;background:#fff6d6;box-shadow:0 0 0 8px #f2b632,0 0 34px 12px rgba(242,182,50,.5),0 8px 0 rgba(59,42,94,.16)}
+.card.lit{border-color:#f2b632;background:#fff6d6;box-shadow:0 0 0 6px rgba(242,182,50,.55),0 8px 0 rgba(59,42,94,.16)}
+.card.dim{background:#f4efe6;border-color:#b9b3c4;color:#a798c8;box-shadow:none}
+#title{position:absolute;left:475px;top:320px;width:720px;padding:26px 20px 30px;border-radius:30px;background:#3b2a5e;color:#fdf3e1;
+ font-size:60px;font-weight:900;text-align:center;line-height:1.25;box-shadow:0 12px 0 rgba(59,42,94,.25);border:6px solid #fffaf0;transform-origin:50% 50%}
+#title em{font-style:normal;color:#ffc79e}
+#sub{position:absolute;left:475px;bottom:480px;width:max-content;max-width:800px;padding:12px 34px;border-radius:22px;
+ background:rgba(47,36,66,.88);color:#fdf3e1;font-size:46px;line-height:1.4;text-align:center;white-space:nowrap;z-index:50}
+#bar{position:absolute;left:0;bottom:0;height:8px;background:#f2b632;z-index:60}
+
+</style>
+</head>
+<body>
+<div id="stage">
+ <div id="world"></div>
+ <div id="hud">
+  <div id="title" hidden>比特的作坊<em> · </em>程序设计</div>
+  <div id="sub" hidden></div>
+  <div id="bar"></div>
+ </div>
+</div>
+<script>
+// Voice beats: find when a word is spoken in timeline.json, so actions land on it.
+//
+// Usage in an animation page (after embedding TIMELINE = <timeline.json>):
+//   const beats = VoiceBeats(TIMELINE);
+//   beats.at(9, "6")          -> time the first "6" is spoken in shot 9
+//   beats.at(9, "5", 0)       -> nth occurrence (0-based)
+//   beats.all(9, ["6","5","4"]) -> [t6, t5, t4], each searched after the previous
+//   beats.progress(t, a, b)   -> 0..1 between two beat times, clamped
+//
+// Matching is on the concatenated spoken characters, so multi-character phrases
+// ("跳过", "停在") work even though edge-tts reports Chinese one character at a time.
+(function (global) {
+  function VoiceBeats(timeline) {
+    const shots = {};
+    for (const s of timeline.shots) shots[s.shot] = s;
+
+    function find(shotNo, phrase, fromT) {
+      const s = shots[shotNo];
+      if (!s || !s.words || !s.words.length) throw new Error("no words for shot " + shotNo);
+      const ws = s.words.filter((w) => w.t >= (fromT ?? -Infinity));
+      const text = ws.map((w) => w.text).join("");
+      // Map character index in the joined string back to the word that holds it.
+      const owner = [];
+      ws.forEach((w, i) => { for (let k = 0; k < w.text.length; k++) owner.push(i); });
+      const idx = text.indexOf(phrase);
+      if (idx < 0) throw new Error(`"${phrase}" not spoken in shot ${shotNo}`);
+      return ws[owner[idx]].t;
+    }
+
+    return {
+      at(shotNo, phrase, nth = 0) {
+        let t = -Infinity;
+        for (let i = 0; i <= nth; i++) t = find(shotNo, phrase, i === 0 ? undefined : t + 1e-3);
+        return t;
+      },
+      all(shotNo, phrases) {
+        let t;
+        return phrases.map((p) => (t = find(shotNo, p, t === undefined ? undefined : t + 1e-3)));
+      },
+      progress(t, a, b) {
+        return b <= a ? (t >= b ? 1 : 0) : Math.min(1, Math.max(0, (t - a) / (b - a)));
+      },
+    };
+  }
+  global.VoiceBeats = VoiceBeats;
+})(typeof window !== "undefined" ? window : globalThis);
+
+</script>
+<script>
+const TIMELINE={"total":46.844,"voice":"zh-CN-XiaoyiNeural","hook_shots":5,"breath_after":[],"rates":{"hook":"+20%","body":"+12%"},"shots":[{"shot":1,"segment":"hook","start":0.0,"end":1.965,"vo_start":0.25,"vo_end":1.865,"line":"上一季，我给别人送信。","visual":"钩子：沿用 S01 结尾构图，比特背着信封站在落满信的走廊尽头；镜头快速推近它背后的信封","breath_after":false,"clip_start":0.158,"words":[{"t":0.25,"d":0.26,"text":"上"},{"t":0.51,"d":0.094,"text":"一"},{"t":0.604,"d":0.229,"text":"季"},{"t":1.042,"d":0.094,"text":"我"},{"t":1.135,"d":0.115,"text":"给"},{"t":1.26,"d":0.219,"text":"别人"},{"t":1.49,"d":0.375,"text":"送信"}],"subs":[{"t0":0.25,"t1":1.865,"text":"上一季 我给别人送信"}]},{"shot":2,"segment":"hook","start":1.965,"end":3.665,"vo_start":2.065,"vo_end":3.565,"line":"这一季，我给自己打工。","visual":"比特把信封解下来，随手一放，从腰后抽出一条围裙系上；动作干脆，围裙是亮点颜色","breath_after":false,"clip_start":1.973,"words":[{"t":2.065,"d":0.177,"text":"这"},{"t":2.242,"d":0.104,"text":"一"},{"t":2.346,"d":0.25,"text":"季"},{"t":2.794,"d":0.094,"text":"我"},{"t":2.888,"d":0.115,"text":"给"},{"t":3.013,"d":0.188,"text":"自己"},{"t":3.21,"d":0.354,"text":"打工"}],"subs":[{"t0":2.065,"t1":3.565,"text":"这一季 我给自己打工"}]},{"shot":3,"segment":"hook","start":3.665,"end":5.979,"vo_start":3.765,"vo_end":5.879,"line":"你写的每一行程序，都是我照着做。","visual":"镜头拉远：信不见了，换成一张写满紫字的巨大指令卡顶在身上；比特抬头看它","breath_after":false,"clip_start":3.673,"words":[{"t":3.765,"d":0.146,"text":"你"},{"t":3.91,"d":0.135,"text":"写"},{"t":4.046,"d":0.073,"text":"的"},{"t":4.129,"d":0.135,"text":"每"},{"t":4.265,"d":0.083,"text":"一"},{"t":4.348,"d":0.156,"text":"行"},{"t":4.515,"d":0.417,"text":"程序"},{"t":5.108,"d":0.135,"text":"都"},{"t":5.244,"d":0.083,"text":"是"},{"t":5.338,"d":0.083,"text":"我"},{"t":5.431,"d":0.25,"text":"照着"},{"t":5.681,"d":0.198,"text":"做"}],"subs":[{"t0":3.765,"t1":5.879,"text":"你写的每一行程序 都是我照着做"}]},{"shot":4,"segment":"hook","silent":true,"start":5.979,"end":6.979,"vo_start":5.979,"vo_end":5.979,"line":"","visual":"无旁白：车间全景一秒，木质工作台、卡片夹、货架，一切就位；画面三次快速切换细节（卡片夹、货架盒子、门边的青蛙）","words":[],"subs":[]},{"shot":5,"segment":"hook","start":6.979,"end":8.379,"vo_start":7.079,"vo_end":8.329,"line":"一个作坊，九集。","visual":"字卡浮出「比特的作坊 · 程序设计」，作坊全景定格","breath_after":false,"clip_start":6.988,"words":[{"t":7.079,"d":0.188,"text":"一个"},{"t":7.277,"d":0.396,"text":"作坊"},{"t":7.881,"d":0.177,"text":"九"},{"t":8.058,"d":0.271,"text":"集"}],"subs":[{"t0":7.079,"t1":8.329,"text":"一个作坊 九集"}]},{"shot":6,"segment":"body","start":8.379,"end":10.343,"vo_start":8.429,"vo_end":10.193,"line":"先认识一下工位上的伙伴。","visual":"镜头平移扫过工位：卡片夹、货架盒子、青蛙、松鼠、小册子依次入画，每样都轻轻亮一下","breath_after":false,"clip_start":8.335,"words":[{"t":8.429,"d":0.29,"text":"先"},{"t":8.719,"d":0.246,"text":"认识"},{"t":8.976,"d":0.312,"text":"一下"},{"t":9.3,"d":0.29,"text":"工位"},{"t":9.59,"d":0.134,"text":"上"},{"t":9.724,"d":0.078,"text":"的"},{"t":9.813,"d":0.379,"text":"伙伴"}],"subs":[{"t0":8.429,"t1":10.193,"text":"先认识一下工位上的伙伴"}]},{"shot":7,"segment":"body","start":10.343,"end":12.573,"vo_start":10.493,"vo_end":12.423,"line":"手边一叠卡，是程序。","visual":"特写卡片夹：一叠紫字卡，从上往下翻；镜头跟着翻卡的动作下移","breath_after":false,"clip_start":10.398,"words":[{"t":10.493,"d":0.513,"text":"手边"},{"t":11.017,"d":0.123,"text":"一"},{"t":11.14,"d":0.156,"text":"叠"},{"t":11.296,"d":0.312,"text":"卡"},{"t":11.776,"d":0.156,"text":"是"},{"t":11.943,"d":0.48,"text":"程序"}],"subs":[{"t0":10.493,"t1":12.423,"text":"手边一叠卡 是程序"}]},{"shot":8,"segment":"body","start":12.573,"end":15.072,"vo_start":12.723,"vo_end":14.922,"line":"贴蓝名签的盒子，是变量。","visual":"货架上灰盒子推出，蓝名签「x」；盒盖掀开，里面一个「3」","breath_after":false,"clip_start":12.629,"words":[{"t":12.723,"d":0.469,"text":"贴蓝"},{"t":13.203,"d":0.324,"text":"名签"},{"t":13.527,"d":0.078,"text":"的"},{"t":13.616,"d":0.502,"text":"盒子"},{"t":14.331,"d":0.167,"text":"是"},{"t":14.509,"d":0.413,"text":"变量"}],"subs":[{"t0":12.723,"t1":14.922,"text":"贴蓝名签的盒子 是变量"}]},{"shot":9,"segment":"body","start":15.072,"end":17.437,"vo_start":15.222,"vo_end":17.287,"line":"举旗的青蛙，是条件判断。","visual":"青蛙举起两面小旗：绿「是」、灰「否」；两个门在它身后，一开一合","breath_after":false,"clip_start":15.127,"words":[{"t":15.222,"d":0.346,"text":"举旗"},{"t":15.568,"d":0.078,"text":"的"},{"t":15.657,"d":0.446,"text":"青蛙"},{"t":16.316,"d":0.167,"text":"是"},{"t":16.483,"d":0.357,"text":"条件"},{"t":16.852,"d":0.435,"text":"判断"}],"subs":[{"t0":15.222,"t1":17.287,"text":"举旗的青蛙 是条件判断"}]},{"shot":10,"segment":"body","start":17.437,"end":19.891,"vo_start":17.587,"vo_end":19.741,"line":"按计数器的松鼠，是循环。","visual":"松鼠每按一下计数器，比特身后就多转一圈；齿轮轻响","breath_after":false,"clip_start":17.488,"words":[{"t":17.587,"d":0.268,"text":"按"},{"t":17.866,"d":0.48,"text":"计数器"},{"t":18.346,"d":0.067,"text":"的"},{"t":18.424,"d":0.446,"text":"松鼠"},{"t":19.038,"d":0.156,"text":"是"},{"t":19.205,"d":0.536,"text":"循环"}],"subs":[{"t0":17.587,"t1":19.741,"text":"按计数器的松鼠 是循环"}]},{"shot":11,"segment":"body","start":19.891,"end":21.686,"vo_start":20.041,"vo_end":21.536,"line":"小册子，是函数。","visual":"小册子从架子上被抽出来，翻开，里面一叠步骤卡；合上时封面蓝名签亮","breath_after":false,"clip_start":19.946,"words":[{"t":20.041,"d":0.714,"text":"小册子"},{"t":20.923,"d":0.156,"text":"是"},{"t":21.09,"d":0.446,"text":"函数"}],"subs":[{"t0":20.041,"t1":21.536,"text":"小册子 是函数"}]},{"shot":12,"segment":"body","start":21.686,"end":23.906,"vo_start":21.836,"vo_end":23.756,"line":"卡缝里的飞蛾，是 Bug。","visual":"卡片夹缝里探出半只翅膀，比特皱眉；放出放大镜的一角","breath_after":false,"clip_start":21.742,"words":[{"t":21.836,"d":0.201,"text":"卡"},{"t":22.037,"d":0.167,"text":"缝"},{"t":22.205,"d":0.1,"text":"里"},{"t":22.305,"d":0.089,"text":"的"},{"t":22.406,"d":0.491,"text":"飞蛾"},{"t":23.109,"d":0.324,"text":"是"},{"t":23.432,"d":0.324,"text":"Bug"}],"subs":[{"t0":21.836,"t1":23.756,"text":"卡缝里的飞蛾 是 Bug"}]},{"shot":13,"segment":"body","start":23.906,"end":25.735,"vo_start":24.056,"vo_end":25.585,"line":"一套套娃，是递归。","visual":"五个越来越小的套娃一字排开，最小那只晃了晃，表示它打不开","breath_after":false,"clip_start":23.961,"words":[{"t":24.056,"d":0.301,"text":"一套"},{"t":24.357,"d":0.491,"text":"套娃"},{"t":25.038,"d":0.179,"text":"是"},{"t":25.217,"d":0.368,"text":"递归"}],"subs":[{"t0":24.056,"t1":25.585,"text":"一套套娃 是递归"}]},{"shot":14,"segment":"body","start":25.735,"end":27.776,"vo_start":25.885,"vo_end":27.626,"line":"带按钮的小狗，是对象。","visual":"电子小狗坐上来，背上按钮按下，肚子里盒子里的数字跳一下","breath_after":false,"clip_start":25.79,"words":[{"t":25.885,"d":0.145,"text":"带"},{"t":26.03,"d":0.257,"text":"按钮"},{"t":26.287,"d":0.078,"text":"的"},{"t":26.376,"d":0.469,"text":"小狗"},{"t":27.057,"d":0.134,"text":"是"},{"t":27.202,"d":0.424,"text":"对象"}],"subs":[{"t0":25.885,"t1":27.626,"text":"带按钮的小狗 是对象"}]},{"shot":15,"segment":"body","start":27.776,"end":30.141,"vo_start":27.926,"vo_end":29.991,"line":"这一季九集，我们一项项学。","visual":"镜头回到卡片夹正面，九张卡从上往下排开，每张只露出一行字；镜头从上往下扫","breath_after":false,"clip_start":27.832,"words":[{"t":27.926,"d":0.145,"text":"这"},{"t":28.082,"d":0.469,"text":"一季九"},{"t":28.551,"d":0.279,"text":"集"},{"t":29.065,"d":0.19,"text":"我们"},{"t":29.266,"d":0.112,"text":"一"},{"t":29.377,"d":0.312,"text":"项项"},{"t":29.69,"d":0.301,"text":"学"}],"subs":[{"t0":27.926,"t1":29.991,"text":"这一季九集 我们一项项学"}]},{"shot":16,"segment":"body","start":30.141,"end":33.867,"vo_start":30.291,"vo_end":33.717,"line":"先是怎么搭：程序，变量，条件，循环。","visual":"前四张卡依次亮黄边：程序、变量、条件判断、循环","breath_after":false,"clip_start":30.196,"words":[{"t":30.291,"d":0.391,"text":"先是"},{"t":30.693,"d":0.212,"text":"怎么"},{"t":30.905,"d":0.201,"text":"搭"},{"t":31.329,"d":0.48,"text":"程序"},{"t":32.01,"d":0.402,"text":"变量"},{"t":32.557,"d":0.424,"text":"条件"},{"t":33.182,"d":0.536,"text":"循环"}],"subs":[{"t0":30.291,"t1":33.718,"text":"先是怎么搭 程序 变量 条件 循环"}]},{"shot":17,"segment":"body","start":33.867,"end":37.638,"vo_start":34.017,"vo_end":37.488,"line":"再是怎么用和怎么修：函数，Bug，调试。","visual":"五到七张卡亮黄边：函数、Bug、调试","breath_after":false,"clip_start":33.923,"words":[{"t":34.017,"d":0.29,"text":"再是"},{"t":34.319,"d":0.212,"text":"怎么"},{"t":34.531,"d":0.201,"text":"用"},{"t":34.821,"d":0.179,"text":"和"},{"t":35.011,"d":0.223,"text":"怎么"},{"t":35.234,"d":0.268,"text":"修"},{"t":35.703,"d":0.513,"text":"函数"},{"t":36.484,"d":0.357,"text":"Bug"},{"t":37.008,"d":0.48,"text":"调试"}],"subs":[{"t0":34.017,"t1":35.703,"text":"再是怎么用和怎么修"},{"t0":35.703,"t1":37.488,"text":"函数 Bug 调试"}]},{"shot":18,"segment":"body","start":37.638,"end":40.773,"vo_start":37.788,"vo_end":40.623,"line":"最后两个，自己叫自己，和带着本事走。","visual":"最后两张卡亮黄边：递归、对象；卡面上小图标：套娃、小狗","breath_after":false,"clip_start":37.694,"words":[{"t":37.788,"d":0.357,"text":"最后"},{"t":38.157,"d":0.19,"text":"两"},{"t":38.346,"d":0.179,"text":"个"},{"t":38.726,"d":0.246,"text":"自己"},{"t":38.983,"d":0.134,"text":"叫"},{"t":39.116,"d":0.379,"text":"自己"},{"t":39.719,"d":0.145,"text":"和"},{"t":39.875,"d":0.134,"text":"带"},{"t":40.009,"d":0.089,"text":"着"},{"t":40.11,"d":0.279,"text":"本事"},{"t":40.389,"d":0.234,"text":"走"}],"subs":[{"t0":37.788,"t1":39.719,"text":"最后两个 自己叫自己"},{"t0":39.719,"t1":40.623,"text":"和带着本事走"}]},{"shot":19,"segment":"body","start":40.773,"end":44.444,"vo_start":40.923,"vo_end":44.294,"line":"看完，你就能说清楚，程序到底是怎么跑起来的。","visual":"九张卡唰地合拢成一叠，卡片夹上方浮出一台小机器，齿轮开始转","breath_after":false,"clip_start":40.829,"words":[{"t":40.923,"d":0.469,"text":"看完"},{"t":41.582,"d":0.089,"text":"你"},{"t":41.682,"d":0.123,"text":"就"},{"t":41.805,"d":0.112,"text":"能"},{"t":41.916,"d":0.123,"text":"说"},{"t":42.05,"d":0.446,"text":"清楚"},{"t":42.698,"d":0.368,"text":"程序"},{"t":43.077,"d":0.19,"text":"到底"},{"t":43.278,"d":0.1,"text":"是"},{"t":43.379,"d":0.223,"text":"怎么"},{"t":43.613,"d":0.201,"text":"跑"},{"t":43.814,"d":0.29,"text":"起来"},{"t":44.104,"d":0.19,"text":"的"}],"subs":[{"t0":40.923,"t1":42.698,"text":"看完 你就能说清楚"},{"t0":42.698,"t1":44.294,"text":"程序到底是怎么跑起来的"}]},{"shot":20,"segment":"body","start":44.444,"end":45.444,"vo_start":44.594,"vo_end":45.185,"line":"准备好了？","visual":"比特转身面向镜头，围裙一抖，抬爪指向卡片夹","breath_after":false,"clip_start":44.499,"words":[{"t":44.594,"d":0.257,"text":"准备"},{"t":44.862,"d":0.167,"text":"好"},{"t":45.029,"d":0.156,"text":"了"}],"subs":[{"t0":44.594,"t1":45.185,"text":"准备好了？"}]},{"shot":21,"segment":"body","start":45.444,"end":46.844,"vo_start":45.594,"vo_end":46.241,"line":"第一集见。","visual":"尾镜：作坊门灯亮起，比特背影走进车间；字幕区上方留白，尾音干净","breath_after":false,"clip_start":45.499,"words":[{"t":45.594,"d":0.424,"text":"第一集"},{"t":46.018,"d":0.223,"text":"见"}],"subs":[{"t0":45.594,"t1":46.241,"text":"第一集见"}]}]};
+</script>
+<script>
+/* S02 GUIDE — core helpers, palette, layout, camera. Everything is a pure function of time.
+ * Files in src/js are concatenated in name order into one <script>, so top-level consts are shared. */
+const TOTAL = TIMELINE.total, S = (n) => TIMELINE.shots[n - 1];
+const BT = VoiceBeats(TIMELINE);
+const W = (shot, phrase, nth) => BT.at(shot, phrase, nth || 0);
+const $ = (id) => document.getElementById(id);
+const clamp = (x, a, b) => Math.max(a, Math.min(b, x)), c01 = (x) => clamp(x, 0, 1), lerp = (a, b, k) => a + (b - a) * k;
+const eio = (x) => { x = c01(x); return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; };
+const eo = (x) => { x = c01(x); return 1 - Math.pow(1 - x, 3); };
+const ei = (x) => { x = c01(x); return x * x * x; };
+const bump = (x) => (x <= 0 || x >= 1 ? 0 : Math.sin(Math.PI * x));
+const back = (x) => { x = c01(x); const c = 1.70158; return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); };
+const hash = (n) => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
+const prog = (t, a, b) => (b <= a ? (t >= b ? 1 : 0) : c01((t - a) / (b - a)));
+/* trapezoid window: 0 before a, ramps up over r, 1 until b - r, ramps down to 0 at b */
+const win = (t, a, b, r) => { r = r || 0.25; if (t <= a || t >= b) return 0; return Math.min(c01((t - a) / r), c01((b - t) / r)); };
+const f1 = (n) => (Math.round(n * 10) / 10).toString();
+const f2 = (n) => (Math.round(n * 100) / 100).toString();
+const num = (v, d) => (typeof v === 'number' && isFinite(v) ? v : d);
+/* inverse of eio on [0,1]: the time fraction at which an eased move reaches fraction k */
+const eioInv = (k) => { k = c01(k); return k < 0.5 ? Math.cbrt(k / 4) : 1 - Math.cbrt((1 - k) * 2) / 2; };
+
+/* ---------------- palette (outline 颜色含义) ----------------
+ * cream = 背景, ink = 主色深紫, orange = 强调, blue = 名签/名字类, green = 跑对/是, gold = 正在执行的那张卡,
+ * red = 出错, purple = 指令卡上的字, gray = 背景件/否 */
+const C = { ink: '#3b2a5e', cream: '#fbf3e4', wall: '#f3e6d0', orange: '#ffc79e', blue: '#2f6fd6', green: '#5a8f5a',
+  paper: '#fffaf0', desk: '#f0d2a4', deskD: '#e3bd8c', deskDD: '#c99e66', floor: '#e9c99a', floorD: '#d9b07c',
+  gray: '#7a6a9a', grayL: '#cfc6dc', gold: '#f2b632', goldSoft: '#fff6d6', red: '#d9483a', purple: '#7a35c9',
+  fur: '#c7bfd6', pink: '#f5b3c3', body: '#d6a373' };
+
+/* ---------------- workshop layout (world px == screen px at camera scale 1) ---------------- */
+const GROUND = 1280;                                   // floor line: everything stands on this
+const BIT_SC = 1.9;
+const BIT_COR = -430, BIT_HOME = 480, BIT_SQ = 2350;   // where bit stands: corridor / by the rack / by the squirrel
+const BIT_AWAY = 300;                                 // in the rack close-ups bit stands clear of the frame
+const RACK_X = 820, RACK_W = 460, RACK_TOP = 356, CARD_W = 400, CARD_H = 80, SLOT_DY = 96;
+const slotY = (i) => RACK_TOP + 46 + SLOT_DY * i;      // nine slots, top to bottom (402 … 1170)
+const SHELF_X = 1360, FROG_X = 1900, DECK_L = 1730, DECK_R = 2070, SQ_X = 2600, BOOK_X = 3000, DOLL_X = 3700, DOG_X = 4300;
+const SET_X = 6000;                                    // the tail shot's front view of the workshop door
+const CARD_TXT = ['程序', '变量', '条件判断', '循环', '函数', 'Bug', '调试', '递归', '对象'];
+const restL = (x) => [x - 58 * BIT_SC, GROUND - 22 * BIT_SC], restR = (x) => [x + 58 * BIT_SC, GROUND - 22 * BIT_SC];
+
+/* keyframe track: pts = [[t0,v0],[t1,v1],...] sorted by time; holds before the first and after the last point */
+const kf = (t, pts, e) => {
+  if (t <= pts[0][0]) return pts[0][1];
+  for (let i = 1; i < pts.length; i++) if (t <= pts[i][0]) { const k = (t - pts[i - 1][0]) / (pts[i][0] - pts[i - 1][0]); return lerp(pts[i - 1][1], pts[i][1], (e || eio)(k)); }
+  return pts[pts.length - 1][1];
+};
+
+/* shot registry (filled by the shot files) and sfx cue list (read by src/mix_sfx.sh) */
+const SHOTS = [], SFX = { click: [], ding: [], pop: [] };
+
+/* ---------------- camera ----------------
+ * cam = {cx, cy, s}: world point (cx,cy) lands on screen centre (540,960) at scale s */
+const SCX = 540, SCY = 960;
+const camG = (cx, s, gy) => ({ cx, cy: GROUND - ((gy || 1280) - SCY) / s, s });   // keeps the floor line at screen y = gy
+const camMix = (a, b, k) => ({ cx: lerp(a.cx, b.cx, k), cy: lerp(a.cy, b.cy, k), s: lerp(a.s, b.s, k) });
+/* pan from cx0 to cx1 over [a,b] with eio; tAt returns the moment the camera passes world x */
+const panK = (t, a, b, x0, x1) => eio(prog(t, a, b));
+const panAt = (a, b, x0, x1, x) => a + (b - a) * eioInv((x - x0) / (x1 - x0));
+
+/* BitRig — 比特（S02 版）：S01 的小老鼠，摘掉信封挎包、系上围裙。纯姿态求值：pose(el, p) 只依赖 p。
+ * 坐标：原点在两脚之间的落地点；本地单位 = world px / scale，y 负向上。
+ * pose 键：x,y(脚的世界坐标) jy(离地高度，负=跳起) sq(挤压) lean tilt turn eyes blink mouth puff ear tail
+ *          hL/hR(两只手的世界坐标 [wx,wy]，null=垂在身侧) op(整体透明度)
+ *          strap(0..1 挎包带) apron(0..1 围裙展开) brow(0..1 皱眉) back(true=背影) step(走路相位) lookY(-1..1 抬头/低头) sc(整体缩放，走远时用) */
+function BitRigSvg(id, o) {
+  o = Object.assign({ scale: 1.9, body: C.fur, ear: C.pink, belly: '#fff4e4', feet: '#e9a5b8', tail: '#e69aae',
+    apron: '#e8a04a', apronDark: '#c07a2c', ink: C.ink }, o || {});
+  const k = o.ink, c = o.body;
+  const apron = '<g data-part="apron"><path d="M-32 -118 L32 -118 L54 -36 Q56 -20 40 -20 L-40 -20 Q-56 -20 -54 -36 Z" fill="' + o.apron + '" stroke="' + k + '" stroke-width="5" stroke-linejoin="round"/>' +
+    '<path d="M-28 -118 L-20 -136 M28 -118 L20 -136" stroke="' + o.apronDark + '" stroke-width="8" stroke-linecap="round"/>' +
+    '<rect x="-26" y="-72" width="52" height="34" rx="9" fill="' + o.apronDark + '" stroke="' + k + '" stroke-width="4"/>' +
+    '<path d="M-48 -46 h96" stroke="' + k + '" stroke-width="3" opacity=".35"/></g>';
+  /* seen from behind: the apron's straps cross on the back and tie in a bow at the waist */
+  const backApron = '<g data-part="backApron"><path d="M-30 -134 L34 -66 M30 -134 L-34 -66" stroke="' + o.apronDark + '" stroke-width="9" stroke-linecap="round"/>' +
+    '<path d="M-54 -62 h108" stroke="' + o.apron + '" stroke-width="12" stroke-linecap="round"/>' +
+    '<path d="M0 -62 q-26 -22 -34 -4 q10 14 34 4 q24 10 34 -4 q-8 -18 -34 4Z" fill="' + o.apron + '" stroke="' + k + '" stroke-width="4" stroke-linejoin="round"/>' +
+    '<path d="M-6 -58 l-12 26 M6 -58 l12 26" stroke="' + o.apronDark + '" stroke-width="7" stroke-linecap="round"/></g>';
+  return '<svg id="' + id + '" class="bit-rig" width="1" height="1" style="overflow:visible;position:absolute;left:0;top:0;transform-origin:0 0" data-scale="' + o.scale + '">' +
+    '<g data-part="body">' +
+    '<g data-part="tail"><path d="M-52 -36 C-110 -26 -120 -96 -152 -84" stroke="' + o.tail + '" stroke-width="9" fill="none" stroke-linecap="round"/></g>' +
+    '<g data-part="footL"><ellipse cx="-28" cy="-6" rx="20" ry="9" fill="' + o.feet + '" stroke="' + k + '" stroke-width="4"/></g>' +
+    '<g data-part="footR"><ellipse cx="28" cy="-6" rx="20" ry="9" fill="' + o.feet + '" stroke="' + k + '" stroke-width="4"/></g>' +
+    '<g data-part="chest"><ellipse cx="0" cy="-62" rx="66" ry="56" fill="' + c + '" stroke="' + k + '" stroke-width="5"/>' +
+    '<ellipse cx="0" cy="-52" rx="40" ry="32" fill="' + o.belly + '" opacity=".65"/></g>' +
+    '<g data-part="strap"><path d="M-46 -118 Q8 -100 52 -70" stroke="#d6b896" stroke-width="9" fill="none" stroke-linecap="round"/></g>' +
+    apron + backApron +
+    '<g data-part="head">' +
+    '<g data-part="earL"><circle cx="-46" cy="-40" r="30" fill="' + c + '" stroke="' + k + '" stroke-width="5"/><circle cx="-46" cy="-40" r="15" fill="' + o.ear + '"/></g>' +
+    '<g data-part="earR"><circle cx="46" cy="-40" r="30" fill="' + c + '" stroke="' + k + '" stroke-width="5"/><circle cx="46" cy="-40" r="15" fill="' + o.ear + '"/></g>' +
+    '<ellipse cx="0" cy="0" rx="56" ry="47" fill="' + c + '" stroke="' + k + '" stroke-width="5"/>' +
+    '<g data-part="face">' +
+    '<g data-part="eyes">' +
+    '<g data-eye="open"><circle cx="-20" cy="-6" r="8" fill="' + k + '"/><circle cx="20" cy="-6" r="8" fill="' + k + '"/><circle cx="-17" cy="-9" r="2.6" fill="#fffaf0"/><circle cx="23" cy="-9" r="2.6" fill="#fffaf0"/></g>' +
+    '<g data-eye="wide"><circle cx="-20" cy="-7" r="11" fill="#fffaf0" stroke="' + k + '" stroke-width="3"/><circle cx="20" cy="-7" r="11" fill="#fffaf0" stroke="' + k + '" stroke-width="3"/><circle cx="-20" cy="-7" r="5" fill="' + k + '"/><circle cx="20" cy="-7" r="5" fill="' + k + '"/></g>' +
+    '<g data-eye="happy"><path d="M-30 -4 q10 -12 20 0 M10 -4 q10 -12 20 0" stroke="' + k + '" stroke-width="5" fill="none" stroke-linecap="round"/></g>' +
+    '<g data-eye="closed"><path d="M-29 -5 h18 M11 -5 h18" stroke="' + k + '" stroke-width="5" fill="none" stroke-linecap="round"/></g>' +
+    '</g>' +
+    '<g data-part="brow"><path d="M-32 -22 l16 7 M32 -22 l-16 7" stroke="' + k + '" stroke-width="5" fill="none" stroke-linecap="round"/></g>' +
+    '<circle cx="-34" cy="14" r="9" fill="#f08aa6" opacity=".45"/><circle cx="34" cy="14" r="9" fill="#f08aa6" opacity=".45"/>' +
+    '<circle cx="0" cy="12" r="8" fill="#e5708f"/>' +
+    '<g data-part="mouth">' +
+    '<path data-mouth="smile" d="M-9 24 q9 8 18 0" stroke="' + k + '" stroke-width="3.5" fill="none" stroke-linecap="round"/>' +
+    '<ellipse data-mouth="o" cx="0" cy="27" rx="6" ry="7" fill="' + k + '"/>' +
+    '<path data-mouth="flat" d="M-8 26 h16" stroke="' + k + '" stroke-width="3.5" fill="none" stroke-linecap="round"/>' +
+    '</g>' +
+    '<path d="M-24 14 l-34 -5 M-24 20 l-34 6 M24 14 l34 -5 M24 20 l34 6" stroke="' + k + '" stroke-width="3" stroke-linecap="round"/>' +
+    '</g></g>' +
+    '<g data-part="tailB"><path d="M-52 -36 C-110 -26 -120 -96 -152 -84" stroke="' + o.tail + '" stroke-width="9" fill="none" stroke-linecap="round"/></g>' +
+    '</g>' +
+    '<g data-part="arms">' +
+    '<path data-part="armL" fill="none" stroke="' + k + '" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>' +
+    '<path data-part="armLf" fill="none" stroke="' + c + '" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>' +
+    '<circle data-part="handL" r="12" fill="' + c + '" stroke="' + k + '" stroke-width="4"/>' +
+    '<path data-part="armR" fill="none" stroke="' + k + '" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>' +
+    '<path data-part="armRf" fill="none" stroke="' + c + '" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>' +
+    '<circle data-part="handR" r="12" fill="' + c + '" stroke="' + k + '" stroke-width="4"/>' +
+    '</g></svg>';
+}
+
+function BitRigParts(el) {
+  if (el.__bp) return el.__bp;
+  const q = (n) => el.querySelector('[data-part="' + n + '"]');
+  const p = { body: q('body'), tail: q('tail'), tailB: q('tailB'), footL: q('footL'), footR: q('footR'), chest: q('chest'), apron: q('apron'),
+    backApron: q('backApron'), strap: q('strap'), brow: q('brow'), head: q('head'), face: q('face'), eyes: q('eyes'), mouth: q('mouth'),
+    earL: q('earL'), earR: q('earR'), armL: q('armL'), armLf: q('armLf'), handL: q('handL'), armR: q('armR'), armRf: q('armRf'), handR: q('handR'),
+    eye: {}, mouthV: {} };
+  el.querySelectorAll('[data-eye]').forEach((g) => (p.eye[g.getAttribute('data-eye')] = g));
+  el.querySelectorAll('[data-mouth]').forEach((g) => (p.mouthV[g.getAttribute('data-mouth')] = g));
+  el.__bp = p; return p;
+}
+
+const BIT_DEF = { x: BIT_COR, y: GROUND, jy: 0, sq: 0, lean: 0, tilt: 0, turn: 0, eyes: 'open', blink: 0, mouth: 'smile',
+  puff: 0, ear: 0, tail: 0, hL: null, hR: null, op: 1, strap: 0, apron: 1, brow: 0, back: false, step: 0, lookY: 0, sc: 1 };
+const SHOULDER = { L: [-34, -74], R: [34, -74] };
+/* arm length in local units: the hanging arm (shoulder -> resting hand) is ARM_REST; it may stretch to ARM_MAX = 1.3x and no further */
+const ARM_REST = 57.3, ARM_MAX = ARM_REST * 1.3;
+
+function BitRigPose(el, pIn) {
+  const p = Object.assign({}, BIT_DEF, pIn || {}), P = BitRigParts(el), s = (Number(el.getAttribute('data-scale')) || 1) * num(p.sc, 1);
+  if (num(p.op, 1) < 0.01) { el.style.display = 'none'; return; }
+  el.style.display = ''; el.style.opacity = num(p.op, 1) < 1 ? f2(p.op) : '';
+  el.style.transform = 'translate(' + f1(p.x) + 'px,' + f1(p.y) + 'px) scale(' + s + ')';
+  const sq = clamp(p.sq, -1, 1), sy = 1 - 0.3 * sq, sx = Math.pow(sy, -0.5), jy = p.jy / s;
+  P.body.setAttribute('transform', 'translate(0,' + f1(jy) + ') rotate(' + f2(p.lean) + ') scale(' + f2(sx) + ',' + f2(sy) + ')');
+  const puff = c01(p.puff), turn = clamp(p.turn, -1, 1), back = !!p.back;
+  P.head.setAttribute('transform', 'translate(' + f1(turn * 7) + ',' + f1(-128 - puff * 10) + ') rotate(' + f2(p.tilt - puff * 6) + ')');
+  P.face.setAttribute('transform', 'translate(' + f1(turn * 7) + ',' + f1(-9 * clamp(num(p.lookY, 0), -1, 1)) + ')');
+  P.face.setAttribute('opacity', back ? 0 : 1);
+  P.chest.setAttribute('transform', 'translate(0,-62) scale(' + f2(1 + 0.16 * puff) + ',' + f2(1 + 0.1 * puff) + ') translate(0,62)');
+  const eyes = p.eyes in P.eye ? p.eyes : 'open';
+  for (const k in P.eye) P.eye[k].setAttribute('opacity', k === eyes ? 1 : 0);
+  const b = c01(p.blink), ey = eyes === 'closed' || eyes === 'happy' ? 1 : Math.max(0.22, 1 - b);
+  P.eyes.setAttribute('transform', 'translate(0,-6) scale(1,' + f2(ey) + ') translate(0,6)');
+  P.brow.setAttribute('opacity', c01(p.brow) > 0.02 ? f2(c01(p.brow)) : 0);
+  const mouth = p.mouth in P.mouthV ? p.mouth : 'smile';
+  for (const k in P.mouthV) P.mouthV[k].setAttribute('opacity', k === mouth ? 1 : 0);
+  const e = clamp(p.ear, -30, 30);
+  P.earL.setAttribute('transform', 'rotate(' + f2(-e) + ' -46 -40)');
+  P.earR.setAttribute('transform', 'rotate(' + f2(e) + ' 46 -40)');
+  const tl = 'rotate(' + f2(clamp(p.tail, -50, 50)) + ' -52 -36)';
+  P.tail.setAttribute('transform', tl); P.tailB.setAttribute('transform', tl);
+  P.tail.setAttribute('opacity', back ? 0 : 1); P.tailB.setAttribute('opacity', back ? 1 : 0);
+  P.strap.setAttribute('opacity', c01(p.strap) > 0.02 ? f2(c01(p.strap)) : 0);
+  /* the apron unfurls from the waist upwards: scaleY about the hem, and it is only drawn from the front */
+  const ap = c01(p.apron);
+  P.apron.setAttribute('opacity', !back && ap > 0.02 ? 1 : 0);
+  P.apron.setAttribute('transform', 'translate(0,-20) scale(1,' + f2(Math.max(0.02, ap)) + ') translate(0,20)');
+  P.backApron.setAttribute('opacity', back && ap > 0.02 ? 1 : 0);
+  /* walking: the feet alternate, the body bobs */
+  const st = num(p.step, 0);
+  P.footL.setAttribute('transform', 'translate(0,' + f1(-7 * Math.max(0, Math.sin(st))) + ')');
+  P.footR.setAttribute('transform', 'translate(0,' + f1(-7 * Math.max(0, Math.sin(st + Math.PI))) + ')');
+  // arms: shoulders follow the body transform, hands are given in world px.
+  // Two segments joined at an elbow; the arm never stretches past ARM_MAX (fitReach moves the body first).
+  const th = (p.lean * Math.PI) / 180, cs = Math.cos(th), sn = Math.sin(th);
+  ['L', 'R'].forEach((side) => {
+    const sh = SHOULDER[side], bx = sh[0] * sx, by = sh[1] * sy;
+    const sxw = bx * cs - by * sn, syw = bx * sn + by * cs + jy;
+    const h = p['h' + side], arm = P['arm' + side], armF = P['arm' + side + 'f'], hand = P['hand' + side];
+    let hx = h ? (h[0] - p.x) / s : sh[0] * 1.7, hy = h ? (h[1] - p.y) / s : -22;
+    let dx = hx - sxw, dy = hy - syw, L = Math.hypot(dx, dy) || 1;
+    if (L > ARM_MAX) { hx = sxw + (dx / L) * ARM_MAX; hy = syw + (dy / L) * ARM_MAX; dx = hx - sxw; dy = hy - syw; L = ARM_MAX; }
+    // elbow: droops below the shoulder-hand line, or points away from the body when the arm hangs straight
+    let nx = -dy / L, ny = dx / L;
+    if (ny < 0 || (Math.abs(ny) < 0.25 && nx * sh[0] < 0)) { nx = -nx; ny = -ny; }
+    const bend = clamp(L * 0.17, 4, 13);
+    const ex = (sxw + hx) / 2 + nx * bend, ey = (syw + hy) / 2 + ny * bend;
+    const d = 'M' + f1(sxw) + ' ' + f1(syw) + ' L' + f1(ex) + ' ' + f1(ey) + ' L' + f1(hx) + ' ' + f1(hy);
+    arm.setAttribute('d', d); armF.setAttribute('d', d);
+    hand.setAttribute('cx', f1(hx)); hand.setAttribute('cy', f1(hy));
+  });
+}
+
+/* world position of a shoulder for a given pose (same maths as BitRigPose, no DOM) */
+function bitShoulder(p, side) {
+  const s = BIT_SC, sq = clamp(p.sq, -1, 1), sy = 1 - 0.3 * sq, sx = Math.pow(sy, -0.5), jy = (p.jy || 0) / s;
+  const th = (p.lean * Math.PI) / 180, cs = Math.cos(th), sn = Math.sin(th), sh = SHOULDER[side];
+  const bx = sh[0] * sx, by = sh[1] * sy;
+  return [p.x + (bx * cs - by * sn) * s, p.y + (bx * sn + by * cs + jy) * s];
+}
+/* signed horizontal distance the shoulders still have to cover before every hand is within ARM_MAX */
+function reachExcess(B) {
+  const max = ARM_MAX * BIT_SC;
+  let worst = 0;
+  for (const side of ['L', 'R']) {
+    const h = B['h' + side]; if (!h) continue;
+    const s = bitShoulder(B, side), dx = h[0] - s[0], dy = h[1] - s[1];
+    const room = Math.sqrt(Math.max(0, max * max - dy * dy));
+    if (Math.abs(dx) > room) { const ex = Math.abs(dx) - room; if (ex > Math.abs(worst)) worst = Math.sign(dx) * ex; }
+  }
+  return worst;
+}
+/* reach assist: the shots give the hands in world px. Rather than stretching the arms like rubber bands, the body
+ * hops (only for a hand above the head), leans and steps towards them until both arms are within ARM_MAX. */
+const REACH_LEAN = 8, LEAN_CAP = 22;
+function fitReach(St) {
+  const B = St.bit; if (!B.hL && !B.hR) return;
+  const max = ARM_MAX * BIT_SC;
+  let hopped = false;
+  for (const side of ['L', 'R']) {
+    const h = B['h' + side]; if (!h) continue;
+    const dy = h[1] - bitShoulder(B, side)[1];
+    if (dy < -max * 0.8) { B.jy += dy + max * 0.8; hopped = true; }   // hop up to meet a hand above the head
+  }
+  for (let it = 0; it < 3; it++) {
+    const w = reachExcess(B);
+    if (Math.abs(w) < 0.5) break;
+    if (it === 0 && !hopped) B.lean = clamp(B.lean + clamp(w / 2.2, -REACH_LEAN, REACH_LEAN), -LEAN_CAP, LEAN_CAP);
+    B.x += reachExcess(B);                                          // step: whatever the lean did not cover
+  }
+}
+
+/* head position in world px (for the camera targets) */
+function bitHead(pIn) {
+  const p = Object.assign({}, BIT_DEF, pIn || {}), s = BIT_SC;
+  return { x: p.x + p.turn * 7 * s, y: p.y + p.jy - (128 + 50) * s * (1 - 0.3 * clamp(p.sq, -1, 1)) };
+}
+
+/* props A: card, rack, box, shelf, frog, deck. Every prop is an SVG with a 1x1 box (overflow visible) placed by transform,
+ * so nothing but its text is ever audited for going off-frame. Origins sit at the foot of the object unless noted. */
+function svgWrap(id, inner) { return '<svg id="' + id + '" class="z" width="1" height="1">' + inner + '</svg>'; }
+function setT(el, x, y, rot, sc) { el.style.transform = 'translate(' + f1(x) + 'px,' + f1(y) + 'px) rotate(' + f2(rot || 0) + 'deg) scale(' + f2(sc == null ? 1 : sc) + ')'; }
+function setOp(el, op) { const o = num(op, 1); if (o < 0.01) { el.style.display = 'none'; return false; } el.style.display = ''; el.style.opacity = o < 1 ? f2(o) : ''; return true; }
+function qp(el, n) { return el.__q || (el.__q = {}), el.__q[n] || (el.__q[n] = el.querySelector('[data-part="' + n + '"]')); }
+const TXL = (t, x, y, s, fill) => '<text x="' + x + '" y="' + y + '" font-size="' + s + '" font-weight="900" fill="' + (fill || C.ink) + '" style="font-family:inherit">' + t + '</text>';   // left-anchored
+const TX = (t, x, y, s, w, fill) => '<text x="' + x + '" y="' + y + '" text-anchor="middle" font-size="' + s + '" font-weight="900" fill="' + (fill || C.ink) + '" style="font-family:inherit">' + t + '</text>';
+
+/* ---------- card (HTML div: needs real text). Origin = card centre ---------- */
+const ICON = {
+  doll: '<svg class="ic" viewBox="-20 -26 40 52"><path d="M-16 0 C-16 16 -8 22 0 22 C8 22 16 16 16 0 C16 -10 9 -12 9 -18 C9 -24 4 -26 0 -26 C-4 -26 -9 -24 -9 -18 C-9 -12 -16 -10 -16 0Z" fill="#e8a56a" stroke="#3b2a5e" stroke-width="3"/><circle cx="-5" cy="-15" r="2.2" fill="#3b2a5e"/><circle cx="5" cy="-15" r="2.2" fill="#3b2a5e"/><path d="M-16 4 h32" stroke="#3b2a5e" stroke-width="2.5"/></svg>',
+  dog: '<svg class="ic" viewBox="-24 -26 48 52"><path d="M-18 -18 Q-24 -8 -18 0 M18 -18 Q24 -8 18 0" fill="#c98a5a" stroke="#3b2a5e" stroke-width="3" stroke-linejoin="round"/><rect x="-16" y="-18" width="32" height="34" rx="10" fill="#fbf3e4" stroke="#3b2a5e" stroke-width="3"/><circle cx="-6" cy="-8" r="2.4" fill="#3b2a5e"/><circle cx="6" cy="-8" r="2.4" fill="#3b2a5e"/><rect x="-9" y="2" width="18" height="9" rx="3" fill="#2f6fd6" stroke="#3b2a5e" stroke-width="2"/></svg>',
+};
+function cardHtml(id, txt, icon) { return '<div class="card" id="' + id + '"><span>' + txt + '</span>' + (icon ? ICON[icon] : '') + '</div>'; }
+/* p: x,y(centre) rot sc op st('idle'|'cur'|'dim') flip(-1..1, vertical flip about the centre) */
+function cardPose(el, p) {
+  if (!setOp(el, p.op)) return;
+  const fl = num(p.flip, 1), sy = Math.abs(fl) < 0.1 ? 0.1 : Math.abs(fl);   // edge-on for a frame or two, never a hairline
+  el.style.transform = 'translate(' + f1(p.x - CARD_W / 2) + 'px,' + f1(p.y - CARD_H / 2) + 'px) rotate(' + f2(p.rot || 0) + 'deg) scale(' + f2(p.sc == null ? 1 : p.sc) + ',' + f2(sy) + ')';
+  const st = p.st || 'idle', cls = 'card' + (st === 'idle' ? '' : ' ' + st);
+  if (el.className !== cls) el.className = cls;
+  const txo = f2(c01(num(p.txo, 1)));
+  for (const ch of el.children) ch.style.opacity = txo;   // the card itself stays: the stack shows only its edges
+}
+
+/* ---------- rack (卡片夹): origin = base centre; nine slots, rails between the cards ---------- */
+function rackHtml() {
+  let rails = '';
+  for (let i = 0; i <= 8; i++) rails += '<rect x="-214" y="' + (-(46 + SLOT_DY * i) - 49) + '" width="428" height="9" rx="4" fill="#c99e66" stroke="' + C.ink + '" stroke-width="3"/>';
+  return svgWrap('rack',
+    '<rect x="-230" y="-924" width="460" height="924" rx="18" fill="#d9a86c" stroke="' + C.ink + '" stroke-width="6"/>' +
+    '<rect x="-208" y="-902" width="416" height="880" rx="12" fill="#f0d2a4"/>' + rails +
+    '<rect x="-74" y="-952" width="148" height="46" rx="12" fill="#cfd4dc" stroke="' + C.ink + '" stroke-width="5"/>' +
+    '<rect x="-26" y="-938" width="52" height="16" rx="7" fill="#9aa1ad"/>' +
+    '<rect x="-262" y="-20" width="524" height="40" rx="10" fill="#a06c3c" stroke="' + C.ink + '" stroke-width="5"/>');
+}
+
+/* ---------- box (变量): grey body, blue name tag, a slot window with the value card. Origin = base centre ---------- */
+function boxHtml(id, tag) {
+  return svgWrap(id,
+    '<rect x="-95" y="-160" width="190" height="160" rx="14" fill="#c6bfce" stroke="' + C.ink + '" stroke-width="5"/>' +
+    '<rect x="-85" y="-150" width="170" height="10" rx="5" fill="#a8a1b3" opacity=".55"/>' +
+    '<rect x="-62" y="-84" width="124" height="76" rx="10" fill="#6f6880" stroke="' + C.ink + '" stroke-width="4"/>' +
+    '<g data-part="val"><rect x="-40" y="-77" width="80" height="62" rx="10" fill="' + C.paper + '" stroke="' + C.ink + '" stroke-width="4"/>' + TX('3', 0, -32, 40) + '</g>' +
+    '<g data-part="lid"><rect x="-103" y="-172" width="206" height="24" rx="8" fill="#a8a1b3" stroke="' + C.ink + '" stroke-width="5"/></g>' +
+    '<rect data-part="tagGlow" x="-55" y="-143" width="110" height="54" rx="14" fill="none" stroke="' + C.gold + '" stroke-width="8" opacity="0"/>' +
+    '<rect data-part="tag" x="-48" y="-136" width="96" height="40" rx="8" fill="' + C.blue + '" stroke="' + C.ink + '" stroke-width="4"/>' + TX(tag, 0, -106, 30, C.paper));
+}
+/* p: x,y sc op lid(0..1) val(0..1 值卡浮出) glow(0..1 名签描金) */
+function boxPose(el, p) {
+  if (!setOp(el, p.op)) return;
+  setT(el, p.x, p.y, p.rot, p.sc);
+  const lid = c01(num(p.lid, 0)), v = c01(num(p.val, 0));
+  qp(el, 'lid').setAttribute('transform', 'translate(-103,-160) rotate(' + f2(-38 * lid) + ') translate(103,160)');
+  qp(el, 'val').setAttribute('transform', 'translate(0,' + f1(26 * (1 - v)) + ')');
+  qp(el, 'val').setAttribute('opacity', v > 0.02 ? f2(Math.min(1, v * 1.6)) : 0);
+  qp(el, 'tagGlow').setAttribute('opacity', c01(num(p.glow, 0)) > 0.02 ? f2(c01(num(p.glow, 0))) : 0);
+}
+
+/* ---------- shelf (货架): three tiers, origin = base centre. The hero box stands on the middle plank ---------- */
+const SHELF_MID = GROUND - 486;                          // world y of the middle plank's top
+function shelfHtml() {
+  const jar = (x, y, c) => '<rect x="' + (x - 34) + '" y="' + (y - 96) + '" width="68" height="96" rx="14" fill="#f7ead0" stroke="' + C.ink + '" stroke-width="4"/>' +
+    '<rect x="' + (x - 28) + '" y="' + (y - 58) + '" width="56" height="50" rx="8" fill="' + c + '"/><rect x="' + (x - 38) + '" y="' + (y - 112) + '" width="76" height="20" rx="7" fill="#8a6a48" stroke="' + C.ink + '" stroke-width="4"/>';
+  return svgWrap('shelf',
+    '<rect x="-250" y="-700" width="500" height="700" rx="16" fill="#e3bd8c" stroke="' + C.ink + '" stroke-width="6"/>' +
+    '<rect x="-230" y="-680" width="460" height="660" rx="10" fill="#f6e2c0"/>' +
+    jar(-150, -700, '#c98a4b') + jar(-70, -700, '#d9a86c') +
+    '<rect x="60" y="-790" width="120" height="90" rx="12" fill="#b9b3c4" stroke="' + C.ink + '" stroke-width="4"/><rect x="86" y="-760" width="68" height="26" rx="6" fill="' + C.blue + '" stroke="' + C.ink + '" stroke-width="3"/>' +
+    '<rect x="-264" y="-486" width="528" height="24" rx="8" fill="#c99e66" stroke="' + C.ink + '" stroke-width="5"/>' +
+    '<rect x="-264" y="-246" width="528" height="24" rx="8" fill="#c99e66" stroke="' + C.ink + '" stroke-width="5"/>' +
+    '<path d="M-190 -246 Q-214 -360 -150 -390 Q-96 -400 -80 -340 Q-70 -290 -80 -246 Z" fill="#efe2c6" stroke="' + C.ink + '" stroke-width="5"/>' +
+    '<path d="M-176 -330 q30 -20 60 -4" fill="none" stroke="' + C.ink + '" stroke-width="4"/>' +
+    '<rect x="40" y="-380" width="170" height="134" rx="12" fill="#c99763" stroke="' + C.ink + '" stroke-width="5"/><path d="M40 -330 h170 M40 -290 h170" stroke="' + C.ink + '" stroke-width="4"/>');
+}
+
+/* ---------- frog (条件判断): two flags, green 「是」 on its right, grey 「否」 on its left. Origin = feet centre ---------- */
+const FROG_STICK = 138, FROG_PIVOT = 70;
+function frogHtml() {
+  const arm = (side, fill, ch) => '<g data-part="arm' + side + '" transform="translate(' + (side === 'R' ? FROG_PIVOT : -FROG_PIVOT) + ',-152)">' +
+    '<rect x="-7" y="-' + FROG_STICK + '" width="14" height="' + FROG_STICK + '" rx="7" fill="#8f6234" stroke="' + C.ink + '" stroke-width="4"/>' +
+    '<circle cx="0" cy="-6" r="16" fill="#6fbf73" stroke="' + C.ink + '" stroke-width="4"/>' +
+    '<g data-part="flag' + side + '" transform="translate(0,-' + FROG_STICK + ')"><rect x="-62" y="-86" width="124" height="86" rx="14" fill="' + fill + '" stroke="' + C.ink + '" stroke-width="6"/>' + TX(ch, 0, -18, 60, '#fffaf0') + '</g></g>';
+  const eye = (s) => '<g transform="translate(' + (s * 42) + ',-246)"><circle r="32" fill="#6fbf73" stroke="' + C.ink + '" stroke-width="6"/>' +
+    '<g data-part="feye' + s + '"><circle r="21" fill="#fffaf0"/><circle r="10" fill="' + C.ink + '"/></g></g>';
+  return svgWrap('frog', arm('L', C.grayL, '否') + arm('R', C.green, '是') +
+    '<g data-part="fbody"><ellipse cx="-50" cy="-8" rx="36" ry="13" fill="#4f8f55" stroke="' + C.ink + '" stroke-width="5"/>' +
+    '<ellipse cx="50" cy="-8" rx="36" ry="13" fill="#4f8f55" stroke="' + C.ink + '" stroke-width="5"/>' +
+    '<ellipse cx="0" cy="-92" rx="96" ry="88" fill="#6fbf73" stroke="' + C.ink + '" stroke-width="6"/>' +
+    '<ellipse cx="0" cy="-78" rx="62" ry="54" fill="#d8efd0"/>' +
+    '<g data-part="fhead"><ellipse cx="0" cy="-196" rx="88" ry="60" fill="#6fbf73" stroke="' + C.ink + '" stroke-width="6"/>' + eye(-1) + eye(1) +
+    '<path d="M-40 -186 Q0 -166 40 -186" stroke="' + C.ink + '" stroke-width="5" fill="none" stroke-linecap="round"/></g></g>');
+}
+/* p: x,y sc op n(0..1 灰旗举起) y2(0..1 绿旗举起) t(时间，用于呼吸/眨眼/旗面飘) */
+function frogPose(el, p) {
+  if (!setOp(el, p.op)) return;
+  setT(el, p.x, p.y, p.rot, p.sc);
+  const t = num(p.t, 0), a = lerp(168, 26, c01(num(p.n, 0))), b = lerp(168, 26, c01(num(p.y2, 0)));
+  qp(el, 'armL').setAttribute('transform', 'translate(' + (-FROG_PIVOT) + ',-152) rotate(' + f2(-a) + ')');
+  qp(el, 'armR').setAttribute('transform', 'translate(' + FROG_PIVOT + ',-152) rotate(' + f2(b) + ')');
+  qp(el, 'flagL').setAttribute('transform', 'translate(0,-' + FROG_STICK + ') rotate(' + f2(4 * Math.sin(t * 2.6 + 1.1)) + ')');
+  qp(el, 'flagR').setAttribute('transform', 'translate(0,-' + FROG_STICK + ') rotate(' + f2(4 * Math.sin(t * 2.3 + 2.7)) + ')');
+  const br = Math.sin(t * 2.0 + 0.6);
+  qp(el, 'fbody').setAttribute('transform', 'scale(' + f2(1 + 0.012 * br) + ',' + f2(1 - 0.02 * br) + ')');
+  qp(el, 'fhead').setAttribute('transform', 'translate(0,' + f2(-2.5 * Math.sin(t * 2.0 + 1.4)) + ') rotate(' + f2(1.6 * Math.sin(t * 1.3 + 0.4)) + ' 0 -150)');
+  const per = 3.4, ph = ((t + 1.1) % per + per) % per, bl = ph < 0.14 ? Math.sin(Math.PI * ph / 0.14) : 0, ey = f2(1 - 0.9 * bl);
+  qp(el, 'feye-1').setAttribute('transform', 'scale(1,' + ey + ')'); qp(el, 'feye1').setAttribute('transform', 'scale(1,' + ey + ')');
+}
+
+/* ---------- deck (岔口的两叠卡): three cards in a tray, fanning out when that branch opens. Origin = base centre ---------- */
+function deckHtml(id, col) {
+  let s = '';
+  for (let i = 0; i < 3; i++) s += '<g data-part="dc' + i + '"><rect x="-90" y="-150" width="180" height="150" rx="14" fill="' + C.paper + '" stroke="' + C.ink + '" stroke-width="5"/>' +
+    '<path d="M-90 -136 Q-90 -150 -76 -150 L76 -150 Q90 -150 90 -136 L90 -112 L-90 -112 Z" fill="' + col + '" stroke="' + C.ink + '" stroke-width="5"/>' +
+    '<path d="M-62 -84 h124 M-62 -58 h84" stroke="' + C.purple + '" stroke-width="7" stroke-linecap="round" opacity=".75"/></g>';
+  return svgWrap(id, s + '<rect x="-110" y="-18" width="220" height="36" rx="10" fill="#c99e66" stroke="' + C.ink + '" stroke-width="5"/>');
+}
+/* p: x,y sc op open(0..1) */
+function deckPose(el, p) {
+  if (!setOp(el, p.op)) return;
+  setT(el, p.x, p.y, p.rot, p.sc);
+  const o = c01(num(p.open, 0));
+  for (let i = 0; i < 3; i++) qp(el, 'dc' + i).setAttribute('transform', 'translate(' + f1(-o * 12 * i) + ',' + f1(-o * 34 * i) + ') rotate(' + f2(-o * 4 * i) + ' 0 0)');
+}
+
+/* props B: squirrel + counter, loop ring, booklet + its shelf, moth, magnifier. Origins at the foot unless noted. */
+const SQ_FUR = '#d6a373';
+function squirrelHtml() {
+  return svgWrap('sq', '<g data-part="sq">' +
+    '<path data-part="sqTail" d="M-36 -24 C-96 -16 -112 -110 -62 -132 C-34 -142 -18 -110 -34 -84 Z" fill="#c98a5a" stroke="' + C.ink + '" stroke-width="5" stroke-linejoin="round"/>' +
+    '<ellipse cx="0" cy="-64" rx="50" ry="58" fill="' + SQ_FUR + '" stroke="' + C.ink + '" stroke-width="5"/>' +
+    '<ellipse cx="8" cy="-58" rx="30" ry="38" fill="#fff4e4"/>' +
+    '<g data-part="sqHead" transform="translate(0,-136)">' +
+    '<path d="M-34 -26 l-6 -28 l24 10 Z M34 -26 l6 -28 l-24 10 Z" fill="' + SQ_FUR + '" stroke="' + C.ink + '" stroke-width="4" stroke-linejoin="round"/>' +
+    '<ellipse rx="46" ry="40" fill="' + SQ_FUR + '" stroke="' + C.ink + '" stroke-width="5"/>' +
+    '<g data-part="sqEyes"><circle cx="-17" cy="-4" r="6" fill="' + C.ink + '"/><circle cx="17" cy="-4" r="6" fill="' + C.ink + '"/></g>' +
+    '<circle cx="-28" cy="12" r="8" fill="#f08aa6" opacity=".45"/><circle cx="28" cy="12" r="8" fill="#f08aa6" opacity=".45"/>' +
+    '<circle cx="0" cy="8" r="5" fill="' + C.ink + '"/><path d="M-8 18 q8 6 16 0" stroke="' + C.ink + '" stroke-width="3.5" fill="none" stroke-linecap="round"/></g>' +
+    '<g data-part="sqArm" transform="translate(34,-78)"><path d="M0 0 L24 -8" stroke="' + SQ_FUR + '" stroke-width="18" stroke-linecap="round"/>' +
+    '<g data-part="counter" transform="translate(30,-26)"><rect x="-36" y="-28" width="72" height="56" rx="10" fill="' + C.paper + '" stroke="' + C.ink + '" stroke-width="5"/>' +
+    '<text data-part="cnt" x="0" y="12" text-anchor="middle" font-size="32" font-weight="900" fill="' + C.ink + '" style="font-family:inherit;font-variant-numeric:tabular-nums">0</text>' +
+    '<circle data-part="btn" cx="0" cy="-38" r="13" fill="' + C.red + '" stroke="' + C.ink + '" stroke-width="4"/></g>' +
+    '<circle cx="24" cy="-8" r="11" fill="' + SQ_FUR + '" stroke="' + C.ink + '" stroke-width="4"/></g></g>');
+}
+/* p: x,y sc op press(0..1) cnt(读数) hop(0..1) t(时间) look(-1..1) */
+function squirrelPose(el, p) {
+  if (!setOp(el, p.op)) return;
+  setT(el, p.x, p.y, p.rot, p.sc);
+  const t = num(p.t, 0), hop = c01(num(p.hop, 0)), pr = c01(num(p.press, 0)), br = Math.sin(t * 2.3 + 0.9);
+  qp(el, 'sq').setAttribute('transform', 'translate(0,' + f1(-26 * Math.sin(Math.PI * hop)) + ') scale(' + f2(1 + 0.012 * br) + ',' + f2(1 - 0.016 * br) + ')');
+  qp(el, 'sqHead').setAttribute('transform', 'translate(' + f1(num(p.look, 0) * 9) + ',-136) rotate(' + f2(3 * Math.sin(t * 1.6)) + ')');
+  qp(el, 'sqTail').setAttribute('transform', 'rotate(' + f2(7 * Math.sin(t * 2.1 + 0.4)) + ' -36 -24)');
+  qp(el, 'sqArm').setAttribute('transform', 'translate(34,-78) rotate(' + f2(16 * pr) + ')');
+  qp(el, 'btn').setAttribute('cy', f1(-38 + 9 * pr));
+  qp(el, 'cnt').textContent = String(num(p.cnt, 0));
+  const per = 3.1, ph = ((t + 0.4) % per + per) % per, bl = ph < 0.14 ? Math.sin(Math.PI * ph / 0.14) : 0;
+  qp(el, 'sqEyes').setAttribute('transform', 'translate(0,-4) scale(1,' + f2(Math.max(0.2, 1 - bl)) + ') translate(0,4)');
+}
+
+/* ---------- loop ring (循环): behind bit; each press draws one more loop. Origin = centre ---------- */
+const RING_R = [120, 152, 184];
+function ringHtml() {
+  let s = '';
+  for (let i = 0; i < 3; i++) s += '<circle data-part="lp' + i + '" cx="0" cy="0" r="' + RING_R[i] + '" fill="none" stroke="' + C.green + '" stroke-width="13" stroke-linecap="round" opacity="0"/>';
+  let g = '';
+  for (let i = 0; i < 8; i++) { const a = (i * Math.PI) / 4; g += 'M' + f1(40 * Math.cos(a)) + ' ' + f1(40 * Math.sin(a)) + ' L' + f1(52 * Math.cos(a)) + ' ' + f1(52 * Math.sin(a)) + ' '; }
+  return svgWrap('ring', s +
+    '<g data-part="gear"><circle r="40" fill="#cfc6dc" stroke="' + C.ink + '" stroke-width="5"/><path d="' + g + '" stroke="' + C.ink + '" stroke-width="11" stroke-linecap="round"/><circle r="14" fill="' + C.paper + '" stroke="' + C.ink + '" stroke-width="5"/></g>' +
+    '<g data-part="head"><path d="M0 -26 l-24 -16 l0 32 Z" fill="' + C.green + '" stroke="' + C.ink + '" stroke-width="4" stroke-linejoin="round"/></g>');
+}
+/* p: x,y sc op loops(0..3 已画出的圈数，可为小数) spin(度) */
+function ringPose(el, p) {
+  if (!setOp(el, p.op)) return;
+  setT(el, p.x, p.y, p.rot, p.sc);
+  const lp = clamp(num(p.loops, 0), 0, 3), spin = num(p.spin, 0);
+  for (let i = 0; i < 3; i++) {
+    const k = c01(lp - i), e = qp(el, 'lp' + i), len = 2 * Math.PI * RING_R[i];
+    e.setAttribute('opacity', k > 0.01 ? 1 : 0);
+    e.setAttribute('stroke-dasharray', f1(len) + ' ' + f1(len));
+    e.setAttribute('stroke-dashoffset', f1(len * (1 - k)));
+  }
+  const r = RING_R[Math.min(2, Math.max(0, Math.ceil(lp - 0.001) - 1))];
+  qp(el, 'head').setAttribute('transform', 'rotate(' + f2(spin) + ') translate(0,' + f1(-r) + ')');
+  qp(el, 'head').setAttribute('opacity', lp > 0.02 ? 1 : 0);
+  qp(el, 'gear').setAttribute('transform', 'translate(152,-152) rotate(' + f2(spin * 0.5) + ')');
+}
+
+/* ---------- booklet (函数): blue cover with a name tag, step cards inside. Origin = base centre ---------- */
+function bookletHtml(id, name, hero) {
+  let steps = '';
+  for (let i = 0; i < 5; i++) steps += '<g data-part="st' + i + '"><rect x="-78" y="' + (-222 + i * 42) + '" width="156" height="32" rx="7" fill="' + C.paper + '" stroke="' + C.ink + '" stroke-width="4"/>' +
+    '<path d="M-62 ' + (-206 + i * 42) + ' h88" stroke="' + C.purple + '" stroke-width="7" stroke-linecap="round"/></g>';
+  return svgWrap(id,
+    '<g data-part="pages"><rect x="-100" y="-240" width="200" height="240" rx="10" fill="#fff4e4" stroke="' + C.ink + '" stroke-width="5"/>' + steps + '</g>' +
+    '<g data-part="cover"><rect x="-100" y="-240" width="200" height="240" rx="10" fill="' + C.blue + '" stroke="' + C.ink + '" stroke-width="5"/>' +
+    '<g data-part="front"><rect data-part="tagGlow" x="-74" y="-208" width="148" height="62" rx="14" fill="none" stroke="' + C.gold + '" stroke-width="8" opacity="0"/>' +
+    '<rect x="-64" y="-198" width="128" height="44" rx="8" fill="' + C.paper + '" stroke="' + C.ink + '" stroke-width="4"/>' + TX(name, 0, -166, 26) + '</g>' +
+    '<path d="M-70 -110 h140 M-70 -80 h100" stroke="#fffaf0" stroke-width="7" stroke-linecap="round" opacity=".55"/></g>');
+}
+/* p: x,y sc rot op open(0..1 封面翻开) fan(0..1 步骤卡滑出) glow(0..1 名签描金) */
+function bookletPose(el, p) {
+  if (!setOp(el, p.op)) return;
+  setT(el, p.x, p.y, p.rot, p.sc);
+  const o = c01(num(p.open, 0)), fan = c01(num(p.fan, 0)), k = lerp(1, -0.92, o);
+  qp(el, 'cover').setAttribute('transform', 'translate(-100,0) scale(' + f2(Math.abs(k) < 0.03 ? 0.03 : k) + ',1) translate(100,0)');
+  qp(el, 'front').setAttribute('opacity', k > 0.15 ? 1 : 0);
+  qp(el, 'tagGlow').setAttribute('opacity', c01(num(p.glow, 0)) > 0.02 ? f2(c01(num(p.glow, 0))) : 0);
+  for (let i = 0; i < 5; i++) { const u = c01(fan * 5 - i); qp(el, 'st' + i).setAttribute('transform', 'translate(' + f1(18 * u) + ',' + f1(-10 * u) + ')'); }
+}
+function bookShelfHtml() {
+  const bk = (x, y, col, nm) => '<g transform="translate(' + x + ',' + y + ')"><rect x="-80" y="-190" width="160" height="190" rx="9" fill="' + col + '" stroke="' + C.ink + '" stroke-width="5"/>' +
+    '<rect x="-52" y="-160" width="104" height="36" rx="7" fill="' + C.paper + '" stroke="' + C.ink + '" stroke-width="3.5"/>' + TX(nm, 0, -134, 22) + '</g>';
+  return svgWrap('bshelf',
+    '<rect x="-230" y="-560" width="460" height="560" rx="16" fill="#e3bd8c" stroke="' + C.ink + '" stroke-width="6"/>' +
+    '<rect x="-210" y="-540" width="420" height="520" rx="10" fill="#f6e2c0"/>' +
+    bk(-110, -300, '#8a6a48', '擦桌子') + bk(110, -300, '#8a6a48', '烧水') +
+    '<rect x="-244" y="-300" width="488" height="24" rx="8" fill="#c99e66" stroke="' + C.ink + '" stroke-width="5"/>');
+}
+const BOOK_HOME = { x: BOOK_X, y: GROUND };   // the hero booklet stands in the lower compartment, on the floor
+
+/* ---------- moth (Bug): origin = body centre ---------- */
+function mothHtml() {
+  const wing = (s) => '<g data-part="w' + (s < 0 ? 'L' : 'R') + '"><path d="M0 -6 C' + (26 * s) + ' -46 ' + (74 * s) + ' -40 ' + (70 * s) + ' 0 C' + (66 * s) + ' 26 ' + (26 * s) + ' 20 0 -6 Z" fill="#c2ab8e" stroke="' + C.ink + '" stroke-width="4" stroke-linejoin="round"/><circle cx="' + (42 * s) + '" cy="-8" r="7" fill="#8f7a60"/></g>';
+  return svgWrap('moth', '<g data-part="moth">' + wing(-1) + wing(1) +
+    '<ellipse cx="0" cy="2" rx="10" ry="24" fill="#7a6a58" stroke="' + C.ink + '" stroke-width="3.5"/>' +
+    '<g data-part="mHead"><circle cx="0" cy="-22" r="11" fill="#7a6a58" stroke="' + C.ink + '" stroke-width="3.5"/><circle cx="-4" cy="-24" r="2.6" fill="' + C.ink + '"/><circle cx="4" cy="-24" r="2.6" fill="' + C.ink + '"/>' +
+    '<path d="M-5 -31 q-10 -16 -18 -12 M5 -31 q10 -16 18 -12" stroke="' + C.ink + '" stroke-width="3" fill="none" stroke-linecap="round"/></g></g>');
+}
+/* p: x,y sc rot op flap(0..1 收翅) peek(0..1 探头) */
+function mothPose(el, p) {
+  if (!setOp(el, p.op)) return;
+  setT(el, p.x, p.y, p.rot, p.sc);
+  const fl = c01(num(p.flap, 0)), sx = f2(Math.max(0.25, 1 - 0.7 * fl));
+  qp(el, 'wL').setAttribute('transform', 'scale(' + sx + ',1)'); qp(el, 'wR').setAttribute('transform', 'scale(' + sx + ',1)');
+  qp(el, 'mHead').setAttribute('transform', 'translate(0,' + f1(-8 * c01(num(p.peek, 0))) + ')');
+}
+
+/* ---------- magnifier (调试): origin = lens centre ---------- */
+function magHtml() {
+  return svgWrap('mag', '<path d="M96 96 L200 200" stroke="' + C.ink + '" stroke-width="34" stroke-linecap="round"/><path d="M96 96 L200 200" stroke="#8a6a48" stroke-width="20" stroke-linecap="round"/>' +
+    '<circle r="118" fill="rgba(207,230,247,.55)" stroke="' + C.ink + '" stroke-width="16"/><circle r="118" fill="none" stroke="#cfd4dc" stroke-width="7"/>' +
+    '<path d="M-70 -40 q16 -34 52 -42" stroke="#fff" stroke-width="12" fill="none" stroke-linecap="round" opacity=".8"/>');
+}
+
+/* props C: dolls, dog, machine, big card, envelope, corridor letters, entrance wall, tail-shot set. */
+const DOLL_H = [300, 240, 185, 140, 100], DOLL_W = DOLL_H.map((h) => h * 0.36);
+const DOLL_COL = ['#e8a56a', '#e39a63', '#dd8f5c', '#d68455', '#cf7a4e'];
+function dollHtml(k) {
+  const h = DOLL_H[k], w = DOLL_W[k], col = DOLL_COL[k], solid = k === 4, ey = -0.8 * h, er = Math.max(3, 0.06 * w), sy = -0.42 * h;
+  const body = 'M' + (-w) + ' ' + (-0.38 * h) + ' C' + (-w) + ' ' + (-0.05 * h) + ' ' + (-0.6 * w) + ' 0 0 0 C' + (0.6 * w) + ' 0 ' + w + ' ' + (-0.05 * h) + ' ' + w + ' ' + (-0.38 * h) +
+    ' C' + w + ' ' + (-0.62 * h) + ' ' + (0.52 * w) + ' ' + (-0.66 * h) + ' ' + (0.52 * w) + ' ' + (-0.78 * h) + ' C' + (0.52 * w) + ' ' + (-0.95 * h) + ' ' + (0.3 * w) + ' ' + (-h) + ' 0 ' + (-h) +
+    ' C' + (-0.3 * w) + ' ' + (-h) + ' ' + (-0.52 * w) + ' ' + (-0.95 * h) + ' ' + (-0.52 * w) + ' ' + (-0.78 * h) + ' C' + (-0.52 * w) + ' ' + (-0.66 * h) + ' ' + (-w) + ' ' + (-0.62 * h) + ' ' + (-w) + ' ' + (-0.38 * h) + ' Z';
+  return svgWrap('doll' + k, '<g data-part="d">' +
+    '<path d="' + body + '" fill="' + col + '" stroke="' + C.ink + '" stroke-width="5" stroke-linejoin="round"/>' +
+    '<circle cx="' + (-0.2 * w) + '" cy="' + (ey - 0.02 * h) + '" r="' + er + '" fill="' + C.ink + '"/><circle cx="' + (0.2 * w) + '" cy="' + (ey - 0.02 * h) + '" r="' + er + '" fill="' + C.ink + '"/>' +
+    '<circle cx="' + (-0.32 * w) + '" cy="' + (ey + 0.05 * h) + '" r="' + (0.1 * w) + '" fill="#f08aa6" opacity=".5"/><circle cx="' + (0.32 * w) + '" cy="' + (ey + 0.05 * h) + '" r="' + (0.1 * w) + '" fill="#f08aa6" opacity=".5"/>' +
+    '<path d="M' + (-0.1 * w) + ' ' + (ey + 0.06 * h) + ' q' + (0.1 * w) + ' ' + (0.07 * h) + ' ' + (0.2 * w) + ' 0" stroke="' + C.ink + '" stroke-width="' + Math.max(2.5, 0.03 * h) + '" fill="none" stroke-linecap="round"/>' +
+    '<path d="M' + (-w) + ' ' + sy + ' H' + w + '" stroke="' + C.ink + '" stroke-width="' + (solid ? 2 : 5) + '"' + (solid ? ' stroke-dasharray="10 9" opacity=".7"' : '') + '/>' +
+    (solid ? '' : '<circle cx="0" cy="' + (-h - 0.05 * w) + '" r="' + (0.11 * w) + '" fill="' + col + '" stroke="' + C.ink + '" stroke-width="4"/>') + '</g>');
+}
+
+/* ---------- dog (对象), seen from behind: buttons on the back, boxes in the belly. Origin = feet centre ---------- */
+const DOG_BTN = [['喂食', -72], ['散步', 0], ['改名', 72]];
+function dogHtml() {
+  const btn = (i, x, nm) => '<g data-part="btn' + i + '" transform="translate(' + x + ',-262)"><rect data-part="bg' + i + '" x="-39" y="-26" width="78" height="52" rx="16" fill="' + C.orange + '" opacity="0"/>' +
+    '<rect data-part="br' + i + '" x="-33" y="-20" width="66" height="40" rx="12" fill="#fdf6ea" stroke="' + C.ink + '" stroke-width="5"/>' + TX(nm, 0, 8, 21) + '</g>';
+  const box = (x, tag, val) => '<g transform="translate(' + x + ',-86)"><rect x="-46" y="-42" width="92" height="84" rx="12" fill="#dcd8d2" stroke="' + C.ink + '" stroke-width="5"/>' +
+    '<path d="M-46 -28 Q-46 -42 -32 -42 L32 -42 Q46 -42 46 -28 L46 -14 L-46 -14 Z" fill="' + C.blue + '"/>' + TX(tag, 0, -20, 20, '#fff') +
+    '<text data-part="bv" x="0" y="26" text-anchor="middle" font-size="30" font-weight="900" fill="' + C.ink + '" style="font-family:inherit;font-variant-numeric:tabular-nums">' + val + '</text></g>';
+  return svgWrap('dog', '<g data-part="root">' +
+    '<g data-part="tail"><path d="M-128 -150 C-170 -160 -178 -230 -158 -262" stroke="' + C.ink + '" stroke-width="20" fill="none" stroke-linecap="round"/>' +
+    '<path d="M-128 -150 C-170 -160 -178 -230 -158 -262" stroke="#c98a5a" stroke-width="11" fill="none" stroke-linecap="round"/><circle cx="-158" cy="-268" r="15" fill="' + C.pink + '" stroke="' + C.ink + '" stroke-width="5"/></g>' +
+    '<ellipse cx="-62" cy="-12" rx="38" ry="15" fill="#e9e4dc" stroke="' + C.ink + '" stroke-width="5"/><ellipse cx="62" cy="-12" rx="38" ry="15" fill="#e9e4dc" stroke="' + C.ink + '" stroke-width="5"/>' +
+    '<rect x="-130" y="-300" width="260" height="282" rx="62" fill="#fbf3e4" stroke="' + C.ink + '" stroke-width="6"/>' +
+    '<rect x="-116" y="-288" width="232" height="258" rx="36" fill="#f0e0c4" stroke="' + C.ink + '" stroke-width="5"/>' +
+    '<rect x="-106" y="-218" width="212" height="184" rx="22" fill="#4a3a2e"/>' +
+    '<path d="M-72 -240 L-72 -206 M0 -240 L0 -206 M72 -240 L72 -206" stroke="#fdf6ea" stroke-width="5" stroke-linecap="round"/>' +
+    box(-52, '饿', '3') + box(52, '名', '豆') +
+    DOG_BTN.map((b, i) => btn(i, b[1], b[0])).join('') +
+    '<g data-part="head"><path d="M-96 -432 Q-152 -420 -144 -338 Q-120 -318 -92 -350 Z" fill="#c98a5a" stroke="' + C.ink + '" stroke-width="5" stroke-linejoin="round"/>' +
+    '<path d="M96 -432 Q152 -420 144 -338 Q120 -318 92 -350 Z" fill="#c98a5a" stroke="' + C.ink + '" stroke-width="5" stroke-linejoin="round"/>' +
+    '<ellipse cx="0" cy="-390" rx="112" ry="92" fill="#fbf3e4" stroke="' + C.ink + '" stroke-width="6"/>' +
+    '<path d="M-70 -390 Q0 -420 70 -390" stroke="' + C.ink + '" stroke-width="4" fill="none" opacity=".35"/>' +
+    '<line x1="0" y1="-482" x2="0" y2="-512" stroke="' + C.ink + '" stroke-width="5"/><circle data-part="ant" cx="0" cy="-520" r="11" fill="' + C.pink + '" stroke="' + C.ink + '" stroke-width="5"/></g>' +
+    '</g>');
+}
+/* p: x,y sc op sq press(0..1 尾巴按下喂食键) glow(0..1) val(肚子里的数字) dy(跳起) */
+function dogPose(el, p) {
+  if (!setOp(el, p.op)) return;
+  setT(el, p.x, p.y, p.rot, p.sc);
+  const sq = clamp(num(p.sq, 0), -1, 1), sy = 1 - 0.22 * sq, sx = Math.pow(sy, -0.5), pr = c01(num(p.press, 0));
+  qp(el, 'root').setAttribute('transform', 'translate(0,' + f1(num(p.dy, 0)) + ') scale(' + f2(sx) + ',' + f2(sy) + ')');
+  qp(el, 'tail').setAttribute('transform', 'rotate(' + f2(41 * pr) + ' -128 -150)');
+  qp(el, 'bg0').setAttribute('opacity', f2(c01(num(p.glow, 0))));
+  qp(el, 'br0').setAttribute('transform', 'translate(0,' + f1(5 * pr) + ')');
+  qp(el, 'bv').textContent = String(num(p.val, 3));
+  qp(el, 'ant').setAttribute('fill', c01(num(p.glow, 0)) > 0.3 ? C.orange : C.pink);
+}
+
+/* ---------- machine (程序跑起来): origin = base centre ---------- */
+function gearPath(r, n) { let d = ''; for (let i = 0; i < n; i++) { const a = (i * 2 * Math.PI) / n; d += 'M' + f1(r * Math.cos(a)) + ' ' + f1(r * Math.sin(a)) + ' L' + f1((r + 12) * Math.cos(a)) + ' ' + f1((r + 12) * Math.sin(a)) + ' '; } return d; }
+function machineHtml() {
+  const gear = (id, r, n, col) => '<g data-part="' + id + '"><circle r="' + r + '" fill="' + col + '" stroke="' + C.ink + '" stroke-width="5"/><path d="' + gearPath(r, n) + '" stroke="' + C.ink + '" stroke-width="11" stroke-linecap="round"/><circle r="' + (r * 0.34) + '" fill="' + C.paper + '" stroke="' + C.ink + '" stroke-width="5"/></g>';
+  return svgWrap('machine',
+    '<path d="M-60 -200 L-30 -250 L30 -250 L60 -200 Z" fill="#cfd4dc" stroke="' + C.ink + '" stroke-width="5" stroke-linejoin="round"/>' +
+    '<rect x="-140" y="-200" width="280" height="200" rx="22" fill="#cfc6dc" stroke="' + C.ink + '" stroke-width="6"/>' +
+    '<rect x="-120" y="-180" width="240" height="160" rx="14" fill="#f3ecf8"/>' +
+    '<g transform="translate(-46,-104)">' + gear('g1', 46, 8, C.orange) + '</g>' +
+    '<g transform="translate(46,-76)">' + gear('g2', 30, 6, C.green) + '</g>' +
+    '<rect x="150" y="-70" width="60" height="34" rx="8" fill="#cfd4dc" stroke="' + C.ink + '" stroke-width="5"/>' +
+    '<circle data-part="lamp" cx="96" cy="-168" r="15" fill="' + C.gold + '" stroke="' + C.ink + '" stroke-width="4"/>');
+}
+/* p: x,y sc op spin(度) */
+function machinePose(el, p) {
+  if (!setOp(el, p.op)) return;
+  setT(el, p.x, p.y, p.rot, p.sc);
+  const sp = num(p.spin, 0);
+  qp(el, 'g1').setAttribute('transform', 'rotate(' + f2(sp) + ')'); qp(el, 'g2').setAttribute('transform', 'rotate(' + f2(-sp * 46 / 30 + 20) + ')');
+}
+
+/* ---------- the giant instruction card bit carries out of the corridor (shot 3). Origin = bottom centre ---------- */
+const BIG_TXT = ['拿两片面包', '拧开罐子', '舀一勺花生酱', '抹在面包上'];
+function bigCardHtml() {
+  let lines = '';
+  for (let i = 0; i < BIG_TXT.length; i++) lines += '<g data-part="ln' + i + '"><rect x="-170" y="-34" width="44" height="44" rx="9" fill="' + C.purple + '"/>' + TX(String(i + 1), -148, 0, 28, C.paper) + TXL(BIG_TXT[i], -106, 0, 40, C.purple) + '</g>';
+  return svgWrap('bigcard', '<g data-part="bc"><rect x="-210" y="-700" width="420" height="700" rx="26" fill="' + C.paper + '" stroke="' + C.ink + '" stroke-width="8"/>' +
+    '<rect x="-176" y="-676" width="352" height="652" rx="16" fill="none" stroke="' + C.purple + '" stroke-width="4" stroke-dasharray="12 12" opacity=".45"/>' + lines + '</g>');
+}
+/* p: x,y sc rot op rise(0..1 从背后升起) lines(0..4 已写出的行数) */
+function bigCardPose(el, p) {
+  if (!setOp(el, p.op)) return;
+  setT(el, p.x, p.y, p.rot, p.sc);
+  const r = c01(num(p.rise, 1));
+  qp(el, 'bc').setAttribute('transform', 'scale(1,' + f2(Math.max(0.02, r)) + ')');
+  const ln = num(p.lines, 4);
+  for (let i = 0; i < BIG_TXT.length; i++) { const k = c01(ln - i); qp(el, 'ln' + i).setAttribute('opacity', k > 0.02 ? f2(k) : 0); qp(el, 'ln' + i).setAttribute('transform', 'translate(' + f1(-18 * (1 - k)) + ',' + (-640 + 90 * i) + ')'); }
+}
+
+/* ---------- envelope (S01 的挎包信封) and the corridor letters ---------- */
+function envHtml() {
+  return svgWrap('env', '<g data-part="e"><path d="M-60 -80 L0 -128 L60 -80 Z" fill="' + C.cream + '" stroke="' + C.ink + '" stroke-width="4" stroke-linejoin="round"/>' +
+    '<rect x="-60" y="-80" width="120" height="80" rx="6" fill="' + C.cream + '" stroke="' + C.ink + '" stroke-width="4"/>' +
+    '<path d="M-60 -78 L0 -40 L60 -78 L60 -6 Q60 0 54 0 L-54 0 Q-60 0 -60 -6 Z" fill="' + C.paper + '" stroke="' + C.ink + '" stroke-width="4" stroke-linejoin="round"/>' +
+    '<rect x="-48" y="-34" width="96" height="28" rx="6" fill="#dbe8fb" stroke="' + C.blue + '" stroke-width="3.5"/>' + TX('收件人', 0, -13, 18, C.blue) + '</g>');
+}
+function lettersHtml() {
+  let s = '';
+  for (let i = 0; i < 22; i++) {
+    const x = -1480 + hash(i * 3 + 1) * 1380, y = GROUND - 8 + hash(i * 5 + 2) * 70, r = -24 + hash(i * 7 + 3) * 48, sc = 0.8 + hash(i * 11 + 4) * 0.5;
+    s += '<g transform="translate(' + f1(x) + ',' + f1(y) + ') rotate(' + f1(r) + ') scale(' + f2(sc) + ')"><rect x="-48" y="-34" width="96" height="68" rx="6" fill="' + C.paper + '" stroke="' + C.ink + '" stroke-width="4"/>' +
+      '<path d="M-36 -16 h44 M-36 -2 h56 M-36 12 h34" stroke="' + C.grayL + '" stroke-width="5" stroke-linecap="round"/><circle cx="30" cy="-14" r="11" fill="' + C.orange + '" stroke="' + C.ink + '" stroke-width="3"/></g>';
+  }
+  return svgWrap('letters', s);
+}
+
+/* ---------- entrance wall between the corridor and the workshop (origin = floor, x = 0) + its lamp ---------- */
+function wallHtml() {
+  return svgWrap('part', '<rect x="-56" y="-1700" width="112" height="1230" fill="#e3bd8c" stroke="' + C.ink + '" stroke-width="6"/>' +
+    '<rect x="-72" y="-490" width="144" height="34" rx="10" fill="#c99e66" stroke="' + C.ink + '" stroke-width="5"/>' +
+    '<path d="M-56 -456 V0 M56 -456 V0" stroke="' + C.ink + '" stroke-width="6" stroke-dasharray="16 14" opacity=".35"/>');
+}
+function lampHtml(id) {
+  return svgWrap(id, '<path d="M0 -1600 V0" stroke="' + C.ink + '" stroke-width="6"/><path d="M-64 56 Q-56 0 0 0 Q56 0 64 56 Z" fill="' + C.gold + '" stroke="' + C.ink + '" stroke-width="5" stroke-linejoin="round"/>' +
+    '<ellipse data-part="bulb" cx="0" cy="58" rx="42" ry="11" fill="#fff6d6" stroke="' + C.ink + '" stroke-width="4"/>' +
+    '<ellipse data-part="glow" cx="0" cy="120" rx="300" ry="230" fill="url(#lglow)" opacity="0"/>' +
+    '<defs><radialGradient id="lglow"><stop offset="0" stop-color="#ffd98a" stop-opacity=".9"/><stop offset="1" stop-color="#ffd98a" stop-opacity="0"/></radialGradient></defs>');
+}
+/* p: x,y rot on(0..1) */
+function lampPose(el, p) {
+  if (!setOp(el, p.op)) return;
+  setT(el, p.x, p.y, p.rot, p.sc);
+  qp(el, 'glow').setAttribute('opacity', f2(num(p.g, 0.3) * c01(num(p.on, 0))));
+  qp(el, 'bulb').setAttribute('fill', c01(num(p.on, 0)) > 0.3 ? '#fffbe6' : '#fff6d6');
+}
+
+/* ---------- tail shot: the workshop door seen from the front (origin = floor, x = SET_X) ---------- */
+function setHtml() {
+  return svgWrap('set',
+    '<path d="M-210 0 V-430 A210 210 0 0 1 210 -430 V0 Z" fill="#ffd9a8"/>' +
+    '<g opacity=".4"><rect x="-170" y="-250" width="100" height="250" rx="8" fill="#c99e66"/><rect x="-170" y="-140" width="100" height="16" fill="#a06c3c"/>' +
+    '<rect x="60" y="-380" width="110" height="380" rx="8" fill="#c99e66"/><rect x="74" y="-340" width="82" height="60" rx="6" fill="#fffaf0"/><rect x="74" y="-260" width="82" height="60" rx="6" fill="#fffaf0"/></g>' +
+    '<path d="M-210 0 V-430 A210 210 0 0 1 210 -430 V0" fill="none" stroke="' + C.ink + '" stroke-width="18" stroke-linejoin="round"/>' +
+    '<path d="M-236 0 V-436 A236 236 0 0 1 236 -436 V0" fill="none" stroke="#c99e66" stroke-width="14"/>' +
+    '<path d="M-330 0 L-210 0 M210 0 L330 0" stroke="' + C.ink + '" stroke-width="8" stroke-linecap="round"/>' +
+    '<ellipse cx="0" cy="40" rx="250" ry="34" fill="#c99e66" stroke="' + C.ink + '" stroke-width="5"/>');
+}
+
+/* world construction: wall, floor, bench, decor, entrance, stations, props, bit, cards.
+ * One continuous workshop: every object exists for the whole episode and is only moved / restyled. */
+const world = $('world');
+/* z: a prop bit carries or works on sits ABOVE bit (20) so it is never swallowed by the body; the rack's cards sit above
+ * the moth, which sits above the rack's back board (the moth peeks out from between the cards). */
+const Z = { bg: 0, bench: 1, decor: 2, dust: 3, floor: 4, front: 5, letters: 6, part: 6, lamp: 7, bigcard: 8, ring: 9, rack: 10, moth: 11,
+  card: 12, shelf: 13, box: 14, deck: 13, frog: 14, sq: 14, bshelf: 13, book: 14, doll: 14, dog: 14, machine: 15, set: 16, env: 18, bit: 20, mag: 45 };
+function add(html, z) { const d = document.createElement('div'); d.style.cssText = 'position:absolute;left:0;top:0;width:0;height:0;z-index:' + z; d.innerHTML = html; world.appendChild(d); return d.firstChild; }
+
+/* wall + floor + the long workbench behind the stations: oversized so no camera position ever shows an edge */
+const bgEl = add('<div id="wbg"></div>', Z.bg);
+const benchEl = add('<div id="bench"></div>', Z.bench);
+const floorEl = add('<div id="floor"></div>', Z.floor);
+
+/* wall decor: pegboard, window, clock, six hanging lamps, drifting dust */
+const PEG = '<rect x="0" y="0" width="300" height="210" rx="14" fill="#e3bd8c" stroke="' + C.ink + '" stroke-width="5"/>' +
+  '<g fill="#c99e66"><circle cx="40" cy="40" r="5"/><circle cx="110" cy="40" r="5"/><circle cx="180" cy="40" r="5"/><circle cx="250" cy="40" r="5"/><circle cx="40" cy="170" r="5"/><circle cx="250" cy="170" r="5"/></g>' +
+  '<g stroke="' + C.ink + '" stroke-width="4" stroke-linejoin="round"><rect x="44" y="62" width="22" height="96" rx="6" fill="#8a6a48"/><rect x="30" y="52" width="50" height="26" rx="6" fill="#cfd4dc"/>' +
+  '<path d="M130 66 h20 v90 h-20 Z" fill="#cfd4dc"/><path d="M114 150 h52 v18 h-52 Z" fill="#8a6a48"/>' +
+  '<path d="M214 60 q30 -6 34 20 l-16 60 h-18 l-12 -60 q-2 -18 12 -20Z" fill="#cfd4dc"/><rect x="196" y="138" width="44" height="20" rx="6" fill="#8a6a48"/></g>';
+const WIN = '<rect x="0" y="0" width="240" height="300" rx="12" fill="#cfe6f7" stroke="' + C.ink + '" stroke-width="7"/>' +
+  '<circle data-part="sun" cx="168" cy="92" r="32" fill="' + C.orange + '" stroke="' + C.ink + '" stroke-width="4"/>' +
+  '<path d="M120 0 V300 M0 150 H240" stroke="' + C.ink + '" stroke-width="6"/><rect x="-10" y="296" width="260" height="20" rx="6" fill="#e3bd8c" stroke="' + C.ink + '" stroke-width="5"/>';
+const CLOCK = '<circle cx="0" cy="0" r="62" fill="' + C.paper + '" stroke="' + C.ink + '" stroke-width="6"/><path d="M0 -44 V0 L28 16" stroke="' + C.ink + '" stroke-width="6" fill="none" stroke-linecap="round"/>' +
+  '<g data-part="pend"><path d="M0 62 V140" stroke="' + C.ink + '" stroke-width="5"/><circle cx="0" cy="148" r="16" fill="' + C.gold + '" stroke="' + C.ink + '" stroke-width="5"/></g>';
+const pegEl = add(svgWrap('peg', PEG), Z.decor); setT(pegEl, 180, 620);
+const winEl = add(svgWrap('win', WIN), Z.decor); setT(winEl, 2420, 330);
+const clockEl = add(svgWrap('clock', CLOCK), Z.decor); setT(clockEl, 3700, 560);
+const LAMP_X = [1360, 1900, 2600, 3000, 3700, 4300];
+const lampEls = LAMP_X.map((x, i) => add(lampHtml('lamp' + i), Z.lamp));
+const DUST = [];
+for (let i = 0; i < 9; i++) DUST.push(add(svgWrap('dust' + i, '<circle r="' + (5 + hash(i) * 6).toFixed(1) + '" fill="#fff8e2"/>'), Z.dust));
+
+/* foreground strip under the subtitles: crates, sacks, barrels and (in the corridor) letter piles, so the floor is never empty */
+const FRONT = (() => {
+  let s = '';
+  for (let i = 0; i < 26; i++) {
+    const x = -1420 + i * 232 + hash(i * 13 + 5) * 90, y = 1420 + hash(i * 17 + 6) * 150, k = i % 4;
+    if (x < -60) s += '<g transform="translate(' + f1(x) + ',' + f1(y) + ') rotate(' + f1(-18 + hash(i * 19 + 8) * 36) + ') scale(' + f2(0.6 + hash(i * 23 + 9) * 0.5) + ')"><rect x="-70" y="-44" width="140" height="88" rx="6" fill="' + C.paper + '" stroke="' + C.ink + '" stroke-width="4"/><path d="M-52 -16 h60 M-52 4 h84" stroke="' + C.grayL + '" stroke-width="6" stroke-linecap="round"/></g>';
+    else if (k === 0) s += '<g transform="translate(' + f1(x) + ',' + f1(y + 60) + ')"><rect x="-110" y="-150" width="220" height="170" rx="12" fill="#c99763" stroke="' + C.ink + '" stroke-width="6"/><path d="M-110 -90 h220 M-110 -40 h220" stroke="' + C.ink + '" stroke-width="5"/></g>';
+    else if (k === 1) s += '<g transform="translate(' + f1(x) + ',' + f1(y + 60) + ')"><path d="M-100 20 Q-130 -110 -60 -140 Q0 -160 60 -140 Q130 -110 100 20 Z" fill="#efe2c6" stroke="' + C.ink + '" stroke-width="6"/><path d="M-70 -90 q60 -30 120 0" fill="none" stroke="' + C.ink + '" stroke-width="5"/></g>';
+    else if (k === 2) s += '<g transform="translate(' + f1(x) + ',' + f1(y + 60) + ')"><rect x="-80" y="-170" width="160" height="190" rx="26" fill="#d9a86c" stroke="' + C.ink + '" stroke-width="6"/><path d="M-80 -120 h160 M-80 -40 h160" stroke="' + C.ink + '" stroke-width="6"/><ellipse cx="0" cy="-170" rx="80" ry="18" fill="#e9c99a" stroke="' + C.ink + '" stroke-width="6"/></g>';
+    else s += '<g transform="translate(' + f1(x) + ',' + f1(y + 60) + ')"><rect x="-120" y="-100" width="240" height="120" rx="12" fill="#b9b3c4" stroke="' + C.ink + '" stroke-width="6"/><rect x="-120" y="-100" width="240" height="34" rx="12" fill="#cfd4dc" stroke="' + C.ink + '" stroke-width="5"/><path d="M-30 -100 v-30 h60 v30" fill="none" stroke="' + C.ink + '" stroke-width="6"/></g>';
+  }
+  for (let i = 0; i < 15; i++) {       // a second, larger row nearer the viewer
+    const x = -1380 + i * 400 + hash(i * 29 + 11) * 140, y = 1790 + hash(i * 31 + 12) * 70, k = i % 3;
+    if (x < -60) s += '<g transform="translate(' + f1(x) + ',' + f1(y) + ') rotate(' + f1(-14 + hash(i * 37 + 13) * 28) + ') scale(1.5)"><rect x="-70" y="-44" width="140" height="88" rx="6" fill="' + C.paper + '" stroke="' + C.ink + '" stroke-width="4"/><path d="M-52 -16 h60 M-52 4 h84" stroke="' + C.grayL + '" stroke-width="6" stroke-linecap="round"/></g>';
+    else if (k === 0) s += '<g transform="translate(' + f1(x) + ',' + f1(y) + ') scale(1.45)"><rect x="-110" y="-150" width="220" height="170" rx="12" fill="#c99763" stroke="' + C.ink + '" stroke-width="6"/><path d="M-110 -90 h220 M-110 -40 h220" stroke="' + C.ink + '" stroke-width="5"/></g>';
+    else if (k === 1) s += '<g transform="translate(' + f1(x) + ',' + f1(y) + ') scale(1.45)"><path d="M-100 20 Q-130 -110 -60 -140 Q0 -160 60 -140 Q130 -110 100 20 Z" fill="#efe2c6" stroke="' + C.ink + '" stroke-width="6"/><path d="M-70 -90 q60 -30 120 0" fill="none" stroke="' + C.ink + '" stroke-width="5"/></g>';
+    else s += '<g transform="translate(' + f1(x) + ',' + f1(y) + ') scale(1.45)"><rect x="-80" y="-170" width="160" height="190" rx="26" fill="#d9a86c" stroke="' + C.ink + '" stroke-width="6"/><path d="M-80 -120 h160 M-80 -40 h160" stroke="' + C.ink + '" stroke-width="6"/><ellipse cx="0" cy="-170" rx="80" ry="18" fill="#e9c99a" stroke="' + C.ink + '" stroke-width="6"/></g>';
+  }
+  return s;
+})();
+const frontEl = add(svgWrap('front', FRONT), Z.front);
+const lettersEl = add(lettersHtml(), Z.letters);
+
+/* entrance wall + its lamp, the corridor letters' owner, the giant card bit carries out of the corridor */
+const partEl = add(wallHtml(), Z.part); setT(partEl, 0, GROUND);
+const partLamp = add(lampHtml('plamp'), Z.lamp);
+const bigCardEl = add(bigCardHtml(), Z.bigcard);
+
+/* stations */
+const rackEl = add(rackHtml(), Z.rack); setT(rackEl, RACK_X, GROUND);
+const mothEl = add(mothHtml(), Z.moth);
+const cardEls = CARD_TXT.map((t, i) => add(cardHtml('c' + (i + 1), t, i === 7 ? 'doll' : i === 8 ? 'dog' : null), Z.card));
+const shelfEl = add(shelfHtml(), Z.shelf); setT(shelfEl, SHELF_X, GROUND);
+const boxEl = add(boxHtml('box', 'x'), Z.box);
+const deckLEl = add(deckHtml('deckL', C.grayL), Z.deck), deckREl = add(deckHtml('deckR', C.green), Z.deck);
+const frogEl = add(frogHtml(), Z.frog);
+const sqEl = add(squirrelHtml(), Z.sq);
+const ringEl = add(ringHtml(), Z.ring);
+const bshelfEl = add(bookShelfHtml(), Z.bshelf); setT(bshelfEl, BOOK_X, GROUND);
+const bookEl = add(bookletHtml('book', '做三明治', true), Z.book);
+const dollEls = DOLL_H.map((h, k) => add(dollHtml(k), Z.doll));
+const dogEl = add(dogHtml(), Z.dog);
+const machineEl = add(machineHtml(), Z.machine);
+const setEl = add(setHtml(), Z.set); setT(setEl, SET_X, GROUND);
+const setLamp = add(lampHtml('slamp'), Z.set + 1);   // in front of the doorway: it lights the way in
+const envEl = add(envHtml(), Z.env);
+const bitEl = add(BitRigSvg('bit', { scale: BIT_SC }), Z.bit);
+const magEl = add(magHtml(), Z.mag);
+
+/* ---------- decor motion (pure functions of t) ---------- */
+function decor(t, cam, S) {
+  const sw = 2.4 * Math.sin(t * 0.9);
+  lampEls.forEach((el, i) => lampPose(el, { x: LAMP_X[i], y: 180, rot: 2.2 * Math.sin(t * 0.9 + i * 1.3), op: 1 }));
+  lampPose(partLamp, { x: 0, y: 790, rot: sw, on: 0.3 + 0.08 * Math.sin(t * 3), op: 1 });
+  lampPose(setLamp, { x: SET_X, y: 600, rot: 0, on: num(S && S.setLamp, 0), g: 0.75, op: 1 });
+  qp(clockEl, 'pend').setAttribute('transform', 'rotate(' + f2(16 * Math.sin(t * 2.4)) + ' 0 62)');
+  qp(winEl, 'sun').setAttribute('cy', f1(92 + 6 * Math.sin(t * 0.7)));
+  DUST.forEach((d, i) => {
+    const px = cam.cx - 420 + hash(i + 1) * 840 + 40 * Math.sin(t * 0.5 + i), py = cam.cy - 500 + hash(i + 9) * 900 - ((t * 14 + i * 40) % 120);
+    setT(d, px, py); setOp(d, 0.35 + 0.3 * Math.sin(t * 1.3 + i * 2));
+  });
+}
+
+/* state model: one plain object per frame, produced by the shot functions and written to the DOM here.
+ * Nothing here remembers the previous frame. */
+function baseState(t) {
+  const B = Object.assign({}, BIT_DEF, { x: BIT_COR });   // the corridor shots switch the satchel on and the apron off
+  return {
+    cam: camG(420, 0.45), shake: 0,
+    bit: B,
+    env: { x: BIT_COR + 118, y: GROUND - 40, rot: -6, sc: 1.3, op: 0 },   // shots 1-2 switch it on; it is gone from shot 3 on
+    big: { x: BIT_COR, y: GROUND - 90, rot: 0, sc: 1, op: 0, rise: 0, lines: 0 },
+    cards: CARD_TXT.map((_, i) => ({ x: RACK_X, y: slotY(i), rot: 0, sc: 1, op: 1, st: 'idle', flip: 1 })),
+    moth: { x: RACK_X - 236, y: slotY(4) + 48, sc: 1, rot: 0, op: 0, flap: 1, peek: 0 },
+    box: { x: SHELF_X - 40, y: SHELF_MID, rot: 0, sc: 1, op: 1, lid: 0, val: 0, glow: 0 },
+    frog: { x: FROG_X, y: GROUND, rot: 0, sc: 1, op: 1, n: 0, y2: 0, t: t },
+    deckL: { x: DECK_L, y: GROUND, rot: 0, sc: 1, op: 1, open: 0 },
+    deckR: { x: DECK_R, y: GROUND, rot: 0, sc: 1, op: 1, open: 0 },
+    sq: { x: SQ_X, y: GROUND, rot: 0, sc: 1.25, op: 1, press: 0, cnt: 0, hop: 0, t: t, look: 0 },
+    ring: { x: BIT_SQ, y: GROUND - 230, rot: 0, sc: 1, op: 0, loops: 0, spin: 0 },
+    book: { x: BOOK_HOME.x, y: BOOK_HOME.y, rot: 0, sc: 1, op: 1, open: 0, fan: 0, glow: 0 },
+    dolls: DOLL_H.map((h, k) => ({ x: DOLL_X - 372 + DOLL_W.reduce((a, w, j) => a + (j < k ? 2 * w + 12 : 0), 0) + DOLL_W[k], y: GROUND, rot: 0, sc: 1, op: 1 })),
+    dog: { x: DOG_X, y: GROUND, rot: 0, sc: 0.9, op: 1, sq: 0, press: 0, glow: 0, val: 3, dy: 0 },
+    machine: { x: RACK_X, y: RACK_TOP - 26, rot: 0, sc: 1, op: 0, spin: 0 },
+    mag: { x: 1500, y: 1900, rot: 0, sc: 1, op: 0 },
+    title: { op: 0, y: 0, sc: 1 }, setLamp: 0,
+    lit: [],          // 1-based indices of the episode cards already lit, in the order they were lit
+  };
+}
+
+/* hide whatever is completely outside the frame (and anything faded out), so nothing is drawn off-screen */
+function onScreen(cam, b) {
+  const x0 = (b[0] - cam.cx) * cam.s + SCX, x1 = (b[2] - cam.cx) * cam.s + SCX, y0 = (b[1] - cam.cy) * cam.s + SCY, y1 = (b[3] - cam.cy) * cam.s + SCY;
+  return x1 > -20 && x0 < 1100 && y1 > -20 && y0 < 1940;
+}
+function show(el, cam, box, op) {
+  const o = num(op, 1);
+  if (o < 0.01 || !onScreen(cam, box)) { el.style.display = 'none'; return false; }
+  el.style.display = ''; el.style.opacity = o < 1 ? f2(o) : '';
+  return true;
+}
+
+function apply(S, t) {
+  const cam = S.cam, sh = S.shake || 0;
+  const sx = sh ? 14 * sh * Math.sin(t * 71) : 0, sy = sh ? 10 * sh * Math.cos(t * 63) : 0;
+  world.style.transform = 'translate(' + (SCX - cam.cx * cam.s + sx).toFixed(2) + 'px,' + (SCY - cam.cy * cam.s + sy).toFixed(2) + 'px) scale(' + cam.s.toFixed(4) + ')';
+  decor(t, cam, S);
+  /* the big static layers are always on: they are far larger than any frame */
+  const B = S.bit;
+  if (show(envEl, cam, [S.env.x - 120, S.env.y - 200, S.env.x + 120, S.env.y + 30], S.env.op)) setT(envEl, S.env.x, S.env.y, S.env.rot, S.env.sc);
+  if (show(bigCardEl, cam, [S.big.x - 240, S.big.y - 740, S.big.x + 240, S.big.y + 30], S.big.op)) bigCardPose(bigCardEl, S.big);
+  if (show(mothEl, cam, [S.moth.x - 110, S.moth.y - 90, S.moth.x + 110, S.moth.y + 70], S.moth.op)) mothPose(mothEl, S.moth);
+  /* a card's name is text: it fades out where the platform UI would cover it (x 60-890, y 200-1460), and the shot's own
+     txo (buried in the stack) multiplies in */
+  S.cards.forEach((c, i) => {
+    if (!show(cardEls[i], cam, [c.x - 230, c.y - 70, c.x + 230, c.y + 70], c.op)) return;
+    const tw = (CARD_TXT[i].length * 46 + (i > 6 ? 68 : 0)) / 2, k = cam.s * num(c.sc, 1);
+    const x0 = (c.x - tw * num(c.sc, 1) - cam.cx) * cam.s + SCX, x1 = (c.x + tw * num(c.sc, 1) - cam.cx) * cam.s + SCX;
+    const y0 = (c.y - 30 - cam.cy) * cam.s + SCY, y1 = (c.y + 30 - cam.cy) * cam.s + SCY;
+    /* ... and it steps aside before it would sit behind the subtitle bar (screen y 1352-1440): no name is ever half-covered */
+    const safe = Math.min(c01((x0 - 30) / 30), c01((920 - x1) / 30), c01((y0 - 170) / 30), c01((1490 - y1) / 30), c01((1335 - y1) / 30));
+    cardPose(cardEls[i], Object.assign({}, c, { txo: num(c.txo, 1) * safe }));
+  });
+  if (show(boxEl, cam, [S.box.x - 140, S.box.y - 220, S.box.x + 140, S.box.y + 30], S.box.op)) boxPose(boxEl, S.box);
+  if (show(frogEl, cam, [S.frog.x - 240, S.frog.y - 420, S.frog.x + 240, S.frog.y + 30], S.frog.op)) frogPose(frogEl, S.frog);
+  if (show(deckLEl, cam, [S.deckL.x - 220, S.deckL.y - 240, S.deckL.x + 150, S.deckL.y + 40], S.deckL.op)) deckPose(deckLEl, S.deckL);
+  if (show(deckREl, cam, [S.deckR.x - 220, S.deckR.y - 240, S.deckR.x + 150, S.deckR.y + 40], S.deckR.op)) deckPose(deckREl, S.deckR);
+  if (show(sqEl, cam, [S.sq.x - 160, S.sq.y - 230, S.sq.x + 180, S.sq.y + 30], S.sq.op)) squirrelPose(sqEl, S.sq);
+  if (show(ringEl, cam, [S.ring.x - 220, S.ring.y - 220, S.ring.x + 220, S.ring.y + 220], S.ring.op)) ringPose(ringEl, S.ring);
+  if (show(bookEl, cam, [S.book.x - 320, S.book.y - 300, S.book.x + 160, S.book.y + 40], S.book.op)) bookletPose(bookEl, S.book);
+  S.dolls.forEach((d, k) => { if (show(dollEls[k], cam, [d.x - DOLL_W[k] - 30, d.y - DOLL_H[k] - 40, d.x + DOLL_W[k] + 30, d.y + 30], d.op)) setT(dollEls[k], d.x, d.y, d.rot, d.sc); });
+  if (show(dogEl, cam, [S.dog.x - 220, S.dog.y - 560, S.dog.x + 220, S.dog.y + 40], S.dog.op)) dogPose(dogEl, S.dog);
+  if (show(machineEl, cam, [S.machine.x - 180, S.machine.y - 290, S.machine.x + 240, S.machine.y + 30], S.machine.op)) machinePose(machineEl, S.machine);
+  if (show(magEl, cam, [S.mag.x - 160, S.mag.y - 160, S.mag.x + 240, S.mag.y + 240], S.mag.op)) setT(magEl, S.mag.x, S.mag.y, S.mag.rot, S.mag.sc);
+  /* bit's box also covers its hands, so a paw can stay in frame while the body is out */
+  const bb = [B.x - 210, B.y + B.jy - 470, B.x + 210, B.y + 40];
+  [B.hL, B.hR].forEach((h) => { if (h) { bb[0] = Math.min(bb[0], h[0] - 30); bb[1] = Math.min(bb[1], h[1] - 30); bb[2] = Math.max(bb[2], h[0] + 30); bb[3] = Math.max(bb[3], h[1] + 30); } });
+  if (show(bitEl, cam, bb, B.op)) BitRigPose(bitEl, B);
+  /* the title card is screen-space: it only shows where the platform UI does not cover it */
+  const tt = $('title');
+  if (S.title.op < 0.01) tt.hidden = true;
+  else { tt.hidden = false; tt.style.opacity = f2(S.title.op); tt.style.transform = 'translate(-50%,' + f1(S.title.y) + 'px) scale(' + f2(S.title.sc) + ')'; }
+}
+
+/* hook: shots 1-5. Bit hands in the envelope, ties on the apron, gets the giant instruction card on its back,
+ * and the camera whips from the corridor into the workshop.
+ * Shot functions take (t, St): St is the mutable frame state, S(n) is the timeline shot getter. */
+const COR = BIT_COR;
+const ENV_HIP = [COR + 118, GROUND - 40], ENV_FLOOR = [COR + 250, GROUND];
+const PANO = camG(420, 0.45);                       // the workshop panorama: corridor end, entrance, bit, rack, shelf
+const S4 = S(4).start, S4_END = S(4).end;
+const CUT1 = S4 + 0.22, CUT2 = S4 + 0.48, CUT3 = S4 + 0.74;   // the three quick detail cuts inside the silent shot
+
+function shot1(t, St) {
+  const a = S(1).start, b = S(1).end, k = eio(prog(t, a + 0.12, b));
+  St.cam = camMix({ cx: COR + 30, cy: 1010, s: 1.0 }, { cx: COR + 110, cy: 1130, s: 1.8 }, k);   // push in on the envelope
+  St.bit.turn = 0.45; St.bit.tilt = -3; St.bit.strap = 1; St.bit.apron = 0; St.env.op = 1;   // S01's satchel is still on, the apron is not
+}
+function shot2(t, St) {
+  const a = S(2).start, tOff = W(2, '季'), tApron = W(2, '自己'), tTie = W(2, '打工');
+  St.cam = camMix({ cx: COR - 10, cy: 1060, s: 1.5 }, { cx: COR + 10, cy: 1050, s: 1.56 }, eio(prog(t, a, S(2).end)));
+  /* the envelope comes off the hip, is tossed aside and lands on the floor */
+  const off = eio(prog(t, tOff - 0.08, tOff + 0.42));
+  St.env.x = lerp(ENV_HIP[0], ENV_FLOOR[0], off); St.env.y = lerp(ENV_HIP[1], ENV_FLOOR[1], off) - 70 * bump(off);
+  St.env.rot = lerp(-6, 9, off); St.env.op = 1;
+  St.bit.strap = 1 - c01(off * 2.2);
+  /* the paw goes behind the waist, pulls the apron out and ties it */
+  const back = eio(prog(t, tApron - 0.14, tApron + 0.08)), up = eio(prog(t, tApron + 0.04, tApron + 0.4)), rel = eio(prog(t, tTie + 0.08, tTie + 0.4));
+  St.bit.apron = eo(prog(t, tApron + 0.04, tApron + 0.42));
+  const p1 = [lerp(ENV_HIP[0], COR + 120, c01(off * 2.5)), lerp(ENV_HIP[1] - 30, GROUND - 76, c01(off * 2.5))];
+  const p2 = [COR + 104, GROUND - 118], p3 = [COR + 56, GROUND - 166], p4 = restR(COR);
+  let h = [lerp(p1[0], p2[0], back), lerp(p1[1], p2[1], back)];
+  h = [lerp(h[0], p3[0], up), lerp(h[1], p3[1], up)];
+  h = [lerp(h[0], p4[0], rel), lerp(h[1], p4[1], rel)];
+  St.bit.hR = h;
+  St.bit.puff = win(t, tTie - 0.02, tTie + 0.75, 0.18);
+  St.bit.sq = -0.1 * bump(prog(t, tTie - 0.05, tTie + 0.3));
+  St.bit.eyes = t >= tTie ? 'happy' : 'open';
+  St.bit.turn = 0.35;
+}
+function shot3(t, St) {
+  const a = S(3).start, tLines = W(3, '程序'), tLook = W(3, '照着'), tDo = W(3, '做');
+  St.cam = camMix({ cx: COR + 10, cy: 1050, s: 1.56 }, { cx: COR + 10, cy: 860, s: 0.95 }, eio(prog(t, a, a + 0.9)));
+  /* 「信不见了」: the envelope slides away and fades before the camera pulls back */
+  const gone = eo(prog(t, a, a + 0.25));
+  St.env.x = ENV_FLOOR[0] + 70 * gone; St.env.y = ENV_FLOOR[1]; St.env.rot = 9 + 10 * gone; St.env.op = 1 - gone;
+  St.big.op = 1; St.big.x = COR;
+  St.big.rise = eo(prog(t, a + 0.05, a + 0.55));                 // the card rises from behind bit's back
+  St.big.lines = 4 * prog(t, tLines - 0.35, tLines + 0.45);      // the purple lines are written on as 「每一行程序」 is spoken
+  const look = eio(prog(t, tLook - 0.15, tLook + 0.2));
+  St.bit.turn = lerp(0.3, -0.2, look); St.bit.tilt = lerp(0, -7, look); St.bit.lookY = look;
+  St.bit.eyes = look > 0.5 ? 'wide' : 'open';
+  St.bit.puff = win(t, tDo - 0.05, tDo + 0.5, 0.15);
+  St.bit.sq = -0.08 * bump(prog(t, tDo - 0.05, tDo + 0.25));
+}
+function shot4(t, St) {
+  St.big.op = 1; St.big.x = COR; St.big.rise = 1; St.big.lines = 4;
+  St.bit.turn = -0.3; St.bit.lookY = 0.6;
+  if (t < CUT1) St.cam = camMix({ cx: COR + 10, cy: 860, s: 0.95 }, PANO, eo(prog(t, S4, CUT1)));       // whip into the workshop
+  else if (t < CUT2) St.cam = camMix({ cx: RACK_X, cy: 940, s: 1.3 }, { cx: RACK_X, cy: 930, s: 1.36 }, prog(t, CUT1, CUT2));   // 卡片夹
+  else if (t < CUT3) St.cam = camMix({ cx: SHELF_X - 40, cy: 880, s: 1.8 }, { cx: SHELF_X - 40, cy: 880, s: 1.9 }, prog(t, CUT2, CUT3));   // 货架盒子
+  else St.cam = camMix({ cx: FROG_X, cy: 1040, s: 1.55 }, { cx: FROG_X, cy: 1040, s: 1.64 }, prog(t, CUT3, S4_END));   // 青蛙
+  St.frog.y2 = 0.5 * bump(prog(t, CUT3, S4_END)); St.frog.n = 0.5 * bump(prog(t, CUT3, S4_END));
+  St.box.glow = 0.8 * bump(prog(t, CUT2, CUT3));
+  St.cards[0].st = t >= CUT1 && t < CUT2 ? 'cur' : 'idle';
+}
+function shot5(t, St) {
+  const a = S(5).start, b = S(5).end;
+  St.cam = camMix(PANO, camG(420, 0.47), eio(prog(t, a, b)));
+  St.big.op = 1; St.big.x = COR; St.big.rise = 1; St.big.lines = 4;
+  St.bit.turn = -0.3; St.bit.lookY = 0.6;
+  const k = back(prog(t, a + 0.08, a + 0.45));
+  St.title = { op: c01(prog(t, a + 0.08, a + 0.28)), y: 70 * (1 - k), sc: 0.9 + 0.1 * k };
+}
+SHOTS.push({ a: S(1).start, b: S(1).end, f: shot1 }, { a: S(2).start, b: S(2).end, f: shot2 }, { a: S(3).start, b: S(3).end, f: shot3 },
+  { a: S(4).start, b: S(4).end, f: shot4 }, { a: S(5).start, b: S(5).end, f: shot5 });
+SFX.click.push(W(2, '季') + 0.42, CUT1, CUT2, CUT3);
+SFX.pop.push(W(2, '打工'), S(3).start + 0.1);
+
+/* shots 6-14: one sweep across the stations, then one prop each. Every action time comes from the voice track. */
+/* the corridor state carried over from the hook: the envelope lies on the floor, the giant card is on bit's back */
+function corridor(St) {
+  St.big.op = 1; St.big.x = COR; St.big.rise = 1; St.big.lines = 4;
+  St.bit.turn = -0.3; St.bit.lookY = 0.6;
+}
+
+/* shot 6: the camera sweeps across the stations; each one lights up as it passes the middle of the frame */
+const PAN6 = { a: S(6).start + 0.08, b: S(6).end - 0.12, x0: 1000, x1: 2900, s: 0.55 };
+const GLOW6 = [RACK_X, SHELF_X, FROG_X, SQ_X, BOOK_X].map((x) => (x <= PAN6.x0 ? PAN6.a : x >= PAN6.x1 ? PAN6.b - 0.08 : panAt(PAN6.a, PAN6.b, PAN6.x0, PAN6.x1, x)));
+function shot6(t, St) {
+  corridor(St);
+  const out = prog(t, S(6).start, S(6).start + 0.25);
+  St.title = { op: 1 - out, y: -40 * out, sc: 1 };
+  St.cam = camG(lerp(PAN6.x0, PAN6.x1, panK(t, PAN6.a, PAN6.b, PAN6.x0, PAN6.x1)), PAN6.s);
+  const g = (i) => win(t, GLOW6[i] - 0.14, GLOW6[i] + 0.34, 0.12);
+  St.cards[0].st = g(0) > 0.3 ? 'cur' : 'idle';
+  St.box.glow = g(1);
+  St.frog.y2 = 0.8 * g(2); St.frog.n = 0.45 * g(2);
+  St.sq.hop = g(3);
+  St.book.glow = g(4);
+}
+
+/* shot 7: the card stack flips from the top down and the camera follows; 「程序」 is the card that lights up */
+function shot7(t, St) {
+  corridor(St); St.bit.x = BIT_AWAY;
+  const a = S(7).start, fl = [W(7, '手边'), W(7, '一叠'), W(7, '卡'), W(7, '是')], tProg = W(7, '程序');
+  St.cam = camMix({ cx: RACK_X, cy: 400, s: 2.0 }, { cx: RACK_X, cy: 555, s: 2.0 }, eio(prog(t, a + 0.1, tProg)));
+  fl.forEach((tf, i) => { const u = prog(t, tf - 0.02, tf + 0.32); if (u > 0 && u < 1) { const b = bump(u); St.cards[i].flip = 1 - 0.97 * b; St.cards[i].sc = 1 + 0.05 * b; St.cards[i].y -= 8 * b; } });
+  St.cards[0].st = t >= tProg ? 'cur' : 'idle';
+}
+
+/* shot 8: the grey box slides out of the shelf, its blue name tag lights, the lid lifts and a 「3」 rises */
+function shot8(t, St) {
+  corridor(St);
+  const a = S(8).start, tOut = W(8, '贴蓝'), tTag = W(8, '名签'), tLid = W(8, '盒子'), tVar = W(8, '变量');
+  St.cam = camMix({ cx: SHELF_X - 20, cy: 860, s: 2.0 }, { cx: SHELF_X - 10, cy: 850, s: 2.15 }, eio(prog(t, a, S(8).end)));
+  const out = eio(prog(t, tOut - 0.12, tOut + 0.36));
+  St.box.x = SHELF_X - 40 + 60 * out; St.box.sc = 1 + 0.12 * out;
+  St.box.lid = eo(prog(t, tLid - 0.05, tLid + 0.35));
+  St.box.val = eo(prog(t, tLid + 0.15, tLid + 0.5));
+  const hop = bump(prog(t, tVar - 0.05, tVar + 0.3));
+  St.box.y = SHELF_MID - 14 * hop;
+  St.box.glow = Math.max(win(t, tTag - 0.05, tTag + 0.5, 0.15), hop);
+}
+
+/* shot 9: the frog raises the green 「是」 flag, then the grey 「否」 flag; the two decks take turns to open */
+function shot9(t, St) {
+  corridor(St);
+  const a = S(9).start, tY = W(9, '举旗'), tN = W(9, '青蛙'), tC = W(9, '条件'), tJ = W(9, '判断');
+  St.cam = camMix({ cx: FROG_X, cy: 1120, s: 1.7 }, { cx: FROG_X, cy: 1110, s: 1.78 }, eio(prog(t, a, S(9).end)));
+  St.frog.y2 = eo(prog(t, tY - 0.05, tY + 0.32));
+  St.frog.n = eo(prog(t, tN - 0.05, tN + 0.32));
+  const close = eio(prog(t, tJ - 0.05, tJ + 0.35));
+  St.deckR.open = eio(prog(t, tC - 0.05, tC + 0.35)) * (1 - close);
+  St.deckL.open = close;
+}
+
+/* shot 10: every press of the squirrel's counter draws one more loop behind bit */
+const PRESS10 = [W(10, '按'), W(10, '松鼠'), W(10, '循环')];
+function shot10(t, St) {
+  const a = S(10).start;
+  St.bit.x = BIT_SQ; St.bit.turn = 0.55;
+  St.cam = camMix({ cx: 2470, cy: 1000, s: 1.25 }, { cx: 2470, cy: 990, s: 1.32 }, eio(prog(t, a, S(10).end)));
+  let n = 0, k = 0, bob = 0;
+  PRESS10.forEach((tp) => { if (t >= tp) { n++; k = n - 1 + eo(prog(t, tp, tp + 0.45)); bob = Math.max(bob, bump(prog(t, tp, tp + 0.35))); } });
+  St.sq.press = Math.max.apply(null, PRESS10.map((tp) => bump(prog(t, tp - 0.07, tp + 0.25))));
+  St.sq.cnt = n; St.sq.look = -0.5;
+  St.ring.op = 1; St.ring.x = BIT_SQ; St.ring.y = GROUND - 230; St.ring.loops = k; St.ring.spin = 360 * k;
+  St.bit.sq = 0.09 * bob;
+}
+
+/* shot 11: the booklet is pulled out, opened (the step cards fan out), closed again and its blue name tag lights */
+function shot11(t, St) {
+  const a = S(11).start, tPull = W(11, '小册子'), tFn = W(11, '函数');
+  St.bit.x = BIT_SQ;
+  St.cam = camMix({ cx: BOOK_X + 60, cy: 930, s: 1.85 }, { cx: BOOK_X + 80, cy: 920, s: 1.95 }, eio(prog(t, a, S(11).end)));
+  const pull = eio(prog(t, tPull - 0.05, tPull + 0.35)), shut = eio(prog(t, tFn - 0.05, tFn + 0.3));
+  St.book.x = BOOK_HOME.x + 150 * pull; St.book.sc = 1 + 0.12 * pull;
+  St.book.open = eio(prog(t, tPull + 0.4, tPull + 0.75)) * (1 - shut);
+  St.book.fan = eio(prog(t, tPull + 0.5, tPull + 0.9)) * (1 - shut);
+  St.book.glow = win(t, tFn - 0.02, tFn + 0.62, 0.15);
+}
+
+/* shot 12: half a wing pokes out of the card gap, bit frowns, a magnifier slides into the corner */
+function shot12(t, St) {
+  const a = S(12).start, tGap = W(12, '卡缝'), tMoth = W(12, '飞蛾'), tBug = W(12, 'Bug');
+  St.bit.x = BIT_HOME; St.bit.turn = 0.6; St.bit.lookY = 0.5;
+  St.cam = camMix({ cx: 587, cy: 900, s: 1.05 }, { cx: 592, cy: 890, s: 1.08 }, eio(prog(t, a, S(12).end)));   // whole rack + bit; the entrance wall and the shelf both stay out of frame
+  const open = eo(prog(t, tGap - 0.05, tGap + 0.3)), peek = eo(prog(t, tMoth - 0.05, tMoth + 0.3));
+  St.moth.op = 1; St.moth.sc = 1.35; St.moth.flap = 1 - 0.7 * open + 0.2 * open * Math.sin(t * 21); St.moth.peek = peek;
+  St.moth.x = RACK_X - 190 - 26 * peek;
+  St.bit.brow = eo(prog(t, tMoth - 0.05, tMoth + 0.25));
+  St.bit.mouth = t >= tMoth ? 'flat' : 'smile'; St.bit.eyes = t >= tMoth ? 'wide' : 'open';
+  const mg = eo(prog(t, tBug - 0.15, tBug + 0.3));
+  St.mag.op = c01(mg * 3); St.mag.x = lerp(1000, 880, mg); St.mag.y = lerp(1640, 1480, mg); St.mag.sc = 1.2;
+}
+
+/* shot 13: five dolls in a row; they hop in a wave, then the smallest one wobbles (it cannot be opened) */
+function shot13(t, St) {
+  const a = S(13).start, tSet = W(13, '一套'), tRec = W(13, '递归');
+  St.bit.x = BIT_HOME;
+  St.cam = camMix({ cx: DOLL_X, cy: 1100, s: 1.34 }, { cx: DOLL_X, cy: 1090, s: 1.4 }, eio(prog(t, a, S(13).end)));
+  St.dolls.forEach((d, k) => { d.y = GROUND - 30 * bump(prog(t, tSet - 0.05 + k * 0.07, tSet + 0.3 + k * 0.07)); });
+  St.dolls[4].rot = 9 * win(t, tRec - 0.05, tRec + 0.75, 0.12) * Math.sin((t - tRec) * 16);
+}
+
+/* shot 14: the toy dog hops in, its tail presses the button on its back and the number in its belly jumps */
+function shot14(t, St) {
+  const a = S(14).start, tDog = W(14, '小狗'), tObj = W(14, '对象');
+  St.bit.x = BIT_HOME;
+  St.cam = camMix({ cx: DOG_X, cy: 1070, s: 1.72 }, { cx: DOG_X, cy: 1060, s: 1.8 }, eio(prog(t, a, S(14).end)));
+  const inn = prog(t, a + 0.05, tDog - 0.05), pr = eio(prog(t, tDog + 0.12, tDog + 0.34)), jump = prog(t, tDog + 0.36, tDog + 0.66);
+  St.dog.x = DOG_X + 520 * (1 - eo(inn)); St.dog.dy = -90 * bump(inn) - 26 * bump(jump);
+  St.dog.sq = Math.max(0.5 * bump(prog(t, tDog - 0.05, tDog + 0.22)), 0.4 * bump(prog(t, tObj - 0.05, tObj + 0.3)));
+  St.dog.press = pr; St.dog.glow = c01(pr * 1.5);
+  St.dog.val = t >= tDog + 0.36 ? 4 : 3;
+}
+SHOTS.push({ a: S(6).start, b: S(6).end, f: shot6 }, { a: S(7).start, b: S(7).end, f: shot7 }, { a: S(8).start, b: S(8).end, f: shot8 },
+  { a: S(9).start, b: S(9).end, f: shot9 }, { a: S(10).start, b: S(10).end, f: shot10 }, { a: S(11).start, b: S(11).end, f: shot11 },
+  { a: S(12).start, b: S(12).end, f: shot12 }, { a: S(13).start, b: S(13).end, f: shot13 }, { a: S(14).start, b: S(14).end, f: shot14 });
+SFX.click.push(W(7, '手边'), W(7, '一叠'), W(7, '卡'), W(7, '是'), W(8, '盒子'), W(10, '按'), W(10, '松鼠'), W(10, '循环'), W(11, '小册子'), W(14, '小狗') + 0.36);
+SFX.pop.push(GLOW6[1], GLOW6[2], GLOW6[3], GLOW6[4], W(8, '变量'), W(9, '条件'), W(9, '判断'), W(11, '函数'), W(12, '飞蛾'), W(13, '递归'), W(14, '小狗') + 0.3);
+SFX.ding.push(W(7, '程序'));
+
+/* shots 15-21: the nine cards, the machine, and the tail shot. The card highlights land on the words. */
+const LIT_T = [W(16, '程序'), W(16, '变量'), W(16, '条件'), W(16, '循环'), W(17, '函数'), W(17, 'Bug'), W(17, '调试'),
+  W(18, '自己叫自己'), W(18, '带着本事走')];
+/* which cards are lit by time t; the newest one is the bright one, the earlier ones keep a softer gold edge */
+function litCards(t, St, keep) {
+  const n = LIT_T.filter((x) => t >= x).length;
+  St.lit = LIT_T.slice(0, n).map((_, i) => i + 1);
+  St.cards.forEach((c, i) => { c.st = i < n - 1 || keep ? (i < n ? 'lit' : 'idle') : i === n - 1 ? 'cur' : 'idle'; });
+  return n;
+}
+
+/* shot 15: back to the rack; the camera sweeps down the nine cards, each one pulses as it passes */
+function shot15(t, St) {
+  const a = S(15).start, b = S(15).end;
+  /* sweep down the nine cards, then whip back to the top so the cut into shot 16 lands on the same framing */
+  const cy = kf(t, [[a + 0.12, 430], [b - 0.5, 1100], [b - 0.4, 1100], [b - 0.02, 560]]);
+  St.bit.x = BIT_AWAY;
+  St.cam = { cx: RACK_X, cy: cy, s: 2.0 };
+  litCards(t, St, false);
+  St.cards.forEach((c, i) => { c.sc = 1 + 0.05 * bump(c01(1 - Math.abs(cy - slotY(i)) / 150)); });
+}
+
+/* shot 16: the first four cards light up one after another: 程序、变量、条件判断、循环 */
+function shot16(t, St) {
+  const a = S(16).start;
+  St.bit.x = BIT_AWAY;
+  St.cam = camMix({ cx: RACK_X, cy: 560, s: 2.0 }, { cx: RACK_X, cy: 585, s: 2.0 }, eio(prog(t, a, S(16).end)));   // 循环 stays clear of the subtitle bar
+  const n = litCards(t, St, false);
+  if (n > 0) St.cards[n - 1].sc = 1 + 0.06 * bump(prog(t, LIT_T[n - 1], LIT_T[n - 1] + 0.35));
+}
+
+/* shot 17: the camera moves down to cards five to seven: 函数、Bug、调试 */
+function shot17(t, St) {
+  const a = S(17).start;
+  St.bit.x = BIT_AWAY;
+  St.cam = camMix({ cx: RACK_X, cy: 585, s: 2.0 }, { cx: RACK_X, cy: 870, s: 2.0 }, eio(prog(t, a, a + 0.55)));
+  const n = litCards(t, St, false);
+  if (n > 4) St.cards[n - 1].sc = 1 + 0.06 * bump(prog(t, LIT_T[n - 1], LIT_T[n - 1] + 0.35));
+}
+
+/* shot 18: the last two: 递归 (doll icon) and 对象 (dog icon) */
+function shot18(t, St) {
+  const a = S(18).start;
+  St.bit.x = BIT_AWAY;
+  St.cam = camMix({ cx: RACK_X, cy: 870, s: 2.0 }, { cx: RACK_X, cy: 1095, s: 2.0 }, eio(prog(t, a, a + 0.55)));
+  const n = litCards(t, St, false);
+  if (n > 7) St.cards[n - 1].sc = 1 + 0.06 * bump(prog(t, LIT_T[n - 1], LIT_T[n - 1] + 0.35));
+}
+
+/* shot 19: the nine cards slide together into one stack, a small machine floats up above the rack and its gears turn */
+const STACK_Y = slotY(4);
+function shot19(t, St) {
+  const a = S(19).start, tStack = W(19, '看完'), tMach = W(19, '程序'), tRun = W(19, '跑起来');
+  St.bit.x = BIT_AWAY;
+  St.cam = camMix({ cx: RACK_X, cy: 1095, s: 2.0 }, { cx: 800, cy: 640, s: 1.75 }, eio(prog(t, a, a + 0.85)));   // up to the machine, staying between the pegboard and the shelf
+  litCards(t, St, true);
+  const k = eio(prog(t, tStack, tStack + 0.55));
+  St.cards.forEach((c, i) => { c.y = lerp(slotY(i), STACK_Y + i * 5, k); c.rot = lerp(0, (i % 2 ? 1.6 : -1.6) * (i / 8), k); c.txo = i === 8 ? 1 : 1 - c01(k * 1.6); });   // only the top card keeps its text
+  const up = back(prog(t, tMach - 0.1, tMach + 0.4));
+  St.machine.op = c01(up * 2.5); St.machine.sc = 0.8; St.machine.y = lerp(RACK_TOP + 60, RACK_TOP - 56, up);
+  St.machine.spin = 150 * Math.max(0, t - tMach) + 60 * c01(prog(t, tRun - 0.1, tRun + 0.3));
+}
+
+/* shot 20: bit turns to the camera, the apron shakes, a paw points at the rack */
+function shot20(t, St) {
+  const a = S(20).start, tReady = W(20, '准备');
+  St.cam = camMix({ cx: 610, cy: 960, s: 1.15 }, { cx: 615, cy: 965, s: 1.16 }, eio(prog(t, a, S(20).end)));   // frame edge at the rack's foot: the shelf stays out, the machine stays whole
+  St.bit.x = BIT_HOME;
+  const turn = eio(prog(t, a + 0.02, a + 0.3));
+  St.bit.turn = lerp(0.7, 0.1, turn); St.bit.eyes = t >= tReady ? 'happy' : 'open';
+  St.bit.sq = 0.14 * bump(prog(t, a + 0.05, a + 0.4)); St.bit.lean = 3 * bump(prog(t, a + 0.05, a + 0.45)) * Math.sin((t - a) * 26);
+  const pt = eio(prog(t, tReady - 0.12, tReady + 0.25));
+  St.bit.hR = [lerp(restR(BIT_HOME)[0], BIT_HOME + 150, pt), lerp(restR(BIT_HOME)[1], GROUND - 215, pt)];
+  St.cards.forEach((c, i) => { c.y = STACK_Y + i * 5; c.rot = (i % 2 ? 1.6 : -1.6) * (i / 8); c.txo = i === 8 ? 1 : 0; });
+  St.machine.op = 1; St.machine.sc = 0.8; St.machine.y = RACK_TOP - 56; St.machine.spin = 150 * (t - W(19, '程序'));
+}
+
+/* shot 21: the workshop door seen from the front; the lamp comes on and bit walks in, back to us */
+function shot21(t, St) {
+  const a = S(21).start, tLamp = W(21, '第一集');
+  St.cam = camMix({ cx: SET_X, cy: 920, s: 1.45 }, { cx: SET_X, cy: 905, s: 1.55 }, eio(prog(t, a, S(21).end)));
+  const w = prog(t, a + 0.05, S(21).end - 0.1);
+  St.bit.x = SET_X - 30 + 30 * w; St.bit.y = GROUND + 40 - 120 * eo(w); St.bit.sc = 1 - 0.2 * eo(w);
+  St.bit.back = true; St.bit.step = (t - a) * 13; St.bit.jy = -10 * Math.abs(Math.sin((t - a) * 6.5));
+  St.bit.turn = 0; St.bit.tilt = 0;
+  St.setLamp = eo(prog(t, tLamp - 0.08, tLamp + 0.25));
+}
+SHOTS.push({ a: S(15).start, b: S(15).end, f: shot15 }, { a: S(16).start, b: S(16).end, f: shot16 }, { a: S(17).start, b: S(17).end, f: shot17 },
+  { a: S(18).start, b: S(18).end, f: shot18 }, { a: S(19).start, b: S(19).end, f: shot19 }, { a: S(20).start, b: S(20).end, f: shot20 },
+  { a: S(21).start, b: S(21).end, f: shot21 });
+SFX.click.push(W(19, '看完'));
+SFX.pop.push(LIT_T[0], LIT_T[1], LIT_T[2], LIT_T[3], LIT_T[4], LIT_T[5], LIT_T[6], LIT_T[7], LIT_T[8], W(19, '程序'), W(20, '准备'), W(21, '第一集'));
+SFX.ding.push(W(19, '跑起来'));
+
+/* render / seek / state / sfx. All output is a pure function of t. */
+/* idle pass: breathing, head bob, ear / tail sway and blinks, so a held pose never freezes.
+ * Additive on top of the shot's own acting, and applied after fitReach so the hands stay on their props. */
+function bitAlive(St, t) {
+  const B = St.bit, ph = 1.7;
+  B.sq = num(B.sq, 0) - 0.05 * Math.sin(t * 2.2 + ph);
+  B.turn = num(B.turn, 0) + 0.07 * Math.sin(t * 0.8 + ph);
+  B.tilt = num(B.tilt, 0) + 1.6 * Math.sin(t * 1.3 + ph * 2);
+  B.tail = num(B.tail, 0) + 8 * Math.sin(t * 2.0 + ph * 2);
+  B.ear = num(B.ear, 0) + 7 * Math.sin(t * 3.4 + ph) * Math.max(0, Math.sin(t * 0.7 + ph));
+  const per = 3.1, b = (((t + 0.9) % per) + per) % per;
+  B.blink = Math.max(num(B.blink, 0), b < 0.14 ? bump(b / 0.14) : 0);
+}
+
+function stateAt(t) {
+  const St = baseState(t);
+  for (const s of SHOTS) if (t >= s.a && t < s.b) { s.f(t, St); break; }
+  fitReach(St);          // the body leans / steps to the hands instead of the arms stretching
+  bitAlive(St, t);       // ... and never stands like a statue
+  return St;
+}
+
+function render(t) {
+  t = clamp(Number(t) || 0, 0, TOTAL);
+  const St = stateAt(t);
+  apply(St, t);
+  let line = '', sw = 0;
+  for (const s of TIMELINE.shots) for (const c of (s.subs || [])) {
+    if (t >= c.t0 && t < c.t1) { line = c.text; sw = Math.min(c01((t - c.t0) / 0.08), c01((c.t1 - t) / 0.08)); }
+  }
+  const sub = $('sub');
+  sub.textContent = line; sub.hidden = !line;
+  sub.style.opacity = line ? Math.max(sw, 0.02) : 0;
+  sub.style.transform = 'translateX(-50%)';
+  $('bar').style.width = (t / TOTAL) * 1080 + 'px';
+  return St;
+}
+
+/* business state for the acceptance program: which episode cards have been lit so far, in the order they lit */
+function stateInfo(t) {
+  const St = stateAt(clamp(Number(t) || 0, 0, TOTAL));
+  return { order: St.lit.slice(), bitX: Math.round(St.bit.x), cam: [Math.round(St.cam.cx), Math.round(St.cam.cy), Math.round(St.cam.s * 1000) / 1000] };
+}
+
+window.__state = (t) => stateInfo(t);
+window.__sfx = () => ({ click: SFX.click.slice(), ding: SFX.ding.slice(), pop: SFX.pop.slice() });
+window.seek = (t) => { stopped = true; render(t); };
+let stopped = false, t0 = null;
+function loop(now) {
+  if (stopped) return;
+  if (t0 === null) t0 = now;
+  const t = (now - t0) / 1000;
+  render(t);
+  if (t < TOTAL) requestAnimationFrame(loop);
+}
+function fit() {
+  const s = Math.min(innerWidth / 1080, innerHeight / 1920), st = $('stage');
+  st.style.transform = 'scale(' + s + ')';
+  st.style.left = (innerWidth - 1080 * s) / 2 + 'px'; st.style.top = (innerHeight - 1920 * s) / 2 + 'px';
+}
+addEventListener('resize', fit); fit();
+render(0); requestAnimationFrame(loop);
+
+</script>
+</body>
+</html>

@@ -1,0 +1,1245 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>S02 E8：数据带着本事走——对象</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;background:#2a2238;overflow:hidden;font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif}
+#stage{position:absolute;left:0;top:0;width:1080px;height:1920px;transform-origin:0 0;overflow:hidden;background:#d5d1cb;font-variant-numeric:tabular-nums}
+.abs{position:absolute;left:0;top:0}
+#bg{width:1080px;height:1920px;background:
+ radial-gradient(ellipse at 50% 30%,rgba(255,252,246,.55) 0%,rgba(255,252,246,0) 62%),
+ repeating-linear-gradient(90deg,rgba(59,42,94,.055) 0 4px,transparent 4px 216px),
+ repeating-linear-gradient(180deg,rgba(59,42,94,.04) 0 4px,transparent 4px 180px),
+ linear-gradient(180deg,#cbc6c0 0%,#d9d5cf 48%,#c6c1ba 100%)}
+#world{width:1080px;height:1920px;transform-origin:0 0}
+#floor{position:absolute;left:-600px;top:1180px;width:2280px;height:1000px;background:
+ linear-gradient(180deg,rgba(90,58,30,.20) 0 8px,transparent 8px 148px,rgba(255,244,222,.55) 148px 160px,rgba(90,58,30,.20) 160px 172px,transparent 172px 322px,rgba(60,36,18,.30) 322px 338px,rgba(60,36,18,.12) 338px 560px,rgba(60,36,18,.30) 560px 580px,transparent 580px),
+ repeating-linear-gradient(90deg,rgba(122,84,46,.20) 0 5px,transparent 5px 240px),
+ repeating-linear-gradient(180deg,rgba(122,84,46,.14) 0 4px,transparent 4px 96px),
+ linear-gradient(180deg,#ecd2a6 0 150px,#c98a5a 150px 322px,#a8703f 322px 580px,#c98a5a 580px 1000px)}
+.deco{position:absolute;left:0;top:0}
+.prop{position:absolute;left:0;top:0}
+#dogs,#bit,#arm,#fx{position:absolute;left:0;top:0}
+.dog,.shadow{position:absolute;left:0;top:0}
+.dog{transform-origin:0 0}   /* the pose transform is translate+scale+translate: it must pivot on the viewBox corner */
+.shadow{width:220px;height:26px;margin:-13px 0 0 -110px;border-radius:50%;background:rgba(96,62,34,.26)}
+#cards{width:1080px;height:1920px}
+#phone{position:absolute;left:0;top:0;width:300px;height:620px;transform-origin:0 0}
+#phone .bezel{position:absolute;left:0;top:0;width:300px;height:620px;border-radius:46px;background:#2f263f;box-shadow:0 18px 0 rgba(47,38,63,.20)}
+#phone .scr{position:absolute;left:14px;top:14px;width:272px;height:592px;border-radius:34px;background:#fdf6ea;overflow:hidden}
+#phone .notch{position:absolute;left:106px;top:22px;width:88px;height:16px;border-radius:8px;background:#2f263f}
+#phone .row{position:absolute;left:8px;width:256px;height:120px}
+#phone .av{position:absolute;left:28px;top:32px;width:56px;height:56px;border-radius:50%;background:#c9c2d6;border:4px solid #3b2a5e}
+#phone .nm{z-index:3;position:absolute;left:100px;top:16px;font-size:40px;line-height:44px;font-weight:900;color:#3b2a5e;white-space:nowrap;transform-origin:0 0}
+#phone .nu{z-index:3;position:absolute;left:100px;top:68px;font-size:34px;line-height:38px;font-weight:700;color:#8a6a48;white-space:nowrap;transform-origin:0 0}
+#phone .rdog{position:absolute;left:0;top:0;width:256px;height:120px}
+#phone .refl{position:absolute;left:0;top:0;width:272px;height:592px}
+#phone .paw{position:absolute;width:64px;height:64px;border-radius:50%;background:#c7bfd6;border:6px solid #3b2a5e}
+#hud{width:1080px;height:1920px}
+#sub{position:absolute;left:540px;bottom:480px;width:max-content;max-width:760px;padding:14px 36px;border-radius:22px;background:rgba(47,36,66,.88);color:#fdf3e1;font-size:44px;line-height:1.4;text-align:center;white-space:nowrap}
+#bar{position:absolute;left:0;bottom:0;height:8px;background:#3f7fd0}
+.lab{position:absolute;left:0;top:0;padding:14px 34px;border-radius:26px;background:#f4f1ec;border:5px solid #3b2a5e;font-size:46px;font-weight:900;color:#3b2a5e;white-space:nowrap;box-shadow:0 10px 0 rgba(59,42,94,.16)}
+.lab em{font-style:normal;font-weight:700;color:#8a6a48;margin-left:14px;font-size:36px}
+#code{position:absolute;left:70px;top:214px;width:552px;padding:22px 26px 24px;border-radius:26px;background:#f7f3ee;border:6px solid #7a4ad6;box-shadow:0 0 0 0 rgba(122,74,214,0)}
+#code .ln{position:relative;height:41px;font-size:27px;line-height:41px;font-weight:700;color:#7a4ad6;white-space:pre;font-family:"SF Mono","Menlo","Consolas",monospace}
+#code .ln i{position:absolute;left:-26px;top:0;width:552px;height:41px;background:rgba(255,201,60,.34);font-style:normal}
+#out{position:absolute;left:640px;top:300px;width:250px;padding:18px 22px;border-radius:22px;background:#2f263f;border:6px solid #3b2a5e}
+#out b{display:block;font-size:24px;color:#c9c2d6;font-weight:700;margin-bottom:8px}
+#out span{display:block;font-size:30px;line-height:44px;font-weight:800;color:#8fe0a0;white-space:nowrap;font-family:"SF Mono","Menlo","Consolas",monospace}
+#endcard{position:absolute;left:540px;top:300px;padding:22px 54px;border-radius:30px;background:#3b2a5e;color:#fdf3e1;text-align:center;white-space:nowrap;box-shadow:0 12px 0 rgba(59,42,94,.18)}
+#endcard h2{font-size:76px;letter-spacing:8px;line-height:1.2}
+#endcard p{font-size:36px;color:#ffc79e;margin-top:2px;font-weight:700}
+#fade{position:absolute;left:0;top:0;width:1080px;height:1920px;background:#f4efe6;pointer-events:none}
+.bub{position:absolute;left:0;top:0;padding:6px 22px;border-radius:24px;background:#fffaf0;border:5px solid #3b2a5e;font-size:40px;font-weight:900;color:#3b2a5e;white-space:nowrap}
+.frame{position:absolute;left:0;top:0;border:5px dashed rgba(253,246,234,.95);background:rgba(253,246,234,.17);border-radius:24px}
+.divider{position:absolute;left:0;top:0;width:6px;border-radius:3px;background:#fdf6ea;opacity:.85}
+.chk{position:absolute;left:0;top:0;width:120px;height:120px;border-radius:50%;background:#3f9a5f;color:#fff8ee;font-size:78px;font-weight:900;display:flex;align-items:center;justify-content:center;border:6px solid #fff8ee}
+.fly{position:absolute;left:0;top:0;transform-origin:50% 50%}
+
+</style>
+</head>
+<body>
+<div id="stage">
+ <div id="bg" class="abs"></div>
+ <div id="world" class="abs">
+  <div id="floor"></div>
+  <div id="dogs"></div>
+  <div id="bit"></div>
+  <div id="arm"></div>
+  <div id="fx"></div>
+ </div>
+ <div id="cards" class="abs"><div id="phone"></div></div>
+ <div id="hud" class="abs">
+  <div id="labA" class="lab">属性<em>attribute</em></div>
+  <div id="labM" class="lab">方法<em>method</em></div>
+  <div id="labO" class="lab">对象<em>object</em></div>
+  <div id="code"></div>
+  <div id="out"></div>
+  <div id="sub"></div>
+  <div id="fade"></div>
+  <div id="bar"></div>
+ </div>
+</div>
+<script>
+// Voice beats: find when a word is spoken in timeline.json, so actions land on it.
+//
+// Usage in an animation page (after embedding TIMELINE = <timeline.json>):
+//   const beats = VoiceBeats(TIMELINE);
+//   beats.at(9, "6")          -> time the first "6" is spoken in shot 9
+//   beats.at(9, "5", 0)       -> nth occurrence (0-based)
+//   beats.all(9, ["6","5","4"]) -> [t6, t5, t4], each searched after the previous
+//   beats.progress(t, a, b)   -> 0..1 between two beat times, clamped
+//
+// Matching is on the concatenated spoken characters, so multi-character phrases
+// ("跳过", "停在") work even though edge-tts reports Chinese one character at a time.
+(function (global) {
+  function VoiceBeats(timeline) {
+    const shots = {};
+    for (const s of timeline.shots) shots[s.shot] = s;
+
+    function find(shotNo, phrase, fromT) {
+      const s = shots[shotNo];
+      if (!s || !s.words || !s.words.length) throw new Error("no words for shot " + shotNo);
+      const ws = s.words.filter((w) => w.t >= (fromT ?? -Infinity));
+      const text = ws.map((w) => w.text).join("");
+      // Map character index in the joined string back to the word that holds it.
+      const owner = [];
+      ws.forEach((w, i) => { for (let k = 0; k < w.text.length; k++) owner.push(i); });
+      const idx = text.indexOf(phrase);
+      if (idx < 0) throw new Error(`"${phrase}" not spoken in shot ${shotNo}`);
+      return ws[owner[idx]].t;
+    }
+
+    return {
+      at(shotNo, phrase, nth = 0) {
+        let t = -Infinity;
+        for (let i = 0; i <= nth; i++) t = find(shotNo, phrase, i === 0 ? undefined : t + 1e-3);
+        return t;
+      },
+      all(shotNo, phrases) {
+        let t;
+        return phrases.map((p) => (t = find(shotNo, p, t === undefined ? undefined : t + 1e-3)));
+      },
+      progress(t, a, b) {
+        return b <= a ? (t >= b ? 1 : 0) : Math.min(1, Math.max(0, (t - a) / (b - a)));
+      },
+    };
+  }
+  global.VoiceBeats = VoiceBeats;
+})(typeof window !== "undefined" ? window : globalThis);
+
+</script>
+<script>
+/* MouseRig — reusable, parameterized mouse character for code-rendered explainer videos.
+ * Extracted from samples/01-insertion-sort/v2. Plain browser JS, no deps, global `MouseRig`.
+ * Everything is a pure function of its inputs: no Date.now, no Math.random, no state between calls.
+ *
+ * Usage:
+ *   host.innerHTML = MouseRig.svg('m1', {body:'#c7bfd6', scale:1});
+ *   const el = document.getElementById('m1');
+ *   MouseRig.pose(el, MouseRig.compose(base, MouseRig.jumpOver(u,{from:0,to:-190}), MouseRig.idleBreath(t,7)));
+ * Coordinates: origin = point between the feet on the floor; y negative = up. Units = px at scale 1.
+ */
+(function (G) {
+  'use strict';
+  const INK = '#3b2a5e';
+  const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+  const c01 = (x) => clamp(x, 0, 1);
+  const lerp = (a, b, k) => a + (b - a) * k;
+  const eio = (x) => { x = c01(x); return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; };
+  const eo = (x) => { x = c01(x); return 1 - Math.pow(1 - x, 3); };
+  const ei = (x) => { x = c01(x); return x * x * x; };
+  const bump = (x) => (x <= 0 || x >= 1 ? 0 : Math.sin(Math.PI * x)); // 0→1→0
+  const seg = (u, a, b) => c01((u - a) / (b - a));
+  // seeded hash → [0,1)
+  function hash(n) { let x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); }
+
+  const SIGN_STYLE = {
+    idle: { fill: '#fffaf0', stroke: INK },
+    active: { fill: '#ffe2cc', stroke: '#ff7a2f' },
+    sorted: { fill: '#d7f0d9', stroke: '#3f9a5f' },
+  };
+
+  const DEFAULT = {
+    x: 0, y: 0, squash: 0, lean: 0, headTilt: 0, headTurn: 0,
+    eyes: 'open', blink: 0, mouth: 'smile', chestPuff: 0,
+    signText: '', signState: 'idle', signTilt: 0, signLagX: 0, signLagY: 0, signRaise: 1, signFlip: 1,
+    tailPhase: 0,
+  };
+  const STRING_KEYS = { eyes: 1, mouth: 1, signText: 1, signState: 1 };
+  // channels combined by multiplication rather than addition
+  const MUL_KEYS = { signRaise: 1, signFlip: 1 };
+
+  /* ---------------- markup ---------------- */
+  function svg(id, opts) {
+    const o = Object.assign({ body: '#c7bfd6', ear: '#f5b3c3', belly: '#fff4e4', feet: '#e9a5b8', tail: '#e69aae',
+      stick: '#9a6a3a', ink: INK, scale: 1, sign: true }, opts || {});
+    const s = o.scale, k = o.ink, c = o.body;
+    return '<svg id="' + id + '" class="mouse-rig" data-rig="mouse" width="' + 320 * s + '" height="' + 480 * s +
+      '" viewBox="-160 -440 320 480" style="overflow:visible;position:absolute;left:0;top:0" data-scale="' + s + '">' +
+      '<g data-part="body">' +
+      '<g data-part="tail"><path d="M-52 -36 C-110 -26 -120 -96 -152 -84" stroke="' + o.tail + '" stroke-width="9" fill="none" stroke-linecap="round"/></g>' +
+      '<ellipse cx="-28" cy="-6" rx="20" ry="9" fill="' + o.feet + '" stroke="' + k + '" stroke-width="4"/>' +
+      '<ellipse cx="28" cy="-6" rx="20" ry="9" fill="' + o.feet + '" stroke="' + k + '" stroke-width="4"/>' +
+      '<g data-part="chest"><ellipse cx="0" cy="-62" rx="66" ry="56" fill="' + c + '" stroke="' + k + '" stroke-width="5"/>' +
+      '<ellipse cx="0" cy="-52" rx="40" ry="32" fill="' + o.belly + '" opacity=".65"/></g>' +
+      (o.sign ? '<g data-part="arm"><rect x="-5" y="-176" width="10" height="176" rx="5" fill="' + o.stick + '"/>' +
+        '<g data-part="sign" transform="translate(0,-222)"><rect data-part="signRect" x="-64" y="-54" width="128" height="108" rx="18" fill="#fffaf0" stroke="' + k + '" stroke-width="6"/>' +
+        '<text data-part="signText" x="0" y="25" text-anchor="middle" font-size="74" font-weight="900" fill="' + k + '" style="font-variant-numeric:tabular-nums;font-family:inherit"></text></g></g>' : '') +
+      '<g data-part="head">' +
+      '<g data-part="ears"><circle cx="-46" cy="-40" r="30" fill="' + c + '" stroke="' + k + '" stroke-width="5"/><circle cx="-46" cy="-40" r="15" fill="' + o.ear + '"/>' +
+      '<circle cx="46" cy="-40" r="30" fill="' + c + '" stroke="' + k + '" stroke-width="5"/><circle cx="46" cy="-40" r="15" fill="' + o.ear + '"/></g>' +
+      '<ellipse cx="0" cy="0" rx="56" ry="47" fill="' + c + '" stroke="' + k + '" stroke-width="5"/>' +
+      '<g data-part="face">' +
+      '<g data-part="eyes">' +
+      '<g data-eye="open"><circle cx="-20" cy="-6" r="8" fill="' + k + '"/><circle cx="20" cy="-6" r="8" fill="' + k + '"/><circle cx="-17" cy="-9" r="2.6" fill="#fffaf0"/><circle cx="23" cy="-9" r="2.6" fill="#fffaf0"/></g>' +
+      '<g data-eye="wide"><circle cx="-20" cy="-7" r="11" fill="#fffaf0" stroke="' + k + '" stroke-width="3"/><circle cx="20" cy="-7" r="11" fill="#fffaf0" stroke="' + k + '" stroke-width="3"/><circle cx="-20" cy="-7" r="5" fill="' + k + '"/><circle cx="20" cy="-7" r="5" fill="' + k + '"/></g>' +
+      '<g data-eye="happy"><path d="M-30 -4 q10 -12 20 0 M10 -4 q10 -12 20 0" stroke="' + k + '" stroke-width="5" fill="none" stroke-linecap="round"/></g>' +
+      '<g data-eye="closed"><path d="M-29 -5 h18 M11 -5 h18" stroke="' + k + '" stroke-width="5" fill="none" stroke-linecap="round"/></g>' +
+      '</g>' +
+      '<circle cx="-34" cy="14" r="9" fill="#f08aa6" opacity=".45"/><circle cx="34" cy="14" r="9" fill="#f08aa6" opacity=".45"/>' +
+      '<circle cx="0" cy="12" r="8" fill="#e5708f"/>' +
+      '<g data-part="mouth">' +
+      '<path data-mouth="smile" d="M-9 24 q9 8 18 0" stroke="' + k + '" stroke-width="3.5" fill="none" stroke-linecap="round"/>' +
+      '<ellipse data-mouth="o" cx="0" cy="27" rx="6" ry="7" fill="' + k + '"/>' +
+      '<path data-mouth="flat" d="M-8 26 h16" stroke="' + k + '" stroke-width="3.5" fill="none" stroke-linecap="round"/>' +
+      '</g>' +
+      '<path d="M-24 14 l-34 -5 M-24 20 l-34 6 M24 14 l34 -5 M24 20 l34 6" stroke="' + k + '" stroke-width="3" stroke-linecap="round"/>' +
+      '</g></g>' +
+      '<circle data-part="hand" cx="0" cy="-78" r="11" fill="' + c + '" stroke="' + k + '" stroke-width="4"/>' +
+      '</g></svg>';
+  }
+
+  /* ---------------- pose application ---------------- */
+  function parts(el) {
+    if (el.__rigParts) return el.__rigParts; // DOM cache only; no animation state
+    const q = (n) => el.querySelector('[data-part="' + n + '"]');
+    const p = { body: q('body'), tail: q('tail'), chest: q('chest'), arm: q('arm'), sign: q('sign'), signRect: q('signRect'),
+      signText: q('signText'), head: q('head'), face: q('face'), eyes: q('eyes'), mouth: q('mouth'), hand: q('hand'),
+      eye: {}, mouthV: {} };
+    el.querySelectorAll('[data-eye]').forEach((g) => (p.eye[g.getAttribute('data-eye')] = g));
+    el.querySelectorAll('[data-mouth]').forEach((g) => (p.mouthV[g.getAttribute('data-mouth')] = g));
+    el.__rigParts = p;
+    return p;
+  }
+  const f = (n, d) => Number(n).toFixed(d == null ? 2 : d);
+
+  function pose(el, pIn) {
+    const p = Object.assign({}, DEFAULT, pIn || {});
+    const P = parts(el), s = Number(el.getAttribute('data-scale')) || 1;
+    // root placement: feet at (x,y) in parent pixels
+    el.style.transform = 'translate(' + f(p.x - 160 * s, 1) + 'px,' + f(-440 * s, 1) + 'px)';
+    // squash: + compress, − stretch; area-preserving-ish (sx = sy^-0.5), pivot at feet
+    const sq = clamp(p.squash, -1, 1), sy = 1 - 0.3 * sq, sx = Math.pow(sy, -0.5);
+    P.body.setAttribute('transform', 'translate(0,' + f(p.y, 1) + ') rotate(' + f(p.lean) + ') scale(' + f(sx, 3) + ',' + f(sy, 3) + ')');
+    // head: turn shifts face, tilt rotates, chest puff lifts it
+    const puff = c01(p.chestPuff), turn = clamp(p.headTurn, -1, 1);
+    P.head.setAttribute('transform', 'translate(' + f(turn * 7, 1) + ',' + f(-128 - puff * 10, 1) + ') rotate(' + f(p.headTilt - puff * 6) + ')');
+    P.face.setAttribute('transform', 'translate(' + f(turn * 7, 1) + ',0)');
+    P.chest.setAttribute('transform', 'translate(0,-62) scale(' + f(1 + 0.16 * puff, 3) + ',' + f(1 + 0.1 * puff, 3) + ') translate(0,62)');
+    // eyes + blink (blink squashes the active eye shape vertically)
+    const eyes = p.eyes in P.eye ? p.eyes : 'open';
+    for (const k in P.eye) P.eye[k].setAttribute('opacity', k === eyes ? 1 : 0);
+    const b = c01(p.blink), ey = eyes === 'closed' || eyes === 'happy' ? 1 : Math.max(0.08, 1 - b);
+    P.eyes.setAttribute('transform', 'translate(0,-6) scale(1,' + f(ey, 3) + ') translate(0,6)');
+    const mouth = p.mouth in P.mouthV ? p.mouth : 'smile';
+    for (const k in P.mouthV) P.mouthV[k].setAttribute('opacity', k === mouth ? 1 : 0);
+    // sign: lag offsets + tilt, raise (0 lowered … 1 up), flip (scaleX for card-flip reveals)
+    if (P.arm) {
+      const r = c01(p.signRaise);
+      P.arm.setAttribute('transform', 'translate(' + f(38 + p.signLagX, 1) + ',' + f(-80 + (1 - r) * 70 + p.signLagY, 1) + ') rotate(' + f(p.signTilt + (1 - r) * 40) + ')');
+      P.sign.setAttribute('transform', 'translate(0,-222) scale(' + f(Math.max(0.02, Math.abs(p.signFlip)), 3) + ',1)');
+      const st = SIGN_STYLE[p.signState] || SIGN_STYLE.idle;
+      P.signRect.setAttribute('fill', st.fill); P.signRect.setAttribute('stroke', st.stroke);
+      if (P.signText.textContent !== String(p.signText)) P.signText.textContent = String(p.signText);
+    }
+    // tail: tailPhase is a rotation in degrees around the tail root
+    P.tail.setAttribute('transform', 'rotate(' + f(clamp(p.tailPhase, -50, 50)) + ' -52 -36)');
+    return p;
+  }
+
+  /* ---------------- composition ---------------- */
+  // pose = base + Σ deltas. Numbers add (signRaise/signFlip multiply); strings: last non-empty wins.
+  function compose(base) {
+    const out = Object.assign({}, DEFAULT, base || {});
+    for (let i = 1; i < arguments.length; i++) {
+      const d = arguments[i]; if (!d) continue;
+      for (const k in d) {
+        if (STRING_KEYS[k]) { if (d[k]) out[k] = d[k]; }
+        else if (MUL_KEYS[k]) out[k] = out[k] * d[k];
+        else out[k] = (out[k] || 0) + d[k];
+      }
+    }
+    return out;
+  }
+
+  /* ---------------- actions: pure fns of local progress u∈[0,1] → pose delta ---------------- */
+  // Phase table (fractions of duration). Recommended duration 0.9–1.1 s; chained repeats may shrink to 0.55 s.
+  const JUMP_PH = { antic: 0.22, land: 0.72, settle: 0.86 };
+  function jumpBody(u, o) {
+    const from = o.from || 0, to = o.to == null ? -190 : o.to, H = o.height == null ? 70 : o.height, dir = Math.sign(to - from) || 1;
+    let x = from, y = 0, sq = 0, lean = 0;
+    if (u <= 0) return { x, y, sq, lean };
+    if (u >= 1) return { x: to, y, sq, lean };
+    if (u < JUMP_PH.antic) { // anticipation: crouch, lean back against travel
+      const a = eo(u / JUMP_PH.antic); sq = 0.8 * a; lean = -6 * a * dir;
+    } else if (u < JUMP_PH.land) { // launch + arc: stretch on takeoff, hang near apex, stretch into contact
+      const q = (u - JUMP_PH.antic) / (JUMP_PH.land - JUMP_PH.antic);
+      x = lerp(from, to, eio(q)); y = -H * Math.sin(Math.PI * q);
+      sq = -(0.67 * Math.max(0, 1 - q * 2.5) + 0.33 * Math.max(0, (q - 0.7) / 0.3));
+      lean = lerp(-10, 8, q) * dir;
+    } else if (u < JUMP_PH.settle) { // land squash, recovering
+      const a = (u - JUMP_PH.land) / (JUMP_PH.settle - JUMP_PH.land); x = to; sq = 0.87 * (1 - eo(a)); lean = 8 * (1 - a) * dir;
+    } else { // overshoot (small stretch) → settle
+      const a = (u - JUMP_PH.settle) / (1 - JUMP_PH.settle); x = to; sq = -0.17 * bump(a);
+    }
+    return { x, y, sq, lean };
+  }
+  // Secondary channels are derived from the body itself sampled slightly earlier (lag), so they start later and settle later.
+  function jumpOver(u, opts) {
+    const o = opts || {}, B = jumpBody(u, o), Bs = jumpBody(u - 0.09, o), Bt = jumpBody(u - 0.2, o);
+    const tuck = 60 * bump(seg(u, 0.15, 0.8)); // sign pulled down to clear neighbours mid-air
+    return {
+      x: B.x, y: B.y, squash: B.sq, lean: B.lean,
+      headTurn: u > 0 && u < 0.8 ? Math.sign((o.to == null ? -190 : o.to) - (o.from || 0)) : 0,
+      eyes: B.y < -20 ? 'wide' : '', mouth: B.y < -20 ? 'o' : '',
+      signTilt: clamp((Bs.x - B.x) * 0.16 + (B.y - Bs.y) * 0.05, -28, 28),
+      signLagY: clamp((B.y - Bs.y) * 0.5, -10, 40) + tuck,
+      tailPhase: clamp((Bt.x - B.x) * 0.22 + (B.y - Bt.y) * 0.15, -45, 45),
+    };
+  }
+  // Neighbour being jumped over: ducks and slides the other way (use with the same u and swapped from/to).
+  function duck(u, opts) {
+    const o = opts || {}, from = o.from || 0, to = o.to == null ? 190 : o.to;
+    const q = seg(u, JUMP_PH.antic, JUMP_PH.land), w = bump(q);
+    return { x: u < JUMP_PH.antic ? from : lerp(from, to, eio(q)), squash: 0.5 * w + 0.13 * eo(u / JUMP_PH.antic) * (u < JUMP_PH.antic ? 1 : 0),
+      lean: 9 * w * Math.sign(to - from), signLagX: 40 * w, signTilt: 30 * w, headTurn: -Math.sign(to - from) * (u < 0.85 ? 1 : 0) };
+  }
+  // Flinch (0.4–0.6 s): fast recoil back + wide eyes, slower recovery.
+  function flinch(u, opts) {
+    const dir = (opts && opts.dir) || 1, hit = u < 0.18 ? eo(u / 0.18) : 1 - eio((u - 0.18) / 0.82);
+    return { x: -14 * hit * dir, squash: 0.35 * hit, lean: -12 * hit * dir, headTilt: -8 * hit * dir,
+      eyes: hit > 0.3 ? 'wide' : '', mouth: hit > 0.3 ? 'o' : '', signLagX: -10 * hit * dir, signTilt: -10 * hit * dir,
+      tailPhase: 20 * Math.sin(Math.PI * 3 * u) * (1 - u) };
+  }
+  // Head shake "no" (0.9–1.2 s): sin oscillation under an envelope.
+  function shakeHead(u, times) {
+    const n = times || 3, env = bump(u);
+    return { headTilt: Math.sin(u * Math.PI * 2 * n) * 14 * env, headTurn: Math.sin(u * Math.PI * 2 * n) * 0.4 * env,
+      eyes: env > 0.2 ? 'closed' : '', mouth: env > 0.2 ? 'flat' : '', signTilt: -Math.sin((u - 0.08) * Math.PI * 2 * n) * 4 * env };
+  }
+  // Chest puff / proud (hold 1.5–3 s): eased in, held, eased out.
+  function puffChest(u) {
+    const w = eio(u / 0.2) * (1 - eio((u - 0.8) / 0.2));
+    return { chestPuff: w, lean: -3 * w, eyes: w > 0.5 ? 'happy' : '', squash: -0.1 * w };
+  }
+  // Cheer (0.55 s per hop; pass u over N hops via u = k/N): crouch → hop → land.
+  function cheer(u, hops) {
+    const n = hops || 1, k = c01(u) * n, fr = k - Math.floor(k);
+    if (u <= 0 || u >= 1) return {};
+    let sq = -0.27;
+    if (fr < 0.12) sq = 0.6 * (1 - fr / 0.12); else if (fr > 0.9) sq = 0.67 * ((fr - 0.9) / 0.1);
+    return { y: -75 * Math.sin(Math.PI * fr), squash: sq, eyes: 'happy', mouth: 'o', signLagY: -12 * Math.sin(Math.PI * (fr - 0.1)),
+      tailPhase: 18 * Math.sin(Math.PI * 2 * fr) };
+  }
+  // Look at a side (dir −1 left / +1 right) for the window u∈[0,1]; ease in/out over ~0.22 of the window.
+  function lookAt(u, dir) {
+    const w = eio(u / 0.2) * (1 - eio((u - 0.8) / 0.2));
+    return { headTurn: w * (dir || 1), headTilt: 3 * w * (dir || 1) };
+  }
+  // Idle breathing: always on, tiny, seeded so neighbours never sync.
+  function idleBreath(t, seed) {
+    const s = seed || 0, ph = hash(s) * 6.283, sp = 2.1 + hash(s + 1) * 0.5;
+    return { squash: -0.05 * Math.sin(t * sp + ph), headTurn: 0.12 * Math.sin(t * 0.9 + s * 1.7), signTilt: 2 * Math.sin(t * 1.7 + ph),
+      tailPhase: 6 * Math.sin(t * 2.1 + ph * 2) };
+  }
+  // Blink: deterministic schedule (period 2.8–4.2 s per seed), 0.12 s close/open.
+  function blinkAt(t, seed) {
+    const s = seed || 0, per = 2.8 + hash(s + 3) * 1.4, off = hash(s + 5) * per, ph = ((t + off) % per + per) % per;
+    return { blink: ph < 0.12 ? bump(ph / 0.12) : 0 };
+  }
+  // Local progress of an action window: returns u, or null outside [t0, t0+d] (pass to compose → skipped).
+  function local(t, t0, d) { return t < t0 || t > t0 + d ? null : (t - t0) / d; }
+  function shadow(p) { const h = 1 - Math.min(0.5, -p.y / 300); return { x: p.x, scaleX: h * Math.pow(1 - 0.3 * clamp(p.squash, -1, 1), -0.5), scaleY: h, opacity: 0.4 + 0.6 * h }; }
+
+  G.MouseRig = { svg, pose, compose, DEFAULT, jumpOver, duck, flinch, shakeHead, puffChest, cheer, lookAt, idleBreath, blinkAt,
+    local, shadow, hash, ease: { eio, eo, ei, bump, lerp, clamp, c01 }, JUMP_PHASES: JUMP_PH };
+})(typeof window !== 'undefined' ? window : this);
+
+</script>
+<script>
+const TIMELINE={"total":50.091,"voice":"zh-CN-XiaoyiNeural","hook_shots":5,"breath_after":[13,19,23],"rates":{"hook":"+20%","body":"+12%"},"shots":[{"shot":1,"segment":"hook","start":0.0,"end":3.965,"vo_start":0.25,"vo_end":3.865,"line":"你手机里的每个联系人，在程序里，很可能都是一个“对象”。","visual":"交代：灰色作坊，木工作台。比特系着围裙，爪子里捧着手机，屏幕上是通讯录列表。镜头从全景缓推到中景，旁白落在手机上","breath_after":false,"clip_start":0.158,"words":[{"t":0.25,"d":0.115,"text":"你"},{"t":0.375,"d":0.323,"text":"手机"},{"t":0.698,"d":0.104,"text":"里"},{"t":0.802,"d":0.073,"text":"的"},{"t":0.885,"d":0.24,"text":"每个"},{"t":1.135,"d":0.448,"text":"联系人"},{"t":1.844,"d":0.125,"text":"在"},{"t":1.979,"d":0.354,"text":"程序"},{"t":2.333,"d":0.156,"text":"里"},{"t":2.656,"d":0.167,"text":"很"},{"t":2.823,"d":0.271,"text":"可能"},{"t":3.104,"d":0.125,"text":"都"},{"t":3.229,"d":0.083,"text":"是"},{"t":3.323,"d":0.146,"text":"一个"},{"t":3.479,"d":0.385,"text":"对象"}],"subs":[{"t0":0.25,"t1":2.656,"text":"你手机里的每个联系人 在程序里"},{"t0":2.656,"t1":3.865,"text":"很可能都是一个“对象”"}]},{"shot":2,"segment":"hook","start":3.965,"end":5.55,"vo_start":4.065,"vo_end":5.45,"line":"听着，好像挺高深。","visual":"抛问：手机屏幕特写，通讯录一行「小林 555-0100」占满画面，名字和号码被放大；屏幕反光里映出比特困惑的脸","breath_after":false,"clip_start":3.973,"words":[{"t":4.065,"d":0.198,"text":"听"},{"t":4.263,"d":0.167,"text":"着"},{"t":4.617,"d":0.292,"text":"好像"},{"t":4.919,"d":0.167,"text":"挺"},{"t":5.085,"d":0.365,"text":"高深"}],"subs":[{"t0":4.065,"t1":5.45,"text":"听着 好像挺高深"}]},{"shot":3,"segment":"hook","start":5.55,"end":7.55,"vo_start":5.65,"vo_end":7.379,"line":"其实，一只电子小狗。","visual":"揭晓：切镜手机屏幕，列表一行行浮出小狗图标：名字滑进肚子左边的蓝签盒，号码滑进右边，背上“打电话”按钮亮起；一列联系人变成一列小狗","breath_after":false,"clip_start":5.558,"words":[{"t":5.65,"d":0.542,"text":"其实"},{"t":6.369,"d":0.135,"text":"一"},{"t":6.504,"d":0.115,"text":"只"},{"t":6.629,"d":0.26,"text":"电子"},{"t":6.9,"d":0.479,"text":"小狗"}],"subs":[{"t0":5.65,"t1":7.379,"text":"其实 一只电子小狗"}]},{"shot":4,"segment":"hook","start":7.55,"end":9.115,"vo_start":7.65,"vo_end":9.015,"line":"你看，它还带着按钮。","visual":"反应：切比特脸部特写，眼睛睁大；一只小狗图标从屏幕边缘探头，尾巴摇两下；旁白停在“按钮”时，按钮亮一圈暖白光","breath_after":false,"clip_start":7.558,"words":[{"t":7.65,"d":0.115,"text":"你"},{"t":7.765,"d":0.198,"text":"看"},{"t":8.15,"d":0.104,"text":"它"},{"t":8.265,"d":0.104,"text":"还"},{"t":8.379,"d":0.125,"text":"带"},{"t":8.504,"d":0.094,"text":"着"},{"t":8.608,"d":0.406,"text":"按钮"}],"subs":[{"t0":7.65,"t1":9.015,"text":"你看 它还带着按钮"}]},{"shot":5,"segment":"hook","start":9.115,"end":11.213,"vo_start":9.215,"vo_end":11.163,"line":"盒子和小册子，能装一起吗？","visual":"收口：比特放下手机，转头看向工作台；台上立着一只电子小狗，背对镜头。旁白悬停，0.1 秒气口","breath_after":false,"clip_start":9.123,"words":[{"t":9.215,"d":0.396,"text":"盒子"},{"t":9.621,"d":0.104,"text":"和"},{"t":9.735,"d":0.521,"text":"小册子"},{"t":10.413,"d":0.146,"text":"能"},{"t":10.558,"d":0.167,"text":"装"},{"t":10.735,"d":0.25,"text":"一起"},{"t":10.985,"d":0.177,"text":"吗"}],"subs":[{"t0":9.215,"t1":11.163,"text":"盒子和小册子 能装一起吗？"}]},{"shot":6,"segment":"body","start":11.213,"end":12.752,"vo_start":11.263,"vo_end":12.602,"line":"能，装进小狗里。","visual":"正片：切小狗正面，比特走过来蹲下；小狗肚子鼓鼓的，肚皮上有一圈细缝","breath_after":false,"clip_start":11.168,"words":[{"t":11.263,"d":0.279,"text":"能"},{"t":11.72,"d":0.201,"text":"装"},{"t":11.921,"d":0.123,"text":"进"},{"t":12.055,"d":0.379,"text":"小狗"},{"t":12.434,"d":0.167,"text":"里"}],"subs":[{"t0":11.263,"t1":12.602,"text":"能 装进小狗里"}]},{"shot":7,"segment":"body","start":12.752,"end":14.101,"vo_start":12.902,"vo_end":13.951,"line":"先看它的肚子。","visual":"推近肚子；先给肚皮一圈黄边（先指），舱门向下打开，露出里面两只贴蓝名签的盒子","breath_after":false,"clip_start":12.807,"words":[{"t":12.902,"d":0.279,"text":"先"},{"t":13.181,"d":0.167,"text":"看"},{"t":13.359,"d":0.123,"text":"它"},{"t":13.482,"d":0.078,"text":"的"},{"t":13.571,"d":0.379,"text":"肚子"}],"subs":[{"t0":12.902,"t1":13.951,"text":"先看它的肚子"}]},{"shot":8,"segment":"body","start":14.101,"end":16.588,"vo_start":14.251,"vo_end":16.438,"line":"两个盒子：名字、饿不饿。","visual":"特写：左盒蓝签「名字」里装「豆豆」，右盒蓝签「饿不饿」里装「饿」；镜头随旁白从左盒摇到右盒","breath_after":false,"clip_start":14.156,"words":[{"t":14.251,"d":0.212,"text":"两"},{"t":14.463,"d":0.078,"text":"个"},{"t":14.552,"d":0.491,"text":"盒子"},{"t":15.278,"d":0.413,"text":"名字"},{"t":15.903,"d":0.179,"text":"饿"},{"t":16.081,"d":0.123,"text":"不"},{"t":16.204,"d":0.234,"text":"饿"}],"subs":[{"t0":14.251,"t1":16.438,"text":"两个盒子 名字 饿不饿"}]},{"shot":9,"segment":"body","start":16.588,"end":18.44,"vo_start":16.738,"vo_end":18.29,"line":"这些盒子，叫属性。","visual":"两只盒子下方浮出灰白字卡「属性 attribute」；比特用爪尖点点盒盖，盒里的值晃一下","breath_after":false,"clip_start":16.644,"words":[{"t":16.738,"d":0.29,"text":"这些"},{"t":17.04,"d":0.446,"text":"盒子"},{"t":17.698,"d":0.156,"text":"叫"},{"t":17.866,"d":0.424,"text":"属性"}],"subs":[{"t0":16.738,"t1":18.29,"text":"这些盒子 叫属性"}]},{"shot":10,"segment":"body","start":18.44,"end":20.86,"vo_start":18.59,"vo_end":20.71,"line":"背上的按钮，各连一本小册子。","visual":"拉背：背上一排按钮「喂食」「散步」「改名」；细线从每个按钮垂进肚子里，各挂一本蓝封面小册子，封面名字与按钮一致","breath_after":false,"clip_start":18.495,"words":[{"t":18.59,"d":0.156,"text":"背"},{"t":18.746,"d":0.134,"text":"上"},{"t":18.88,"d":0.089,"text":"的"},{"t":18.98,"d":0.424,"text":"按钮"},{"t":19.617,"d":0.1,"text":"各"},{"t":19.728,"d":0.145,"text":"连"},{"t":19.873,"d":0.212,"text":"一本"},{"t":20.096,"d":0.614,"text":"小册子"}],"subs":[{"t0":18.59,"t1":20.71,"text":"背上的按钮 各连一本小册子"}]},{"shot":11,"segment":"body","start":20.86,"end":22.86,"vo_start":21.01,"vo_end":22.684,"line":"按「喂食」，翻开小册子。","visual":"比特按「喂食」；按钮亮起暖白光，对应小册子从肚子侧面刷地翻开，页上一行紫字「把饿不饿换成不饿」","breath_after":false,"clip_start":20.916,"words":[{"t":21.01,"d":0.134,"text":"按"},{"t":21.155,"d":0.491,"text":"喂食"},{"t":21.836,"d":0.268,"text":"翻开"},{"t":22.115,"d":0.569,"text":"小册子"}],"subs":[{"t0":21.01,"t1":22.684,"text":"按「喂食」 翻开小册子"}]},{"shot":12,"segment":"body","start":22.86,"end":25.06,"vo_start":23.01,"vo_end":24.718,"line":"把「饿不饿」，换成不饿。","visual":"册页步骤执行：右盒里的「饿」被推出盒子、变灰消失，新值「不饿」落进盒子，盒沿亮绿","breath_after":false,"clip_start":22.916,"words":[{"t":23.01,"d":0.167,"text":"把"},{"t":23.189,"d":0.156,"text":"饿"},{"t":23.345,"d":0.123,"text":"不"},{"t":23.468,"d":0.268,"text":"饿"},{"t":23.959,"d":0.201,"text":"换"},{"t":24.16,"d":0.179,"text":"成"},{"t":24.35,"d":0.134,"text":"不"},{"t":24.484,"d":0.234,"text":"饿"}],"subs":[{"t0":23.01,"t1":24.718,"text":"把「饿不饿」 换成不饿"}]},{"shot":13,"segment":"body","silent":true,"start":25.06,"end":26.26,"vo_start":25.06,"vo_end":25.06,"line":"","visual":"无旁白：小狗尾巴摇起来，眼睛变开心；舱门合上，绿光沿背甲流一圈；比特拍拍它的头","words":[],"subs":[]},{"shot":14,"segment":"body","start":26.26,"end":28.328,"vo_start":26.66,"vo_end":28.178,"line":"这些本事，叫方法。","visual":"特写：按钮与小册子之间亮起一条线；旁边字卡「方法 method」；小册子封面蓝签闪一下","breath_after":false,"clip_start":26.566,"words":[{"t":26.66,"d":0.279,"text":"这些"},{"t":26.951,"d":0.469,"text":"本事"},{"t":27.598,"d":0.167,"text":"叫"},{"t":27.765,"d":0.413,"text":"方法"}],"subs":[{"t0":26.66,"t1":28.178,"text":"这些本事 叫方法"}]},{"shot":15,"segment":"body","start":28.328,"end":30.235,"vo_start":28.478,"vo_end":30.085,"line":"再来一只，一模一样。","visual":"工作台右侧滑进第二只同款小狗，并排站好；两只各摇各的尾巴，动作不同步","breath_after":false,"clip_start":28.384,"words":[{"t":28.478,"d":0.179,"text":"再"},{"t":28.657,"d":0.112,"text":"来"},{"t":28.78,"d":0.123,"text":"一"},{"t":28.902,"d":0.279,"text":"只"},{"t":29.427,"d":0.658,"text":"一模一样"}],"subs":[{"t0":28.478,"t1":30.085,"text":"再来一只 一模一样"}]},{"shot":16,"segment":"body","start":30.235,"end":32.131,"vo_start":30.385,"vo_end":31.981,"line":"喂第一只，它不饿了。","visual":"比特按第一只的「喂食」；它的右盒「饿」→「不饿」，亮绿；第二只盒子仍是「饿」","breath_after":false,"clip_start":30.291,"words":[{"t":30.385,"d":0.145,"text":"喂"},{"t":30.542,"d":0.268,"text":"第一"},{"t":30.809,"d":0.29,"text":"只"},{"t":31.301,"d":0.134,"text":"它"},{"t":31.446,"d":0.145,"text":"不"},{"t":31.591,"d":0.201,"text":"饿"},{"t":31.792,"d":0.19,"text":"了"}],"subs":[{"t0":30.385,"t1":31.982,"text":"喂第一只 它不饿了"}]},{"shot":17,"segment":"body","start":32.131,"end":33.737,"vo_start":32.281,"vo_end":33.587,"line":"第二只呢，还饿着。","visual":"特写第二只肚子：盒子「饿」轻轻晃动，发出「咕」的一声；它歪头看第一只，第一只肚子亮绿","breath_after":false,"clip_start":32.187,"words":[{"t":32.281,"d":0.223,"text":"第二"},{"t":32.505,"d":0.156,"text":"只"},{"t":32.661,"d":0.201,"text":"呢"},{"t":33.063,"d":0.156,"text":"还"},{"t":33.219,"d":0.179,"text":"饿"},{"t":33.397,"d":0.19,"text":"着"}],"subs":[{"t0":32.281,"t1":33.587,"text":"第二只呢 还饿着"}]},{"shot":18,"segment":"body","silent":true,"start":33.737,"end":34.937,"vo_start":33.737,"vo_end":33.737,"line":"","visual":"无旁白：两只小狗并排，肚子剖面对照，左「不饿」绿、右「饿」暗着；中间一条细线隔开，两边的线互不连通","words":[],"subs":[]},{"shot":19,"segment":"body","start":34.937,"end":37.05,"vo_start":35.087,"vo_end":36.65,"line":"每只小狗，各有一份。","visual":"两只肚子里的盒子各罩一层半透明同色底框；镜头轻拉远，两个底框彼此分开","breath_after":true,"clip_start":34.993,"words":[{"t":35.087,"d":0.19,"text":"每"},{"t":35.277,"d":0.1,"text":"只"},{"t":35.389,"d":0.201,"text":"小"},{"t":35.589,"d":0.279,"text":"狗"},{"t":36.036,"d":0.145,"text":"各"},{"t":36.181,"d":0.112,"text":"有"},{"t":36.304,"d":0.123,"text":"一"},{"t":36.426,"d":0.223,"text":"份"}],"subs":[{"t0":35.087,"t1":36.65,"text":"每只小狗 各有一份"}]},{"shot":20,"segment":"body","start":37.05,"end":39.25,"vo_start":37.45,"vo_end":38.99,"line":"写成代码，就是这样。","visual":"紫色代码卡片滑入：`class Dog:`、`__init__`、`feed`、`a = Dog(\"豆豆\")`、`b = Dog(\"球球\")`、`a.feed()` 与两行 `print`；代码逐行亮起（内容见说法核对表的脚本）","breath_after":false,"clip_start":37.355,"words":[{"t":37.45,"d":0.413,"text":"写成"},{"t":37.863,"d":0.346,"text":"代码"},{"t":38.41,"d":0.179,"text":"就"},{"t":38.588,"d":0.089,"text":"是"},{"t":38.689,"d":0.301,"text":"这样"}],"subs":[{"t0":37.45,"t1":38.99,"text":"写成代码 就是这样"}]},{"shot":21,"segment":"body","start":39.25,"end":41.45,"vo_start":39.4,"vo_end":41.264,"line":"同一张图纸，造出两只。","visual":"代码板高亮 `class Dog:` 一行，一条淡线连到两只小狗；再高亮 `Dog(\"豆豆\")`、`Dog(\"球球\")` 两行，分别落在两只小狗身上","breath_after":false,"clip_start":39.305,"words":[{"t":39.4,"d":0.212,"text":"同"},{"t":39.612,"d":0.134,"text":"一"},{"t":39.746,"d":0.145,"text":"张"},{"t":39.902,"d":0.413,"text":"图纸"},{"t":40.482,"d":0.324,"text":"造出"},{"t":40.817,"d":0.446,"text":"两只"}],"subs":[{"t0":39.4,"t1":41.264,"text":"同一张图纸 造出两只"}]},{"shot":22,"segment":"body","start":41.45,"end":43.65,"vo_start":41.6,"vo_end":43.196,"line":"喂一只，另一只不变。","visual":"高亮 `a.feed()`；代码板右侧打出运行输出「豆豆 False」「球球 True」；输出出现时，第一只盒子变绿，第二只仍暗着","breath_after":false,"clip_start":41.505,"words":[{"t":41.6,"d":0.167,"text":"喂"},{"t":41.767,"d":0.134,"text":"一"},{"t":41.901,"d":0.279,"text":"只"},{"t":42.381,"d":0.179,"text":"另"},{"t":42.56,"d":0.112,"text":"一"},{"t":42.671,"d":0.123,"text":"只"},{"t":42.805,"d":0.167,"text":"不"},{"t":42.972,"d":0.223,"text":"变"}],"subs":[{"t0":41.6,"t1":43.196,"text":"喂一只 另一只不变"}]},{"shot":23,"segment":"body","silent":true,"start":43.65,"end":44.65,"vo_start":43.65,"vo_end":43.65,"line":"","visual":"无旁白：终端两行绿字定格；两只小狗看向代码板、眨眼；代码板边缘紫光淡去","words":[],"subs":[]},{"shot":24,"segment":"body","start":44.65,"end":47.477,"vo_start":45.05,"vo_end":47.327,"line":"通讯录里每一行，都能长成这样。","visual":"回到手机通讯录：每一行浮出小狗图标，肚子里名字盒、号码盒，背上电话按钮；镜头从列表上缓缓扫过","breath_after":false,"clip_start":44.955,"words":[{"t":45.05,"d":0.502,"text":"通讯录"},{"t":45.552,"d":0.112,"text":"里"},{"t":45.675,"d":0.179,"text":"每"},{"t":45.853,"d":0.123,"text":"一"},{"t":45.976,"d":0.257,"text":"行"},{"t":46.434,"d":0.145,"text":"都"},{"t":46.579,"d":0.1,"text":"能"},{"t":46.69,"d":0.29,"text":"长成"},{"t":46.992,"d":0.335,"text":"这样"}],"subs":[{"t0":45.05,"t1":47.327,"text":"通讯录里每一行 都能长成这样"}]},{"shot":25,"segment":"body","start":47.477,"end":50.091,"vo_start":47.627,"vo_end":49.591,"line":"数据带着本事走，就是对象。","visual":"收尾：字卡「对象 object」；旁边用缩略示意把蓝签盒子与蓝封面小册子一并收进小狗肚子，亮绿勾；淡出","breath_after":false,"clip_start":47.532,"words":[{"t":47.627,"d":0.379,"text":"数据"},{"t":48.017,"d":0.134,"text":"带"},{"t":48.151,"d":0.1,"text":"着"},{"t":48.263,"d":0.279,"text":"本事"},{"t":48.542,"d":0.234,"text":"走"},{"t":48.955,"d":0.134,"text":"就"},{"t":49.089,"d":0.078,"text":"是"},{"t":49.178,"d":0.413,"text":"对象"}],"subs":[{"t0":47.627,"t1":49.591,"text":"数据带着本事走 就是对象"}]}]};
+</script>
+<script>
+/* 00-core: timeline, beats, easing, dom helpers, camera */
+const TL = TIMELINE, TOTAL = TL.total;
+const S = (n) => TL.shots[n - 1];
+const BT = VoiceBeats(TL);
+const W = (shot, ph, n) => BT.at(shot, ph, n || 0);   // time a phrase is spoken
+const INK = '#3b2a5e', BLUE = '#3f7fd0', PURPLE = '#7a4ad6', GREEN = '#3f9a5f', YELLOW = '#ffc93c', WARM = '#fff3d6';
+const FEET = 1262;                                     // world y of the bench surface line the characters stand on
+const clamp = (x, a, b) => Math.max(a, Math.min(b, x)), c01 = (x) => clamp(x, 0, 1), lerp = (a, b, k) => a + (b - a) * k;
+const eio = (x) => { x = c01(x); return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; };
+const eo = (x) => { x = c01(x); return 1 - Math.pow(1 - x, 3); };
+const ei = (x) => { x = c01(x); return x * x * x; };
+const eback = (x) => { x = c01(x); const c = 1.7; return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); };
+const bump = (x) => (x <= 0 || x >= 1 ? 0 : Math.sin(Math.PI * x));
+const win = (t, a, b, r) => eio((t - a) / r) * (1 - eio((t - b + r) / r));   // 0→1→0 window
+const $ = (id) => document.getElementById(id);
+function mk(tag, cls, parent, html) { const d = document.createElement(tag); if (cls) d.className = cls; if (html != null) d.innerHTML = html; if (parent) parent.appendChild(d); return d; }
+function setT(el, s) { const v = 'translate(' + s.x.toFixed(1) + 'px,' + s.y.toFixed(1) + 'px)' + (s.r ? ' rotate(' + s.r.toFixed(2) + 'deg)' : '') + (s.sx != null ? ' scale(' + (s.sx == null ? 1 : s.sx).toFixed(3) + ',' + (s.sy == null ? 1 : s.sy).toFixed(3) + ')' : ''); el.style.transform = v; }
+function show(el, on) { el.style.visibility = on ? 'visible' : 'hidden'; }
+function shotAt(t) { for (const s of TL.shots) if (t >= s.start && t < s.end) return s; return TL.shots[TL.shots.length - 1]; }
+
+/* camera: focus point (cx,cy) maps to the screen centre; s = zoom */
+const CAM = {};
+/* CAM[shot] = [[t, s, cx, cy], ...] keyframes; eased between neighbours */
+function camAt(t) {
+  const sh = shotAt(t), K = CAM[sh.shot];
+  if (!K) return { s: 1, cx: 540, cy: 960 };
+  let a = K[0], b = K[0];
+  for (let i = 0; i < K.length; i++) if (t >= K[i][0]) { a = K[i]; b = K[Math.min(i + 1, K.length - 1)]; }
+  if (a === b) return { s: a[1], cx: a[2], cy: a[3] };
+  const k = eio((t - a[0]) / Math.max(0.01, b[0] - a[0]));
+  return { s: lerp(a[1], b[1], k), cx: lerp(a[2], b[2], k), cy: lerp(a[3], b[3], k) };
+}
+const toScreen = (wx, wy, c) => ({ x: 540 + (wx - c.cx) * c.s, y: 960 + (wy - c.cy) * c.s });
+function applyCam(c) { $('world').style.transform = 'translate(540px,960px) scale(' + c.s.toFixed(4) + ') translate(' + (-c.cx).toFixed(2) + 'px,' + (-c.cy).toFixed(2) + 'px)'; }
+function touchesFrame(c, x0, y0, x1, y1) {   // is any part of a world rect on the canvas? (for entrances that slide in)
+  const a = toScreen(x0, y0, c), b = toScreen(x1, y1, c);
+  return a.x < 1080 && b.x > 0 && a.y < 1920 && b.y > 0;
+}
+function inFrame(c, x0, y0, x1, y1, pad) {   // is a world rect fully inside the canvas?
+  const p = pad || 0, a = toScreen(x0, y0, c), b = toScreen(x1, y1, c);
+  return a.x >= -p && a.y >= -p && b.x <= 1080 + p && b.y <= 1920 + p;
+}
+/* visibility gate with a fade. An element that is fully inside the frame is drawn, but it fades over FADE
+   seconds at the moment the camera carries it across the frame edge, so a push/pull never pops it in or out.
+   A hard cut (the camera jumps at a shot boundary) is not a fade point: the element simply changes with the shot.
+   The camera is a pure function of t, so this is evaluated by scanning the camera table, not by remembering state. */
+const FADE = 0.24, FDT = 1 / 60;
+let CUTS = [];
+function cutsInit() {
+  CUTS = TL.shots.map((s) => s.start).filter((t) => {
+    const a = camAt(Math.max(0, t - 0.001)), b = camAt(t);
+    return Math.abs(a.s - b.s) > 0.02 || Math.abs(a.cx - b.cx) > 5 || Math.abs(a.cy - b.cy) > 5;
+  });
+}
+const cutIn = (a, b) => CUTS.some((c) => c > a + 1e-6 && c <= b + 1e-6);
+function sideIn(t, dir, x0, y0, x1, y1, pad) {   // seconds the box stays fully in frame on this side of t (capped at FADE)
+  for (let i = 1; i * FDT < FADE; i++) {
+    const tt = t + dir * i * FDT;
+    if (tt < 0 || tt > TOTAL) return FADE;
+    if (cutIn(Math.min(t, tt), Math.max(t, tt))) return FADE;
+    if (!inFrame(camAt(tt), x0, y0, x1, y1, pad)) return (i - 1) * FDT;
+  }
+  return FADE;
+}
+function gateFade(t, x0, y0, x1, y1, pad) {
+  if (!inFrame(camAt(t), x0, y0, x1, y1, pad)) return 0;
+  return Math.min(1, Math.min(sideIn(t, -1, x0, y0, x1, y1, pad), sideIn(t, 1, x0, y0, x1, y1, pad)) / FADE);
+}
+
+function fit() { const s = Math.min(innerWidth / 1080, innerHeight / 1920), st = $('stage'); st.style.transform = 'scale(' + s + ')'; st.style.left = (innerWidth - 1080 * s) / 2 + 'px'; st.style.top = (innerHeight - 1920 * s) / 2 + 'px'; }
+addEventListener('resize', fit); fit();
+
+/* 01-scene: workshop wall decorations + bench props (all text-free, breathing) */
+const DECO = [];
+function propBox(w, h, tag) {   // grey box with a blank blue name tag
+  return '<svg width="' + w + '" height="' + h + '" viewBox="0 0 ' + w + ' ' + h + '" style="overflow:visible">' +
+    '<rect x="4" y="4" width="' + (w - 8) + '" height="' + (h - 8) + '" rx="12" fill="#dcd8d2" stroke="' + INK + '" stroke-width="6"/>' +
+    '<rect x="' + (w * 0.18) + '" y="4" width="' + (w * 0.64) + '" height="' + (h * 0.3) + '" rx="8" fill="' + BLUE + '"/></svg>';
+}
+function propBook(w, h) {       // blue-cover booklet
+  return '<svg width="' + w + '" height="' + h + '" viewBox="0 0 ' + w + ' ' + h + '" style="overflow:visible">' +
+    '<rect x="4" y="4" width="' + (w - 8) + '" height="' + (h - 8) + '" rx="8" fill="#fdf6ea" stroke="' + INK + '" stroke-width="6"/>' +
+    '<rect x="4" y="4" width="' + (w - 8) + '" height="' + (h - 8) + '" rx="8" fill="' + BLUE + '" stroke="' + INK + '" stroke-width="6"/>' +
+    '<rect x="' + (w * 0.2) + '" y="' + (h * 0.22) + '" width="' + (w * 0.6) + '" height="' + (h * 0.2) + '" rx="6" fill="#fdf6ea"/></svg>';
+}
+function cardSVG(w, h) {       // stack of instruction cards
+  let s = '<svg width="' + w + '" height="' + h + '" viewBox="0 0 ' + w + ' ' + h + '" style="overflow:visible">';
+  for (let i = 2; i >= 0; i--) s += '<rect x="' + (6 + i * 5) + '" y="' + (6 + i * 7) + '" width="' + (w - 16) + '" height="' + (h - 22) + '" rx="10" fill="#fdf6ea" stroke="' + INK + '" stroke-width="5"/>';
+  return s + '<rect x="' + (w * 0.2) + '" y="' + (h * 0.36) + '" width="' + (w * 0.5) + '" height="8" rx="4" fill="' + PURPLE + '"/></svg>';
+}
+function lampSVG() {
+  return '<svg width="260" height="330" viewBox="-130 0 260 330" style="overflow:visible">' +
+    '<line x1="0" y1="0" x2="0" y2="150" stroke="' + INK + '" stroke-width="6"/>' +
+    '<path d="M-70 220 L-34 150 L34 150 L70 220 Z" fill="#8d8a86" stroke="' + INK + '" stroke-width="6" stroke-linejoin="round"/>' +
+    '<ellipse cx="0" cy="222" rx="70" ry="12" fill="#fff6dc" stroke="' + INK + '" stroke-width="5"/>' +
+    '<ellipse cx="0" cy="250" rx="120" ry="60" fill="#fff3d6" opacity=".55"/></svg>';
+}
+function plankSVG(w) { return '<svg width="' + w + '" height="26" viewBox="0 0 ' + w + ' 26"><rect x="3" y="3" width="' + (w - 6) + '" height="20" rx="6" fill="#c98a5a" stroke="' + INK + '" stroke-width="6"/></svg>'; }
+
+(function buildScene() {
+  const host = $('world');   // straight into the world layer: a wrapper div here would be a zero-height box
+  const add = (svg, x, y, w, h, kind, seed) => { const d = mk('div', 'deco', host, svg); d.style.left = x + 'px'; d.style.top = y + 'px'; DECO.push({ el: d, x0: x, y0: y, x1: x + w, y1: y + h, kind, seed }); return d; };
+  // wall: lamp + two shelves (kept above the action band y<700)
+  add(lampSVG(), 410, 0, 260, 330, 'lamp', 1);
+  add(plankSVG(400), 80, 420, 400, 26, 'still', 2);
+  add(propBox(96, 78), 110, 342, 96, 78, 'sway', 3);
+  add(propBox(84, 62), 224, 358, 84, 62, 'sway', 4);
+  add(propBook(70, 88), 330, 332, 70, 88, 'sway', 5);
+  add(plankSVG(380), 620, 600, 380, 26, 'still', 6);
+  add(propBook(74, 92), 650, 508, 74, 92, 'sway', 7);
+  add(propBox(92, 74), 744, 526, 92, 74, 'sway', 8);
+  add(cardSVG(96, 96), 856, 504, 96, 96, 'sway', 9);
+  // bench shelf props, below the subtitle band (y 1500-1780)
+  add(propBox(120, 96), 96, 1650, 120, 96, 'still', 10);
+  add(propBook(92, 116), 286, 1632, 92, 116, 'still', 11);
+  add(propBox(110, 88), 452, 1660, 110, 88, 'still', 12);
+  add(cardSVG(118, 112), 634, 1638, 118, 112, 'still', 13);
+  add(propBook(96, 120), 820, 1630, 96, 120, 'still', 14);
+})();
+
+function sceneAt(t, c) {
+  for (const d of DECO) {
+    const f = gateFade(t, d.x0, d.y0, d.x1, d.y1, 0);   // fades at the frame edge instead of popping when a push/pull carries it across
+    show(d.el, f > 0.001); if (f <= 0.001) continue;
+    if (d.kind === 'lamp') { const k = 0.5 + 0.5 * Math.sin(t * 1.9 + d.seed); d.el.style.opacity = ((0.86 + 0.14 * k) * f).toFixed(3); d.el.style.transform = 'translate(' + (Math.sin(t * 0.9) * 5).toFixed(1) + 'px,0)'; }
+    else { d.el.style.opacity = f.toFixed(3); if (d.kind === 'sway') d.el.style.transform = 'rotate(' + (Math.sin(t * 1.3 + d.seed * 2.1) * 1.6).toFixed(2) + 'deg)'; }
+  }
+}
+
+/* 02-bit: Bit the mouse (S01 rig + apron) and the reaching paw overlay */
+const BS = 1.5;                                   // Bit scale → about 300 px tall on screen
+const BIT_BOX = { x: -156.5, y: -215, w: 250, h: 225 };   // left edge = the tail's ink (156.5 rig units), so the box never leaves the frame before the ink does   // left edge = the tail's ink, so the element box never leaves the frame before the ink does
+const BIT_INK = { l: -236, r: 116, t: -302, b: 14 };     // Bit's ink box relative to his feet (tail reaches 228 px left)
+const bitVis = (p, c) => inFrame(c, p.x + BIT_INK.l, p.y + BIT_INK.t, p.x + BIT_INK.r, p.y + BIT_INK.b, 4);
+const bitFade = (p, t) => gateFade(t, p.x + BIT_INK.l, p.y + BIT_INK.t, p.x + BIT_INK.r, p.y + BIT_INK.b, 4);   // 0..1, fades when a push/pull carries him across the frame edge
+const R = MouseRig;
+let bitEl = null, bitSh = null, armSvg = null, armLine = null, armLine2 = null, armPaw = null;
+
+function mountBit() {
+  const host = $('bit');
+  const w = mk('div', '', host);
+  w.innerHTML = R.svg('bitSvg', { body: '#c7bfd6', sign: false, scale: BS });   // not 'bit': #bit is already the layer div
+  bitEl = w.firstChild;
+  bitEl.setAttribute('viewBox', BIT_BOX.x + ' ' + BIT_BOX.y + ' ' + BIT_BOX.w + ' ' + BIT_BOX.h);
+  bitEl.setAttribute('width', BIT_BOX.w * BS); bitEl.setAttribute('height', BIT_BOX.h * BS);
+  // apron: cream bib + neck strap + waist tie + pocket, drawn on the chest so it follows the rig
+  const chest = bitEl.querySelector('[data-part="chest"]');
+  chest.insertAdjacentHTML('beforeend',
+    '<path d="M-30 -112 L-16 -96 M30 -112 L16 -96" stroke="' + INK + '" stroke-width="5" stroke-linecap="round"/>' +
+    '<path d="M-26 -98 L26 -98 L38 -30 Q0 -18 -38 -30 Z" fill="#fff4e4" stroke="' + INK + '" stroke-width="5" stroke-linejoin="round"/>' +
+    '<path d="M-36 -62 L-66 -56 M36 -62 L66 -56" stroke="' + INK + '" stroke-width="5" stroke-linecap="round"/>' +
+    '<rect x="-16" y="-60" width="32" height="20" rx="6" fill="#f3e3c8" stroke="' + INK + '" stroke-width="4"/>');
+  bitSh = mk('div', 'shadow', host);
+  // reaching paw (screen-independent world overlay, sized to its own bbox)
+  // no viewBox: the path below is written in world px, so user units must stay 1:1 with px
+  armSvg = mk('div', '', $('arm'), '<svg width="10" height="10" style="overflow:visible;position:absolute;left:0;top:0">' +
+    '<path d="" stroke="' + INK + '" stroke-width="26" stroke-linecap="round" fill="none"/>' +
+    '<path d="" stroke="#c7bfd6" stroke-width="16" stroke-linecap="round" fill="none"/>' +
+    '<circle r="20" fill="#c7bfd6" stroke="' + INK + '" stroke-width="6"/></svg>');
+  armSvg = armSvg.firstChild;
+  const ps = armSvg.querySelectorAll('path'); armLine = ps[0]; armLine2 = ps[1]; armPaw = armSvg.querySelector('circle');
+}
+function applyBit(p) {
+  // the rig's own y is the height above the floor line in rig units (negative = airborne); this film keeps
+  // p.y in world px, so hand the rig the relative value and park the element on the floor line instead
+  const yr = (p.y - FEET) / BS;
+  R.pose(bitEl, Object.assign({}, p, { y: yr, blink: Math.min(p.blink || 0, 0.78) }));   // 0.78 = the lid never closes to a sliver
+  bitEl.style.transform = 'translate(' + (p.x + BIT_BOX.x * BS).toFixed(1) + 'px,' + (FEET + BIT_BOX.y * BS).toFixed(1) + 'px)';
+  const s = R.shadow(Object.assign({}, p, { y: yr }));
+  bitSh.style.left = p.x.toFixed(1) + 'px'; bitSh.style.top = FEET + 'px';
+  bitSh.style.transform = 'scale(' + (s.scaleX * 0.9).toFixed(3) + ',' + s.scaleY.toFixed(3) + ')';
+  bitSh.style.opacity = (p._op == null ? 1 : p._op) * s.opacity;
+  bitEl.style.opacity = (p._op == null ? 1 : p._op).toFixed(3);
+  show(bitEl, p._vis !== false); show(bitSh, p._vis !== false);
+}
+// paw reaching from (sx,sy) to (tx,ty); k = 0..1 extension. Hidden when k<=0.
+function armAt(sx, sy, tx, ty, k) {
+  if (k <= 0.001) { show(armSvg, false); return; }
+  const ex = lerp(sx, tx, k), ey = lerp(sy, ty, k);
+  const x0 = Math.min(sx, ex) - 22, y0 = Math.min(sy, ey) - 22, w = Math.abs(ex - sx) + 44, h = Math.abs(ey - sy) + 44;
+  armSvg.style.left = x0.toFixed(1) + 'px'; armSvg.style.top = y0.toFixed(1) + 'px';
+  armSvg.setAttribute('width', w.toFixed(1)); armSvg.setAttribute('height', h.toFixed(1));
+  const d = 'M' + (sx - x0).toFixed(1) + ' ' + (sy - y0).toFixed(1) + ' Q' + ((sx + ex) / 2 - x0).toFixed(1) + ' ' + (Math.min(sy, ey) - 26 - y0).toFixed(1) + ' ' + (ex - x0).toFixed(1) + ' ' + (ey - y0).toFixed(1);
+  armLine.setAttribute('d', d); armLine2.setAttribute('d', d);
+  armPaw.setAttribute('cx', (ex - x0).toFixed(1)); armPaw.setAttribute('cy', (ey - y0).toFixed(1));
+  show(armSvg, true);
+}
+
+/* 03-dog: the electronic toy dog = an object. Belly holds two blue-tag boxes (attributes),
+   the back carries three buttons, each wired to a blue-cover booklet (methods). */
+const DC = { body: '#fbf3e4', ear: '#c98a5a', panel: '#f0e0c4', cav: '#4a3a2e', box: '#dcd8d2', ball: '#f5b3c3' };
+const BTN = [['喂食', -72], ['散步', 0], ['改名', 72]];
+const BOXK = { w: 92, h: 84 };
+
+function dogBox() {
+  return '<rect x="-46" y="-42" width="92" height="84" rx="12" fill="' + DC.box + '" stroke="' + INK + '" stroke-width="5"/>' +
+    '<path d="M-46 -28 Q-46 -42 -32 -42 L32 -42 Q46 -42 46 -28 L46 -14 L-46 -14 Z" fill="' + BLUE + '"/>' +
+    '<text data-part="tag" x="0" y="-20" font-size="20" font-weight="700" fill="#fff" text-anchor="middle"></text>' +
+    '<text data-part="va" x="0" y="26" font-size="30" font-weight="900" fill="' + INK + '" text-anchor="middle"></text>' +
+    '<text data-part="vb" x="0" y="26" font-size="30" font-weight="900" fill="' + INK + '" text-anchor="middle"></text>' +
+    '<rect data-part="rim" x="-46" y="-42" width="92" height="84" rx="12" fill="none" stroke="' + GREEN + '" stroke-width="8" opacity="0"/>';
+}
+function dogBook(nm) {
+  return '<rect x="-29" y="-32" width="58" height="64" rx="7" fill="' + BLUE + '" stroke="' + INK + '" stroke-width="5"/>' +
+    '<rect x="-22" y="-22" width="44" height="18" rx="5" fill="#fdf6ea"/>' +
+    '<text x="0" y="-8" font-size="19" font-weight="800" fill="' + INK + '" text-anchor="middle">' + nm + '</text>';
+}
+function btnSVG(nm) {
+  return '<rect data-part="glow" x="-39" y="-26" width="78" height="52" rx="16" fill="' + WARM + '" opacity="0"/>' +
+    '<rect x="-33" y="-20" width="66" height="40" rx="12" fill="#fdf6ea" stroke="' + INK + '" stroke-width="5"/>' +
+    '<text x="0" y="8" font-size="21" font-weight="800" fill="' + INK + '" text-anchor="middle">' + nm + '</text>';
+}
+function tailSVG(sx) {   // sx = +1 tail on the right (front view), -1 on the left (back view)
+  const d = 'M' + (128 * sx) + ' -150 C' + (170 * sx) + ' -160 ' + (178 * sx) + ' -230 ' + (158 * sx) + ' -262';
+  return '<path d="' + d + '" stroke="' + INK + '" stroke-width="20" fill="none" stroke-linecap="round"/>' +
+    '<path d="' + d + '" stroke="' + DC.ear + '" stroke-width="11" fill="none" stroke-linecap="round"/>' +
+    '<circle cx="' + (158 * sx) + '" cy="-268" r="15" fill="' + DC.ball + '" stroke="' + INK + '" stroke-width="5"/>';
+}
+function headSVG(face) {
+  return '<path d="M-96 -432 Q-152 -420 -144 -338 Q-120 -318 -92 -350 Z" fill="' + DC.ear + '" stroke="' + INK + '" stroke-width="5" stroke-linejoin="round"/>' +
+    '<path d="M96 -432 Q152 -420 144 -338 Q120 -318 92 -350 Z" fill="' + DC.ear + '" stroke="' + INK + '" stroke-width="5" stroke-linejoin="round"/>' +
+    '<ellipse cx="0" cy="-390" rx="112" ry="92" fill="' + DC.body + '" stroke="' + INK + '" stroke-width="6"/>' +
+    (face ? '<g data-part="face">' +
+      '<circle cx="-72" cy="-352" r="13" fill="#f08aa6" opacity=".4"/><circle cx="72" cy="-352" r="13" fill="#f08aa6" opacity=".4"/>' +
+      '<ellipse cx="0" cy="-352" rx="50" ry="36" fill="#fffaf0" stroke="' + INK + '" stroke-width="4"/>' +
+      '<ellipse cx="0" cy="-368" rx="15" ry="10" fill="' + INK + '"/>' +
+      '<g data-part="eyes">' +
+      '<g data-eye="open"><circle cx="-46" cy="-404" r="13" fill="' + INK + '"/><circle cx="46" cy="-404" r="13" fill="' + INK + '"/><circle cx="-41" cy="-409" r="4.5" fill="#fffaf0"/><circle cx="51" cy="-409" r="4.5" fill="#fffaf0"/></g>' +
+      '<g data-eye="wide"><circle cx="-46" cy="-404" r="18" fill="#fffaf0" stroke="' + INK + '" stroke-width="4"/><circle cx="46" cy="-404" r="18" fill="#fffaf0" stroke="' + INK + '" stroke-width="4"/><circle cx="-46" cy="-404" r="8" fill="' + INK + '"/><circle cx="46" cy="-404" r="8" fill="' + INK + '"/></g>' +
+      '<g data-eye="happy"><path d="M-60 -400 q14 -18 28 0 M32 -400 q14 -18 28 0" stroke="' + INK + '" stroke-width="6" fill="none" stroke-linecap="round"/></g>' +
+      '<g data-eye="closed"><path d="M-60 -402 h28 M32 -402 h28" stroke="' + INK + '" stroke-width="6" fill="none" stroke-linecap="round"/></g>' +
+      '</g>' +
+      '<g data-part="mouth"><path data-mouth="smile" d="M-15 -340 q15 13 30 0" stroke="' + INK + '" stroke-width="4.5" fill="none" stroke-linecap="round"/>' +
+      '<ellipse data-mouth="o" cx="0" cy="-336" rx="9" ry="10" fill="' + INK + '"/><path data-mouth="flat" d="M-14 -336 h28" stroke="' + INK + '" stroke-width="4.5" fill="none" stroke-linecap="round"/></g>' +
+      '</g>' : '<path d="M-70 -390 Q0 -420 70 -390" stroke="' + INK + '" stroke-width="4" fill="none" opacity=".35"/>') +
+    '<line x1="0" y1="-482" x2="0" y2="-512" stroke="' + INK + '" stroke-width="5"/>' +
+    '<circle data-part="ant" cx="0" cy="-520" r="11" fill="' + DC.ball + '" stroke="' + INK + '" stroke-width="5"/>';
+}
+function dogSVG(id) {
+  const feet = '<ellipse cx="-62" cy="-12" rx="38" ry="15" fill="#e9e4dc" stroke="' + INK + '" stroke-width="5"/><ellipse cx="62" cy="-12" rx="38" ry="15" fill="#e9e4dc" stroke="' + INK + '" stroke-width="5"/>';
+  const body = '<rect x="-130" y="-300" width="260" height="282" rx="62" fill="' + DC.body + '" stroke="' + INK + '" stroke-width="6"/>';
+  const box = (n, x, y) => '<g data-part="' + n + '" transform="translate(' + x + ',' + y + ')">' + dogBox() + '</g>';
+  return '<svg id="' + id + '" class="dog" width="320" height="560" viewBox="-160 -540 320 560" style="overflow:visible;position:absolute;left:0;top:0">' +
+    '<g data-part="root"><g data-part="turn">' +
+    '<g data-part="front">' +
+    '<g data-part="tailF">' + tailSVG(1) + '</g>' + feet + body +
+    '<g data-part="belly">' +
+    '<rect data-part="cav" x="-106" y="-240" width="212" height="160" rx="20" fill="' + DC.cav + '" opacity="0"/>' +
+    box('fbox1', -52, -160) + box('fbox2', 52, -160) +
+    '<g data-part="hatch"><rect x="-110" y="-244" width="220" height="168" rx="26" fill="' + DC.panel + '" stroke="' + INK + '" stroke-width="5"/>' +
+    '<rect x="-96" y="-230" width="192" height="140" rx="18" fill="none" stroke="' + INK + '" stroke-width="3" stroke-dasharray="10 12" opacity=".45"/></g>' +
+    '<rect data-part="seam" x="-118" y="-252" width="236" height="184" rx="32" fill="none" stroke="' + YELLOW + '" stroke-width="9" opacity="0"/>' +
+    '</g>' +
+    '<g data-part="headF">' + headSVG(true) + '</g>' +
+    '<rect data-part="fglow" x="-138" y="-308" width="276" height="298" rx="70" fill="none" stroke="' + GREEN + '" stroke-width="10" opacity="0"/>' +
+    '</g>' +
+    '<g data-part="back">' +
+    '<g data-part="tailB">' + tailSVG(-1) + '</g>' + feet + body +
+    '<rect x="-116" y="-288" width="232" height="258" rx="36" fill="' + DC.panel + '" stroke="' + INK + '" stroke-width="5"/>' +
+    '<g data-part="xray" opacity="0">' +
+    '<rect x="-106" y="-218" width="212" height="184" rx="22" fill="' + DC.cav + '"/>' +
+    BTN.map((b, i) => '<path data-part="ln' + i + '" d="M' + b[1] + ' -240 L' + b[1] + ' -206" stroke="#fdf6ea" stroke-width="5" stroke-linecap="round"/>').join('') +
+    BTN.map((b, i) => '<g data-part="bk' + i + '" transform="translate(' + b[1] + ',-173)">' + dogBook(b[0]) + '</g>').join('') +
+    box('bbox1', -52, -86) + box('bbox2', 52, -86) +
+    '</g>' +
+    BTN.map((b, i) => '<g data-part="btn' + i + '" transform="translate(' + b[1] + ',-262)">' + btnSVG(b[0]) + '</g>').join('') +
+    '<rect data-part="shellglow" x="-122" y="-294" width="244" height="270" rx="40" fill="none" stroke="' + GREEN + '" stroke-width="10" opacity="0"/>' +
+    '<g data-part="headB">' + headSVG(false) + '</g>' +
+    '</g>' +
+    '</g></g></svg>';
+}
+function mkDog(host, id, DS) {
+  const w = mk('div', '', host); w.innerHTML = dogSVG(id); const el = w.firstChild;
+  el.setAttribute('width', 320 * DS); el.setAttribute('height', 560 * DS);
+  const q = (n) => el.querySelector('[data-part="' + n + '"]');
+  const D = { el, DS, sh: mk('div', 'shadow', host), root: q('root'), turn: q('turn'), front: q('front'), back: q('back'), tailF: q('tailF'), tailB: q('tailB'),
+    headF: q('headF'), headB: q('headB'), face: q('face'), eyes: q('eyes'), hatch: q('hatch'), seam: q('seam'), cav: q('cav'), xray: q('xray'),
+    shellglow: q('shellglow'), fglow: q('fglow'), ant: q('ant'), fbox: [q('fbox1'), q('fbox2')], bbox: [q('bbox1'), q('bbox2')],
+    btn: [q('btn0'), q('btn1'), q('btn2')], bk: [q('bk0'), q('bk1'), q('bk2')], ln: [q('ln0'), q('ln1'), q('ln2')], eye: {}, mth: {} };
+  el.querySelectorAll('[data-eye]').forEach((g) => (D.eye[g.getAttribute('data-eye')] = g));
+  el.querySelectorAll('[data-mouth]').forEach((g) => (D.mth[g.getAttribute('data-mouth')] = g));
+  return D;
+}
+function setBox(g, o) {   // o: {tag, val, old, k (0..1 swap progress or null), rim, wob}
+  const p = g.__p || (g.__p = { tag: g.querySelector('[data-part="tag"]'), va: g.querySelector('[data-part="va"]'), vb: g.querySelector('[data-part="vb"]'), rim: g.querySelector('[data-part="rim"]') });
+  p.tag.textContent = o.tag;
+  const k = o.k;
+  if (k == null || k <= 0 || k >= 1) { p.va.textContent = o.val; p.va.setAttribute('opacity', 1); p.va.setAttribute('transform', 'translate(0,0)'); p.va.setAttribute('fill', INK); p.vb.setAttribute('opacity', 0); }
+  else {
+    const a = c01(k / 0.42), b = c01((k - 0.46) / 0.54);   // old value is gone before the new one lands: no two values on screen at once
+    p.va.textContent = o.old; p.va.setAttribute('opacity', (1 - a).toFixed(3)); p.va.setAttribute('fill', a > 0.3 ? '#9c948c' : INK);
+    p.va.setAttribute('transform', 'translate(' + (a * 62).toFixed(1) + ',' + (-a * 16).toFixed(1) + ')');
+    p.vb.textContent = o.val; p.vb.setAttribute('opacity', c01((b - 0.28) / 0.72).toFixed(3));   // appears only after it has dropped clear of the tag p.vb.setAttribute('transform', 'translate(0,' + (-(1 - b) * 18).toFixed(1) + ')');   // short drop: any further and it crosses the box's name tag
+  }
+  p.rim.setAttribute('opacity', (o.rim || 0).toFixed(3));
+  const w = o.wob || 0; g.setAttribute('transform', 'translate(' + (o.x || 0) + ',' + (o.y || 0) + ')' + (w ? ' rotate(' + w.toFixed(2) + ')' : ''));
+}
+function dogPose(D, o) {
+  const DS = D.DS, vis = o.vis !== false, sc = o.sc || 1;
+  // display, not visibility: the front/back groups carry an explicit visibility="visible" that would win over a hidden parent
+  D.el.style.display = vis ? '' : 'none'; D.sh.style.display = vis ? '' : 'none'; if (!vis) return;
+  D.el.style.transform = 'translate(' + o.x.toFixed(1) + 'px,' + o.y.toFixed(1) + 'px) scale(' + sc.toFixed(3) + ') translate(' + (-160 * DS).toFixed(1) + 'px,' + (-540 * DS).toFixed(1) + 'px)';
+  const sq = clamp(o.squash || 0, -1, 1), sy = 1 - 0.22 * sq, sx = Math.pow(sy, -0.5);
+  D.root.setAttribute('transform', 'translate(0,' + (o.dy || 0).toFixed(1) + ') rotate(' + (o.lean || 0).toFixed(2) + ') scale(' + sx.toFixed(3) + ',' + sy.toFixed(3) + ')');
+  const u = o.turn || 0, tw = Math.abs(Math.cos(Math.PI * u));
+  D.turn.setAttribute('transform', 'scale(' + Math.max(0.3, tw).toFixed(3) + ',1)');   // never thinner than 0.3: no sliver residue mid-flip
+  const back = u >= 0.5;
+  D.front.setAttribute('visibility', back ? 'hidden' : 'visible'); D.back.setAttribute('visibility', back ? 'visible' : 'hidden');
+  D.tailF.setAttribute('transform', 'rotate(' + (o.tail || 0).toFixed(1) + ' 128 -150)');
+  D.tailB.setAttribute('transform', 'rotate(' + (-(o.tail || 0)).toFixed(1) + ' -128 -150)');
+  const hd = 'translate(' + ((o.headTurn || 0) * 10).toFixed(1) + ',0) rotate(' + (o.headTilt || 0).toFixed(2) + ' 0 -330)';
+  D.headF.setAttribute('transform', hd); D.headB.setAttribute('transform', hd);
+  const eyes = o.eyes || 'open'; for (const k in D.eye) D.eye[k].setAttribute('opacity', k === eyes ? 1 : 0);
+  const mth = o.mouth || 'smile'; for (const k in D.mth) D.mth[k].setAttribute('opacity', k === mth ? 1 : 0);
+  const bl = c01(o.blink || 0); D.eyes.setAttribute('transform', 'translate(0,-404) scale(1,' + (eyes === 'closed' || eyes === 'happy' ? 1 : Math.max(0.22, 1 - bl)).toFixed(3) + ') translate(0,404)');
+  const h = c01(o.hatch || 0);
+  D.hatch.setAttribute('transform', 'translate(0,-76) scale(1,' + Math.max(0.06, 1 - 0.94 * h).toFixed(3) + ') translate(0,76)');
+  D.hatch.setAttribute('opacity', h >= 1 ? 0 : 1);
+  D.cav.setAttribute('opacity', c01(h * 3).toFixed(3));
+  D.seam.setAttribute('opacity', (o.seam || 0).toFixed(3));
+  D.xray.setAttribute('opacity', (o.xray || 0).toFixed(3));
+  D.shellglow.setAttribute('opacity', (o.shellglow || 0).toFixed(3));
+  D.fglow.setAttribute('opacity', (o.fglow || 0).toFixed(3));
+  D.ant.setAttribute('fill', o.antOn ? WARM : DC.ball);
+  for (let i = 0; i < 3; i++) {
+    const g = D.btn[i].querySelector('[data-part="glow"]'); g.setAttribute('opacity', ((o.btnGlow && o.btnGlow[i]) || 0).toFixed(3));
+    const b = D.bk[i]; b.setAttribute('opacity', ((o.bkOp && o.bkOp[i]) != null ? o.bkOp[i] : 1).toFixed(3));
+    D.ln[i].setAttribute('opacity', ((o.lnOp && o.lnOp[i]) != null ? o.lnOp[i] : 1).toFixed(3));
+    D.ln[i].setAttribute('stroke', (o.lnHot && o.lnHot[i]) ? YELLOW : '#fdf6ea');
+    D.ln[i].setAttribute('stroke-width', (o.lnHot && o.lnHot[i]) ? 8 : 5);
+  }
+  const B = o.boxes || [];
+  for (let i = 0; i < 2; i++) {
+    const b = B[i] || {}; const fx = i ? 52 : -52;
+    setBox(D.fbox[i], Object.assign({ x: fx, y: -160 }, b));
+    setBox(D.bbox[i], Object.assign({ x: fx, y: -86 }, b));
+  }
+  D.sh.style.left = o.x.toFixed(1) + 'px'; D.sh.style.top = o.y + 'px';
+  D.sh.style.transform = 'scale(' + (D.DS * sc * (1 + 0.1 * (o.squash || 0))).toFixed(3) + ',' + (D.DS * sc).toFixed(3) + ')';
+}
+
+/* 04-phone: Bit's phone — a contact list whose rows grow into little dogs
+   (name → left blue-tag box, number → right blue-tag box, 打电话 button on the back) */
+const ROWS = [['小林', '555-0100'], ['阿杰', '555-0134'], ['小满', '555-0177'], ['大刘', '555-0192']];
+const ROWTOP = (i) => 66 + i * 128;
+const PH = { w: 300, h: 620 };
+let phEl = null, phRows = [];
+function miniBox(tag) {
+  return '<rect x="-39" y="-35" width="78" height="70" rx="10" fill="' + DC.box + '" stroke="' + INK + '" stroke-width="4"/>' +
+    '<path d="M-39 -24 Q-39 -35 -28 -35 L28 -35 Q39 -35 39 -24 L39 -12 L-39 -12 Z" fill="' + BLUE + '"/>' +
+    '<text data-part="tag" x="0" y="-17" font-size="14" font-weight="700" fill="#fff" text-anchor="middle">' + tag + '</text>';
+}
+function rowDogSVG() {
+  return '<svg width="256" height="120" viewBox="0 0 256 120" style="overflow:visible;position:absolute;left:0;top:0">' +
+    '<g data-part="tail"><path d="M240 74 q16 -4 12 -32" stroke="' + INK + '" stroke-width="13" fill="none" stroke-linecap="round"/>' +
+    '<path d="M240 74 q16 -4 12 -32" stroke="' + DC.ear + '" stroke-width="7" fill="none" stroke-linecap="round"/></g>' +
+    '<ellipse cx="122" cy="112" rx="20" ry="8" fill="#e9e4dc" stroke="' + INK + '" stroke-width="4"/><ellipse cx="222" cy="112" rx="20" ry="8" fill="#e9e4dc" stroke="' + INK + '" stroke-width="4"/>' +
+    '<g data-part="body"><rect x="88" y="24" width="166" height="88" rx="24" fill="' + DC.body + '" stroke="' + INK + '" stroke-width="5"/>' +
+    '<g transform="translate(129,68)">' + miniBox('名字') + '</g><g transform="translate(211,68)">' + miniBox('号码') + '</g></g>' +
+    '<g data-part="btn" transform="translate(170,13)"><rect data-part="glow" x="-48" y="-18" width="96" height="36" rx="14" fill="' + WARM + '" opacity="0"/>' +
+    '<rect x="-42" y="-13" width="84" height="26" rx="10" fill="#fdf6ea" stroke="' + INK + '" stroke-width="4"/>' +
+    '<text x="0" y="6" font-size="15" font-weight="800" fill="' + INK + '" text-anchor="middle">打电话</text></g>' +
+    '<g data-part="head"><path d="M22 44 Q8 30 20 14 Q38 16 40 34 Z" fill="' + DC.ear + '" stroke="' + INK + '" stroke-width="4" stroke-linejoin="round"/>' +
+    '<path d="M82 44 Q96 30 84 14 Q66 16 64 34 Z" fill="' + DC.ear + '" stroke="' + INK + '" stroke-width="4" stroke-linejoin="round"/>' +
+    '<circle cx="52" cy="62" r="36" fill="' + DC.body + '" stroke="' + INK + '" stroke-width="5"/>' +
+    '<circle cx="38" cy="56" r="6" fill="' + INK + '"/><circle cx="66" cy="56" r="6" fill="' + INK + '"/>' +
+    '<ellipse cx="52" cy="74" rx="16" ry="11" fill="#fffaf0" stroke="' + INK + '" stroke-width="3"/><ellipse cx="52" cy="70" rx="6" ry="4" fill="' + INK + '"/></g>' +
+    '</svg>';
+}
+function reflSVG() {   // Bit's puzzled face reflected in the glass (no text)
+  return '<svg width="272" height="592" viewBox="0 0 272 592" style="position:absolute;left:0;top:0">' +
+    '<g data-part="rf" opacity="0">' +
+    '<circle cx="52" cy="70" r="34" fill="#c7bfd6" stroke="' + INK + '" stroke-width="5"/><circle cx="52" cy="70" r="17" fill="#f5b3c3"/>' +
+    '<circle cx="220" cy="70" r="34" fill="#c7bfd6" stroke="' + INK + '" stroke-width="5"/><circle cx="220" cy="70" r="17" fill="#f5b3c3"/>' +
+    '<ellipse cx="136" cy="110" rx="70" ry="58" fill="#c7bfd6" stroke="' + INK + '" stroke-width="5"/>' +
+    '<circle cx="110" cy="100" r="13" fill="#fffaf0" stroke="' + INK + '" stroke-width="4"/><circle cx="162" cy="100" r="13" fill="#fffaf0" stroke="' + INK + '" stroke-width="4"/>' +
+    '<circle cx="110" cy="100" r="6" fill="' + INK + '"/><circle cx="162" cy="100" r="6" fill="' + INK + '"/>' +
+    '<circle cx="136" cy="120" r="8" fill="#e5708f"/><path d="M122 138 h28" stroke="' + INK + '" stroke-width="5" stroke-linecap="round"/>' +
+    '</g></svg>';
+}
+function buildPhone() {
+  phEl = $('phone');
+  phEl.innerHTML = '<div class="bezel"></div><div class="scr"><div class="notch"></div>' + reflSVG() +
+    ROWS.map((r, i) => '<div class="row" style="top:' + ROWTOP(i) + 'px"><div class="av"></div><div class="nm">' + r[0] + '</div><div class="nu">' + r[1] + '</div><div class="rdog">' + rowDogSVG() + '</div></div>').join('') +
+    '</div><div class="paw" style="left:-26px;top:500px"></div><div class="paw" style="left:262px;top:500px"></div>';
+  phRows = [...phEl.querySelectorAll('.row')].map((r) => ({ el: r, av: r.querySelector('.av'), nm: r.querySelector('.nm'), nu: r.querySelector('.nu'),
+    dog: r.querySelector('.rdog'), head: r.querySelector('[data-part="head"]'), body: r.querySelector('[data-part="body"]'), tail: r.querySelector('[data-part="tail"]'),
+    btn: r.querySelector('[data-part="btn"]'), glow: r.querySelector('[data-part="glow"]'), tags: [...r.querySelectorAll('[data-part="tag"]')] }));
+}
+/* o: {vis,x,y,s,rot,on, k[4] (row→dog progress), btn[4], rowSc[4], refl, reflTilt, paws} */
+function renderPhone(o) {
+  show(phEl, o.vis !== false); if (o.vis === false) return;
+  phEl.style.transform = 'translate(' + o.x.toFixed(1) + 'px,' + o.y.toFixed(1) + 'px) scale(' + o.s.toFixed(4) + ',' + (o.s * (o.sy || 1)).toFixed(4) + ')' + (o.rot ? ' rotate(' + o.rot.toFixed(2) + 'deg)' : '');
+  const scr = phEl.querySelector('.scr'); scr.style.background = o.on > 0.5 ? '#fdf6ea' : '#3a3048';
+  const rf = phEl.querySelector('[data-part="rf"]'); rf.setAttribute('opacity', ((o.refl || 0) * 0.3).toFixed(3));
+  rf.setAttribute('transform', 'translate(0,' + (300 + (o.reflY || 0)).toFixed(1) + ') rotate(' + (o.reflTilt || 0).toFixed(2) + ' 136 110)');
+  // '' = inherit: an explicit visibility:visible here would survive a hidden phone
+  phEl.querySelectorAll('.paw').forEach((p) => { p.style.visibility = o.paws !== false ? '' : 'hidden'; });
+  phRows.forEach((r, i) => {
+    const k = (o.k && o.k[i]) || 0, sc = (o.rowSc && o.rowSc[i]) || 1, on = o.on > 0.5;
+    r.el.style.transform = 'scale(' + sc.toFixed(3) + ')'; r.el.style.transformOrigin = '20px 60px';
+    const d = eio(c01((k - 0.05) / 0.3)), m = eio(c01((k - 0.2) / 0.5)), tg = eio(c01((k - 0.72) / 0.25)), bt = eback(c01((k - 0.7) / 0.3));
+    r.av.style.opacity = on ? (1 - d).toFixed(3) : 0;
+    r.dog.style.opacity = on ? 1 : 0;
+    r.head.setAttribute('opacity', d.toFixed(3)); r.body.setAttribute('opacity', d.toFixed(3)); r.tail.setAttribute('opacity', d.toFixed(3));
+    r.tags.forEach((t) => t.setAttribute('opacity', tg.toFixed(3)));
+    // stay hidden until the button is big enough to read: a 5% scale for one frame is a sliver
+    r.btn.setAttribute('opacity', c01((bt - 0.15) / 0.5).toFixed(3)); r.btn.setAttribute('transform', 'translate(170,13) scale(' + Math.max(0.2, bt).toFixed(3) + ')');
+    r.glow.setAttribute('opacity', ((o.btn && o.btn[i]) || 0).toFixed(3));
+    const nmS = on ? 1 : 0;
+    r.nm.style.opacity = nmS; r.nu.style.opacity = nmS;
+    // land centred in their own box: box centres at x=129 (名字) and x=211 (号码), value area centred at y=79.5
+    // the number clears to the right early (eo) and the name drops late (ei): the two never share a line mid-morph
+    r.nm.style.transform = 'translate(' + (5 * m).toFixed(1) + 'px,' + (49 * ei(m)).toFixed(1) + 'px) scale(' + lerp(1, 0.6, m).toFixed(3) + ')';
+    r.nu.style.transform = 'translate(' + (75 * eo(m)).toFixed(1) + 'px,' + (2 * m).toFixed(1) + 'px) scale(' + lerp(1, 0.46, m).toFixed(3) + ')';
+  });
+}
+
+/* 05-hook: shots 1-5 (交代 / 抛问 / 揭晓 / 反应 / 收口) */
+const BIT_X1 = 330, DOG_X = 790, DOG_DS = 1.0;
+let peekEl = null;
+function buildHook() {
+  peekEl = mk('div', '', $('cards'), rowDogSVG());
+  peekEl.style.cssText = 'position:absolute;left:0;top:0;width:256px;height:120px;transform-origin:0 0';
+  $('cards').insertBefore(peekEl, $('phone'));
+}
+function phoneHook(t, c) {
+  if (t < S(2).start) { const p = toScreen(417, 980, c); return { x: p.x, y: p.y, s: 0.42 * c.s, rot: 0, on: 1, k: [0, 0, 0, 0], paws: true }; }
+  if (t < S(4).start) {
+    const t3 = S(3).start, k0 = W(3, '其实') + 0.05;
+    const k = [0, 1, 2, 3].map((i) => c01((t - (k0 + i * 0.16)) / 0.85));
+    const gl = W(3, '小狗');
+    const btn = [0, 1, 2, 3].map((i) => win(t, gl + i * 0.07, gl + i * 0.07 + 0.75, 0.2));
+    const sc = t < t3 ? [1 + 0.08 * eio((t - S(2).start - 0.15) / 0.8), 1, 1, 1] : [1, 1, 1, 1];
+    return { x: 240, y: 180, s: 2.0, rot: 0, on: 1, k, btn, rowSc: sc, paws: true,
+      refl: t < t3 ? 0.75 * c01((t - S(2).start) / 0.3) : 0.75 * (1 - c01((t - t3) / 0.25)), reflTilt: t < t3 ? 8 * eio((t - W(2, '高深') + 0.1) / 0.3) : 0, reflY: t < t3 ? 150 : 150 };
+  }
+  if (t < S(5).start) {
+    const gl = W(4, '按钮');
+    return { x: 556, y: 520, s: 1.08, rot: 0, on: 1, k: [1, 1, 1, 1], btn: [win(t, gl, gl + 0.7, 0.2), 0, 0, 0], paws: true };   // s<=1.08 keeps every row label inside x<=890
+  }
+  const m = eio((t - S(5).start - 0.1) / 0.55);
+  // put down: it drops to the bench and tips flat (sy squashes it towards a top view)
+  return { x: lerp(417, 120, m), y: lerp(980, 1196, m), s: lerp(0.42, 0.45, m), sy: lerp(1, 0.4, m), rot: -14 * m, on: m < 0.85 ? 1 : 0, k: [1, 1, 1, 1], paws: m < 0.2 };
+}
+function hookShots(t, c) {
+  const s1 = S(1), s2 = S(2), s4 = S(4), s5 = S(5), s6 = S(6);
+  // --- phone (screen space) ---
+  const ph = phoneHook(t, c);
+  renderPhone(ph);
+  // --- peek dog (shot 4): rises out of the phone's top edge, tail wags twice ---
+  // it only appears once the phone is in its shot-4 place: at s4.start-0.05 the phone is still the big shot-3 one
+  // and the dog would stick out of its right edge
+  const pk = t >= s4.start && t < s5.start;
+  show(peekEl, pk);
+  if (pk) {
+    const up = eback((t - s4.start - 0.12) / 0.4), wag = Math.sin((t - W(4, '它')) * 13) * (t > W(4, '它') && t < W(4, '按钮') + 0.2 ? 1 : 0.25);
+    // 376 = the whole dog clears the phone's top edge (520): a half-hidden dog behind the bezel reads as a clipped sprite,
+    // and its tail (the thing that wags) has to be out in the open. The eback overshoot is a small hop above the edge.
+    peekEl.style.transform = 'translate(566px,' + (376 + (1 - up) * 190).toFixed(1) + 'px) scale(1.2)';
+    const tl = peekEl.querySelector('path'); tl.setAttribute('transform', 'rotate(' + (wag * 16).toFixed(1) + ' 248 74)');
+    peekEl.querySelector('[data-part="glow"]').setAttribute('opacity', win(t, W(4, '按钮'), W(4, '按钮') + 0.7, 0.2).toFixed(3));
+    // its labels sit behind the phone until the dog has risen clear of the bezel: don't leave them in the text layer there
+    peekEl.querySelectorAll('text').forEach((x) => x.setAttribute('opacity', c01((up - 0.6) / 0.3).toFixed(3)));
+  }
+  // --- Bit ---
+  const inHook = t < s6.start;
+  let bp = null;
+  if (inHook) {
+    const look = t < s5.start ? 0.55 : lerp(0.55, 0.95, eio((t - W(5, '能') + 0.35) / 0.4));
+    bp = R.compose({ x: BIT_X1, y: FEET }, R.idleBreath(t, 3), R.blinkAt(t, 3),
+      { headTurn: look, headTilt: 5 + 3 * Math.sin(t * 1.4), eyes: t >= W(1, '对象') - 0.05 && t < s2.start ? 'wide' : (t >= W(5, '吗') - 0.1 ? 'wide' : 'open'), mouth: t >= W(5, '吗') - 0.1 ? 'o' : 'smile' });
+    if (t >= W(1, '对象') - 0.05 && t < s2.start) { const u = c01((t - W(1, '对象') + 0.05) / 0.3); bp.headTilt = 5 + 9 * bump(u); }
+  }
+  return bp;
+}
+
+/* 06-belly: shots 6-9 — the dog turns to face us, the belly hatch opens, two blue-tag boxes (属性) */
+const BOX_A = [{ tag: '名字', val: '豆豆' }, { tag: '饿不饿', val: '饿' }];
+const HATCH_OPEN = W(7, '肚子') + 0.05, HATCH_D = 0.5;
+const TAP = W(9, '盒子') + 0.12;
+
+function boxesA(t, extra) {
+  const wob = (t - TAP - 0.05) / 0.55;
+  const w = wob > 0 && wob < 1 ? Math.sin(wob * Math.PI * 5) * 9 * (1 - wob) : 0;
+  return [Object.assign({ tag: BOX_A[0].tag, val: BOX_A[0].val, wob: w }, extra && extra[0]),
+          Object.assign({ tag: BOX_A[1].tag, val: BOX_A[1].val }, extra && extra[1])];
+}
+function bellyShots(t, c) {
+  const s6 = S(6), s7 = S(7), s9 = S(9);
+  // ---- dog A (front view) ----
+  const turn = 1 - eio((t - s6.start - 0.05) / 0.45);
+  const hop = (t - W(6, '小狗')) / 0.45;
+  const seam = win(t, W(7, '先看') - 0.05, HATCH_OPEN + 0.2, 0.22);
+  const hatch = eio((t - HATCH_OPEN) / HATCH_D);
+  const pop = (t - W(8, '名字')) / 0.35, pop2 = (t - W(8, '饿')) / 0.35;
+  const b1 = pop > 0 && pop < 1 ? 1 + 0.1 * bump(pop) : 1, b2 = pop2 > 0 && pop2 < 1 ? 1 + 0.1 * bump(pop2) : 1;
+  const boxes = boxesA(t);
+  boxes[0].wob = boxes[0].wob || 0;
+  dogPose(dogA, {
+    x: DOG_X, y: FEET, DS: DOG_DS, vis: inFrame(c, DOG_X - 165, FEET - 545, DOG_X + 185, FEET + 20, 4),
+    turn, tail: 10 * Math.sin(t * 2.2) + (hop > 0 && hop < 1 ? 22 * Math.sin(hop * 12) : 0),
+    squash: hop > 0 && hop < 1 ? -0.12 * bump(hop) : -0.03 * Math.sin(t * 2.1),
+    dy: hop > 0 && hop < 1 ? -26 * bump(hop) : 0,
+    headTilt: 4 * Math.sin(t * 1.1), blink: blinkAt2(t, 5), eyes: 'open', mouth: 'smile',
+    seam, hatch, boxes, antOn: (t - W(6, '小狗')) > 0 && (t - W(6, '小狗')) < 0.6,
+  });
+  // ---- Bit walks over and crouches (shot 6), taps the box lid (shot 9) ----
+  let bp = null;
+  if (t >= s6.start && t < S(10).start) {
+    const w = eio((t - s6.start - 0.15) / 0.6), hops = Math.abs(Math.sin(w * Math.PI * 2));
+    const cr = eio((t - W(6, '小狗') + 0.1) / 0.3) * (1 - eio((t - s7.start - 0.1) / 0.3));
+    const x = lerp(BIT_X1, 470, w), y = FEET - 26 * hops * (1 - w) - 22 * bump(c01((t - s9.start - 0.05) / 0.45));
+    bp = R.compose({ x, y }, R.idleBreath(t, 3), R.blinkAt(t, 3), { headTurn: 0.7, headTilt: 6, eyes: 'open', mouth: 'smile' },
+      { squash: 0.4 * cr + (w < 1 ? -0.12 * hops : 0), lean: 5 * cr });
+    if (t >= s9.start && t < S(10).start) { bp.headTurn = 0.85; bp.eyes = 'open'; }
+  }
+  // ---- 属性 card ----
+  const lw = win(t, W(9, '叫') - 0.05, s9.end - 0.02, 0.28);
+  const la = $('labA'); la.style.opacity = lw.toFixed(3); show(la, lw > 0.001);
+  la.style.transform = 'translate(' + (722 - la.offsetWidth / 2).toFixed(1) + 'px,' + (1168 + (1 - eo(lw)) * 40).toFixed(1) + 'px)';
+  return bp;
+}
+function blinkAt2(t, seed) { const p = 3.1 + (seed % 3) * 0.4, ph = ((t + seed * 0.7) % p + p) % p; return ph < 0.14 ? bump(ph / 0.14) : 0; }
+
+/* 07-back: shots 10-14 — the back: three buttons, each wired to a blue-cover booklet (方法) */
+const XRAY_IN = W(10, '各'), PRESS = W(11, '喂食'), BKFLY = W(11, '翻开') - 0.1, BKOPEN = W(11, '翻开') + 0.3;
+const SWAP1 = W(12, '换'), SWAP1E = W(12, '不饿', 1) + 0.18, RIM1 = W(12, '饿', 2);
+const BK_HANG = { x: DOG_X - 72, y: FEET - 173 }, BK_OPEN = { x: 540, y: 820 };
+let bkEl = null, bkLink = null;
+
+function buildBack() {
+  bkEl = mk('div', '', $('fx'), '<svg width="220" height="120" viewBox="0 0 220 120" style="overflow:visible;position:absolute;left:0;top:0">' +
+    '<rect x="2" y="2" width="216" height="116" rx="10" fill="#fdf6ea" stroke="' + INK + '" stroke-width="5"/>' +
+    '<g data-part="pg" opacity="0"><text x="164" y="54" font-size="20" font-weight="800" fill="' + PURPLE + '" text-anchor="middle">把饿不饿</text>' +
+    '<text x="164" y="86" font-size="20" font-weight="800" fill="' + PURPLE + '" text-anchor="middle">换成不饿</text></g>' +
+    '<g data-part="cv"><rect x="0" y="2" width="108" height="116" rx="10" fill="' + BLUE + '" stroke="' + INK + '" stroke-width="5"/>' +
+    '<rect x="16" y="42" width="76" height="30" rx="8" fill="#fdf6ea"/><text x="54" y="65" font-size="22" font-weight="800" fill="' + INK + '" text-anchor="middle">喂食</text></g>' +
+    '</svg>');
+  bkEl.style.cssText = 'position:absolute;left:0;top:0;transform-origin:0 0';
+  bkLink = mk('div', '', $('fx'), '<svg width="10" height="10" style="overflow:visible;position:absolute;left:0;top:0"><path d="" fill="none" stroke="' + YELLOW + '" stroke-width="7" stroke-linecap="round" stroke-dasharray="2 16"/></svg>').firstChild;
+}
+function linkAt(el, a, b, col, w) {
+  const x0 = Math.min(a.x, b.x) - 20, y0 = Math.min(a.y, b.y) - 20, w2 = Math.abs(b.x - a.x) + 40, h2 = Math.abs(b.y - a.y) + 40;
+  el.style.left = x0.toFixed(1) + 'px'; el.style.top = y0.toFixed(1) + 'px'; el.setAttribute('width', w2.toFixed(1)); el.setAttribute('height', h2.toFixed(1));
+  const p = el.firstChild; p.setAttribute('d', 'M' + (a.x - x0).toFixed(1) + ' ' + (a.y - y0).toFixed(1) + ' L' + (b.x - x0).toFixed(1) + ' ' + (b.y - y0).toFixed(1));
+  p.setAttribute('stroke', col); p.setAttribute('stroke-width', w);
+}
+/* dog A's 饿不饿 box over the whole film: fed in shot 12, reset (hidden) for the pair in shot 15, fed again in shot 16 */
+function hungryA(t) {
+  if (t < SWAP1) return { val: '饿', rim: 0 };
+  if (t < S(15).start) { const k = c01((t - SWAP1) / (SWAP1E - SWAP1)); return { val: '不饿', old: '饿', k, rim: 0.9 * eio((t - RIM1) / 0.3) }; }
+  if (t < SWAP2) return { val: '饿', rim: 0 };
+  const k = c01((t - SWAP2) / (SWAP2E - SWAP2));
+  return { val: '不饿', old: '饿', k, rim: 0.9 * Math.max(eio((t - SWAP2E + 0.1) / 0.3), eio((t - RIM2) / 0.3), eio((t - RIM3) / 0.3)) };
+}
+function boxesFor(t, name, hungry) {
+  return [{ tag: '名字', val: name }, Object.assign({ tag: '饿不饿' }, hungry)];
+}
+function backShots(t, c) {
+  const s10 = S(10), s11 = S(11), s13 = S(13), s14 = S(14);
+  // ---- open booklet (shot 11 → flies back at the start of shot 13) ----
+  const fly = eio((t - BKFLY) / 0.45), back = eio((t - s13.start - 0.05) / 0.5), m = fly * (1 - back);
+  const op = eio((t - BKOPEN) / 0.3) * (1 - back);
+  const bx = lerp(BK_HANG.x, BK_OPEN.x, m), by = lerp(BK_HANG.y, BK_OPEN.y, m), bs = lerp(0.26, 1, m);
+  const bvis = m > 0.01 && inFrame(c, bx - 112 * bs, by - 60 * bs, bx + 112 * bs, by + 60 * bs, 4);
+  show(bkEl, bvis);
+  if (bvis) {
+    bkEl.style.transform = 'translate(' + (bx - 110 * bs).toFixed(1) + 'px,' + (by - 60 * bs).toFixed(1) + 'px) scale(' + bs.toFixed(3) + ')';
+    bkEl.querySelector('[data-part="cv"]').setAttribute('transform', 'translate(' + lerp(56, 0, op).toFixed(1) + ',0)');
+    bkEl.querySelector('[data-part="pg"]').setAttribute('opacity', op.toFixed(3));
+    bkEl.style.opacity = c01((m - 0.2) / 0.3).toFixed(3);   // fades into the booklet already hanging in the belly on the way back
+  }
+  const lvis = m > 0.01 && inFrame(c, Math.min(bx, DOG_X - 72) - 10, Math.min(by, FEET - 262) - 10, Math.max(bx, DOG_X - 72) + 60, Math.max(by, FEET - 262) + 60, 4);
+  show(bkLink, lvis);
+  if (lvis) linkAt(bkLink, { x: DOG_X - 72, y: FEET - 240 }, { x: bx + 46 * bs, y: by + 58 * bs }, YELLOW, 7);
+  // ---- dog A ----
+  const turn = t < s13.start ? eio((t - s10.start - 0.05) / 0.45) : t < s14.start ? 1 - eio((t - s13.start - 0.02) / 0.42) : eio((t - s14.start - 0.02) / 0.42);
+  const xray = t < s13.start ? eio((t - XRAY_IN) / 0.4) : t < s14.start ? 0 : eio((t - s14.start - 0.3) / 0.3);
+  const bkOp = [0, 1, 2].map((i) => (t < s13.start ? c01((t - (W(10, '连') + i * 0.14)) / 0.25) : 1) * (1 - (i === 0 ? m : 0)));
+  const lnOp = [0, 1, 2].map((i) => (t < s13.start ? c01((t - (XRAY_IN + i * 0.1)) / 0.25) : 1));
+  const hot = t >= W(14, '本事') - 0.05 && t < S(15).start;
+  const press = win(t, PRESS - 0.05, PRESS + 0.75, 0.2);
+  const happy = t >= s13.start + 0.35 && t < s14.start;
+  const wag = happy ? 34 * Math.sin((t - s13.start) * 15) : 9 * Math.sin(t * 2.2);
+  const bk = t >= W(14, '方法') - 0.05 && t < W(14, '方法') + 0.45 ? 1 + 0.18 * bump((t - W(14, '方法') + 0.05) / 0.45) : 1;
+  dogPose(dogA, {
+    x: DOG_X, y: FEET, DS: DOG_DS, vis: inFrame(c, DOG_X - 165, FEET - 545, DOG_X + 185, FEET + 20, 4),
+    turn, tail: wag, squash: happy ? -0.05 * Math.abs(Math.sin((t - s13.start) * 7.5)) : -0.03 * Math.sin(t * 2.1),
+    dy: happy ? -14 * Math.abs(Math.sin((t - s13.start) * 7.5)) : 0, eyes: happy ? 'happy' : 'open', mouth: happy ? 'smile' : 'smile',
+    blink: blinkAt2(t, 5), hatch: t < s13.start ? 1 : 1 - eio((t - s13.start - 0.5) / 0.4), xray,
+    btnGlow: [press, 0, 0], bkOp, lnOp, lnHot: [hot, hot, hot], fglow: happy ? win(t, s13.start + 0.45, s13.end - 0.02, 0.3) * 0.95 : 0,
+    boxes: boxesFor(t, '豆豆', hungryA(t)),
+  });
+  const sc = dogA.bk[0]; sc.setAttribute('transform', 'translate(-72,-173) scale(' + bk.toFixed(3) + ')');
+  // ---- Bit stays with the dog for the whole back sequence: one step back as the dog turns (shot 10), he presses
+  //      喂食 himself (shot 11), walks over and pats the dog (shot 13), and is still there when shot 14 pulls in ----
+  let bp = null, arm = null;
+  if (t >= s10.start && t < S(15).start) {
+    const back = eio((t - s10.start - 0.05) / 0.4), walk = eio((t - s13.start - 0.08) / 0.42);
+    const x = 470 - 20 * back + 110 * walk;
+    const hopA = bump(c01((t - s10.start - 0.05) / 0.4)), hopB = walk > 0 && walk < 1 ? Math.abs(Math.sin(walk * Math.PI * 2)) : 0;
+    const pat = c01((t - s13.start - 0.5) / 0.55), up = bump(pat);
+    const y = FEET - 18 * hopA - 16 * hopB - 46 * up;
+    bp = R.compose({ x, y }, R.idleBreath(t, 3), R.blinkAt(t, 3),
+      { headTurn: 0.8, headTilt: 5, eyes: t >= s13.start + 0.3 && t < s14.start ? 'happy' : 'open', mouth: 'smile',
+        squash: pat > 0 && pat < 1 ? (pat < 0.15 ? 0.25 * (pat / 0.15) : -0.08 * up) : 0 });
+    if (t >= s11.start - 0.1 && t < S(12).start) {          // his own paw presses 喂食
+      const k = eio((t - PRESS + 0.28) / 0.22) * (1 - eio((t - PRESS - 0.5) / 0.25));
+      arm = { sx: x + 34, sy: y - 118, tx: DOG_X - 72, ty: FEET - 262, k };
+    } else if (t >= s13.start) {                          // pat the dog's left ear
+      arm = { sx: x + 34, sy: y - 118, tx: DOG_X - 118, ty: FEET - 392, k: eio((t - s13.start - 0.55) / 0.18) * (1 - eio((t - s13.start - 0.95) / 0.18)) };
+    }
+  }
+  // ---- 方法 card ----
+  const lw = win(t, W(14, '叫') - 0.05, s14.end - 0.02, 0.28);
+  const lm = $('labM'); lm.style.opacity = lw.toFixed(3); show(lm, lw > 0.001);
+  lm.style.transform = 'translate(64px,' + (300 + (1 - eo(lw)) * 40).toFixed(1) + 'px)';
+  return { bp, arm };
+}
+
+/* 08-two: shots 15-19 — a second dog from the same blueprint; each keeps its own copy of the data */
+const DA_X = 514, DB_X = 800, BIT_X2 = 240, DSC = 0.8;   // 0.8 is what lets Bit + both dogs (tails included) sit inside x<=890
+const SWAP2 = W(16, '喂') + 0.2, SWAP2E = W(16, '不') + 0.25, RIM2 = W(16, '饿');
+const PRESS2 = W(16, '喂') + 0.05;
+let bubEl = null, divEl = null, frameEls = [];
+
+function buildTwo() {
+  bubEl = mk('div', 'bub', $('hud'), '咕');
+  divEl = mk('div', 'divider', $('fx'));
+  for (let i = 0; i < 2; i++) frameEls.push(mk('div', 'frame', $('fx')));
+}
+function pairShots(t, c) {
+  const s15 = S(15), s16 = S(16), s17 = S(17), s18 = S(18), s19 = S(19);
+  // ---- dog B slides in from the right ----
+  const in2 = eo((t - s15.start - 0.25) / 0.8);
+  const bx = lerp(1420, DB_X, in2);
+  const bounce = (t - W(15, '一模一样')) / 0.4, bb = bounce > 0 && bounce < 1 ? bump(bounce) : 0;
+  const xray = t < s15.start ? 0 : eio((t - s16.start - 0.05) / 0.35);
+  const press = win(t, PRESS2 - 0.05, PRESS2 + 0.7, 0.2);
+  const look = t >= W(17, '呢') - 0.1 && t < s18.start ? eio((t - W(17, '呢') + 0.1) / 0.3) : 0;
+  const wob = (t - W(17, '还')) / 0.6;
+  const wobA = wob > 0 && wob < 1 ? Math.sin(wob * Math.PI * 6) * 8 * (1 - wob) : 0;
+  const A = boxesFor(t, '豆豆', hungryA(t));
+  const B = boxesFor(t, '球球', { val: '饿', rim: 0 });
+  B[1].wob = wobA;
+  const hB = hungryB(t);
+  if (hB) B[1] = Object.assign({ tag: '饿不饿' }, hB);
+  dogPose(dogA, {
+    x: DA_X, y: FEET, sc: DSC, vis: inFrame(c, DA_X - 190 * DSC, FEET - 545 * DSC, DA_X + 160 * DSC, FEET + 20, 4), turn: 1,
+    tail: 12 * Math.sin(t * 2.4 + 1.2) + 26 * bb, dy: -18 * bb, squash: -0.04 * Math.sin(t * 2.1) - 0.1 * bb,
+    headTilt: 3 * Math.sin(t * 1.3), blink: blinkAt2(t, 5), xray, btnGlow: [press, 0, 0], boxes: A,
+  });
+  dogPose(dogB, {
+    x: bx, y: FEET, sc: DSC, vis: touchesFrame(c, bx - 190 * DSC, FEET - 545 * DSC, bx + 160 * DSC, FEET + 20), turn: 1,   // slides in from the right: visible while still partly off-frame
+    tail: 12 * Math.sin(t * 2.9 + 2.6) + 26 * bb, dy: -18 * bb, squash: -0.04 * Math.sin(t * 2.6 + 1) - 0.1 * bb,
+    headTilt: 3 * Math.sin(t * 1.1 + 2) - 10 * look, headTurn: -0.8 * look, blink: blinkAt2(t, 9), xray, boxes: B,
+  });
+  // ---- 「咕」 bubble (shot 17) ----
+  const bw = win(t, W(17, '还') - 0.02, s17.end - 0.05, 0.2);
+  bubEl.style.opacity = bw.toFixed(3); show(bubEl, bw > 0.001);
+  bubEl.style.transform = 'translate(' + (600 + (1 - eo(bw)) * 30).toFixed(1) + 'px,' + (500 - 16 * Math.abs(Math.sin(t * 9))).toFixed(1) + 'px)';   // above dog B's head, clear of its labels
+  // ---- divider + per-dog frames (shots 18-19) ----
+  const dw = win(t, s18.start + 0.05, s19.start + 0.5, 0.3);
+  show(divEl, dw > 0.001);
+  if (dw > 0.001) { divEl.style.opacity = (dw * 0.85).toFixed(3); divEl.style.transform = 'translate(654px,760px)'; divEl.style.height = (490 * eo(dw)).toFixed(1) + 'px'; }
+  const fw = t >= s19.start ? eio((t - W(19, '各') + 0.05) / 0.35) : 0;
+  [DA_X, DB_X].forEach((x, i) => {
+    const f = frameEls[i]; show(f, fw > 0.001);
+    f.style.opacity = fw.toFixed(3);
+    f.style.transform = 'translate(' + (x - 86).toFixed(1) + 'px,' + (FEET - 110).toFixed(1) + 'px) scale(' + (0.9 + 0.1 * eo(fw)).toFixed(3) + ')';
+    f.style.width = '172px'; f.style.height = '83px';
+  });
+  // ---- Bit: presses dog A's 喂食 in shot 16 ----
+  let bp = null, arm = null;
+  if (t >= s15.start && t < S(20).start) {
+    const vis = inFrame(c, BIT_X2 - 236, FEET - 302, BIT_X2 + 116, FEET + 14, 4);
+    bp = R.compose({ x: BIT_X2, y: FEET }, R.idleBreath(t, 3), R.blinkAt(t, 3), { headTurn: 0.8, headTilt: 5, eyes: t >= W(16, '喂') - 0.1 && t < s17.start ? 'wide' : 'open', mouth: 'smile' });
+    bp._vis = vis;
+    if (t >= s16.start - 0.1 && t < s17.start) {
+      const k = eio((t - PRESS2 + 0.25) / 0.25) * (1 - eio((t - PRESS2 - 0.55) / 0.25));
+      arm = { sx: BIT_X2 + 34, sy: FEET - 118, tx: DA_X - 72 * DSC, ty: FEET - 262 * DSC, k };
+    }
+  }
+  return { bp, arm };
+}
+function hungryB(t) { return null; }   // dog B is never fed in this film
+
+/* 09-code: shots 20-23 — the same thing written as code; the blueprint (class) makes two dogs */
+const CODE = ['class Dog:', '    def __init__(self, name):', '        self.name = name', '        self.hungry = True', '',
+  '    def feed(self):', '        self.hungry = False', '', 'a = Dog("豆豆")', 'b = Dog("球球")', 'a.feed()',
+  'print(a.name, a.hungry)', 'print(b.name, b.hungry)'];
+const CODE_T0 = W(20, '写成'), CODE_T1 = W(20, '这样') + 0.15;
+const RIM3 = W(22, '喂') + 0.45;
+let codeEls = [], outEl = null, codeLink = null;
+
+function buildCode() {
+  const c = $('code');
+  c.innerHTML = CODE.map((s) => '<div class="ln"><i></i>' + (s.replace(/ /g, '&nbsp;') || '&nbsp;') + '</div>').join('');
+  codeEls = [...c.children].map((d) => ({ el: d, hl: d.querySelector('i') }));
+  outEl = $('out'); outEl.innerHTML = '<b>输出</b><span>豆豆 False</span><span>球球 True</span>';
+  const wrap = mk('div', '', $('hud'), '<svg width="1080" height="1920" viewBox="0 0 1080 1920" style="position:absolute;left:0;top:0">' +
+    '<path d="" fill="none" stroke="' + PURPLE + '" stroke-width="6" stroke-dasharray="4 18" stroke-linecap="round"/>' +
+    '<path d="" fill="none" stroke="' + PURPLE + '" stroke-width="6" stroke-dasharray="4 18" stroke-linecap="round"/></svg>');
+  codeLink = wrap.firstChild; $('hud').appendChild(codeLink); wrap.remove();   // no zero-height wrapper left behind
+}
+function codeShots(t, c) {
+  const s20 = S(20), s21 = S(21), s22 = S(22), s23 = S(23);
+  const cw = eio((t - s20.start - 0.02) / 0.35);
+  const card = $('code'); show(card, cw > 0.001); card.style.opacity = cw.toFixed(3);
+  card.style.transform = 'scale(' + (0.9 + 0.1 * eo(cw)).toFixed(3) + ')'; card.style.transformOrigin = '346px 480px';
+  const glow = (1 - c01((t - s23.start) / 0.8)) * (t >= W(21, '图纸') - 0.1 ? 1 : 0);
+  card.style.boxShadow = '0 0 0 ' + (8 * glow).toFixed(1) + 'px rgba(122,74,214,' + (0.22 * glow).toFixed(3) + ')';
+  const strong = { 0: win(t, W(21, '图纸') - 0.05, W(21, '造出') - 0.02, 0.2), 8: win(t, W(21, '造出') - 0.05, s21.end - 0.05, 0.2),
+    9: win(t, W(21, '两只') - 0.05, s21.end - 0.05, 0.2), 10: win(t, W(22, '喂') - 0.05, s22.end - 0.02, 0.2),
+    11: win(t, RIM3 - 0.05, s23.end, 0.2), 12: win(t, W(22, '另') - 0.05, s23.end, 0.2) };
+  codeEls.forEach((o, i) => {
+    const ti = CODE_T0 + i * (CODE_T1 - CODE_T0) / 12, rev = eio((t - ti) / 0.22);
+    o.el.style.opacity = (0.18 + 0.82 * rev).toFixed(3);
+    const h = Math.max(bump(c01((t - ti) / 0.55)) * 0.7, strong[i] || 0);
+    o.hl.style.opacity = h.toFixed(3); o.hl.style.background = strong[i] > 0.02 ? 'rgba(255,201,60,.55)' : 'rgba(122,74,214,.16)';
+  });
+  // output panel
+  const ow = eio((t - RIM3 + 0.1) / 0.25);
+  show(outEl, ow > 0.001); outEl.style.opacity = ow.toFixed(3);
+  outEl.style.transform = 'translate(' + ((1 - eo(ow)) * 30).toFixed(1) + 'px,0)';
+  const sp = outEl.querySelectorAll('span');
+  sp[0].style.opacity = eio((t - RIM3) / 0.2).toFixed(3);
+  sp[1].style.opacity = eio((t - W(22, '另') + 0.05) / 0.2).toFixed(3);
+  // links from the blueprint to the two dogs
+  const hy = 960 + (FEET - 380 - c.cy) * c.s, hxA = 540 + (DA_X - c.cx) * c.s, hxB = 540 + (DB_X - c.cx) * c.s;
+  const l1 = win(t, W(21, '图纸') - 0.05, W(21, '造出') - 0.02, 0.25), l2 = win(t, W(21, '造出') - 0.05, s21.end - 0.05, 0.25);
+  const ps = codeLink.querySelectorAll('path');
+  const draw = (p, x0, x1, k) => { p.setAttribute('d', 'M' + x0 + ' 756 Q' + ((x0 + x1) / 2).toFixed(1) + ' ' + (760 + (hy - 760) * 0.4).toFixed(1) + ' ' + x1.toFixed(1) + ' ' + hy.toFixed(1)); p.setAttribute('opacity', k.toFixed(3)); };
+  draw(ps[0], 330, hxA, Math.max(l1, l2)); draw(ps[1], 430, hxB, Math.max(l1, l2));
+  show(codeLink, l1 > 0.001 || l2 > 0.001);
+  // ---- dogs (front view, belly open) + Bit looking up at the board ----
+  const turn = 1 - eio((t - s20.start - 0.02) / 0.42);
+  const A = boxesFor(t, '豆豆', hungryA(t)), B = boxesFor(t, '球球', { val: '饿', rim: 0 });
+  const look = eio((t - s20.start - 0.3) / 0.4), bl = t >= s23.start + 0.15 && t < s23.start + 0.4 ? bump((t - s23.start - 0.15) / 0.25) : 0;
+  dogPose(dogA, { x: DA_X, y: FEET, sc: DSC, vis: inFrame(c, DA_X - 190 * DSC, FEET - 545 * DSC, DA_X + 190 * DSC, FEET + 20, 4), turn, hatch: 1, xray: 0,
+    tail: 11 * Math.sin(t * 2.4 + 1.2), squash: -0.03 * Math.sin(t * 2.1), headTilt: -6 * look, headTurn: -0.5 * look, blink: Math.max(bl, blinkAt2(t, 5)), boxes: A });
+  dogPose(dogB, { x: DB_X, y: FEET, sc: DSC, vis: inFrame(c, DB_X - 190 * DSC, FEET - 545 * DSC, DB_X + 190 * DSC, FEET + 20, 4), turn, hatch: 1, xray: 0,
+    tail: 11 * Math.sin(t * 2.9 + 2.6), squash: -0.03 * Math.sin(t * 2.6 + 1), headTilt: -6 * look, headTurn: -0.7 * look, blink: Math.max(bl, blinkAt2(t, 9)), boxes: B });
+  let bp = null;
+  if (t >= s20.start) bp = R.compose({ x: BIT_X2, y: FEET }, R.idleBreath(t, 3), R.blinkAt(t, 3), { headTurn: 0.55, headTilt: -9, eyes: 'open', mouth: 'smile' });
+  return { bp, arm: null };
+}
+
+/* 10-end: shots 24-25 — every contact row can grow into one of these; recap + 对象 card */
+let flyBox = null, flyBook = null, chkEl = null;
+const FLY0 = S(25).start + 0.15, FLY1 = W(25, '本事') + 0.25, CLOSE = W(25, '就是') - 0.2, CHK = W(25, '对象') + 0.08;
+
+function buildEnd() {
+  flyBox = mk('div', 'fly', $('fx'), propBox(92, 84));
+  flyBook = mk('div', 'fly', $('fx'), propBook(66, 82));
+  chkEl = mk('div', 'chk', $('hud'), '✓');
+}
+function endShots(t, c) {
+  const s24 = S(24), s25 = S(25);
+  if (t < s25.start) {          // ---- shot 24: the contact list, every row a dog ----
+    const y = lerp(214, 132, eio((t - s24.start - 0.1) / (s24.end - s24.start - 0.25)));
+    const t0 = W(24, '每一行');
+    renderPhone({ x: 240, y, s: 2.0, rot: 0, on: 1, k: [1, 1, 1, 1], paws: true,
+      btn: [0, 1, 2, 3].map((i) => win(t, t0 + i * 0.22, t0 + i * 0.22 + 0.6, 0.2)) });
+    dogPose(dogA, { vis: false }); dogPose(dogB, { vis: false });
+    return { bp: null, arm: null };
+  }
+  // ---- shot 25: box + booklet slide into the belly, hatch closes, 对象 card, green check, fade ----
+  const m = eio((t - FLY0) / (FLY1 - FLY0));
+  const inside = 1 - eio((t - CLOSE) / 0.3);   // the hatch closes over them: they must not sit on top of it
+  const fly = (el, x0, x1, y0, y1, sc0, sc1) => {
+    const x = lerp(x0, x1, m), y = lerp(y0, y1, m) - 90 * Math.sin(Math.PI * m), sc = lerp(sc0, sc1, m);
+    const vis = inside > 0.01 && inFrame(c, x - 60, y - 60, x + 60, y + 60, 4);
+    show(el, vis); el.style.opacity = inside.toFixed(3);
+    el.style.transform = 'translate(' + (x - el.offsetWidth / 2).toFixed(1) + 'px,' + (y - el.offsetHeight / 2).toFixed(1) + 'px) scale(' + sc.toFixed(3) + ') rotate(' + (12 * (1 - m)).toFixed(1) + 'deg)';
+  };
+  fly(flyBox, 130, 488, 800, 1102, 1.05, 0.78);
+  fly(flyBook, 960, 592, 800, 1102, 1.05, 0.85);
+  const hatch = 1 - eio((t - CLOSE) / 0.35), happy = t >= CHK;
+  dogA.fbox.forEach((g) => g.setAttribute('visibility', 'hidden'));
+  dogPose(dogA, { x: 540, y: FEET, vis: true, turn: 0, hatch, tail: happy ? 30 * Math.sin((t - CHK) * 14) : 12 * Math.sin(t * 2.3),
+    squash: happy ? -0.06 * Math.abs(Math.sin((t - CHK) * 7)) : -0.03 * Math.sin(t * 2.1), eyes: happy ? 'happy' : 'open', blink: blinkAt2(t, 5), boxes: [] });
+  dogPose(dogB, { vis: false });
+  const lw = eio((t - W(25, '就是') + 0.12) / 0.3), lo = $('labO');
+  lo.style.opacity = lw.toFixed(3); show(lo, lw > 0.001);
+  lo.style.transform = 'translate(' + (540 - lo.offsetWidth / 2).toFixed(1) + 'px,' + (296 + (1 - eo(lw)) * 40).toFixed(1) + 'px)';
+  const ck = eback((t - CHK) / 0.35);
+  show(chkEl, t >= CHK);
+  chkEl.style.transform = 'translate(742px,668px) scale(' + Math.max(0.05, ck).toFixed(3) + ') rotate(' + (-14 * (1 - eo(c01((t - CHK) / 0.4)))).toFixed(1) + 'deg)';
+  $('fade').style.opacity = c01((t - (TOTAL - 0.42)) / 0.38).toFixed(3);
+  return { bp: null, arm: null };
+}
+
+/* 11-render: camera table, per-shot dispatch, subtitles, seek / __state / __sfx */
+let dogA = null, dogB = null;
+CAM[1] = [[S(1).start, 1.0, 540, 960], [S(1).end - 0.1, 1.45, 440, 1085]];
+CAM[2] = [[S(2).start, 1.0, 540, 960]];
+CAM[3] = [[S(3).start, 1.0, 540, 960]];
+CAM[4] = [[S(4).start, 1.6, 390, 1120]];
+CAM[5] = [[S(5).start, 1.0, 540, 960], [S(5).end - 0.05, 1.05, 560, 980]];
+CAM[6] = [[S(6).start, 1.05, 560, 980], [S(6).end - 0.1, 1.25, 600, 1000]];
+CAM[7] = [[S(7).start, 1.25, 600, 1000], [S(7).end - 0.15, 2.0, 800, 1100]];
+CAM[8] = [[S(8).start, 2.0, 800, 1100], [W(8, '名字') - 0.1, 2.2, 748, 1100], [W(8, '饿') - 0.2, 2.2, 852, 1100], [S(8).end - 0.1, 2.2, 852, 1100]];
+CAM[9] = [[S(9).start, 2.2, 852, 1100], [S(9).start + 0.9, 1.15, 620, 1010]];
+CAM[10] = [[S(10).start, 1.15, 620, 1010], [S(10).start + 1.0, 1.28, 615, 1040]];
+CAM[11] = [[S(11).start, 1.28, 615, 1040], [S(11).start + 0.8, 1.2, 620, 1020]];
+CAM[12] = [[S(12).start, 1.2, 620, 1020], [S(12).start + 0.8, 1.9, 848, 1150]];
+CAM[13] = [[S(13).start, 1.9, 848, 1150], [S(13).start + 0.55, 1.15, 640, 1000]];
+CAM[14] = [[S(14).start, 1.15, 640, 1000], [S(14).start + 0.8, 1.7, 800, 1080]];
+CAM[15] = [[S(15).start, 1.0, 540, 960]];
+CAM[16] = [[S(16).start, 1.0, 540, 960]];
+CAM[17] = [[S(17).start, 1.0, 540, 960], [S(17).start + 0.7, 1.3, 740, 1120]];
+CAM[18] = [[S(18).start, 1.3, 740, 1120], [S(18).start + 0.6, 1.15, 685, 1030]];
+CAM[19] = [[S(19).start, 1.15, 685, 1030], [S(19).start + 0.9, 1.0, 540, 900]];
+for (const n of [20, 21, 22, 23, 24]) CAM[n] = [[S(n).start, 1.0, 540, 900]];
+CAM[25] = [[S(25).start, 1.0, 540, 960]];
+
+function hideAll() {
+  ['labA', 'labM', 'labO', 'code', 'out', 'fade'].forEach((id) => show($(id), false));
+  [divEl, bkEl, bkLink, codeLink, peekEl, flyBox, flyBook, phEl, armSvg, bubEl, chkEl].concat(frameEls).forEach((e) => show(e, false));
+  dogA.fbox.forEach((g) => g.setAttribute('visibility', 'visible'));
+  dogA.bbox.forEach((g) => g.setAttribute('visibility', 'visible'));
+  $('fade').style.opacity = 0;
+}
+function render(t) {
+  t = clamp(t, 0, TOTAL);
+  const sh = shotAt(t), c = camAt(t);
+  applyCam(c); sceneAt(t, c); hideAll();
+  let bp = null, arm = null;
+  if (t < S(6).start) {
+    bp = hookShots(t, c);
+    dogPose(dogA, { x: DOG_X, y: FEET, vis: inFrame(c, DOG_X - 165, FEET - 545, DOG_X + 185, FEET + 20, 4), turn: 1,
+      tail: 9 * Math.sin(t * 2.2), squash: -0.03 * Math.sin(t * 2.1), blink: blinkAt2(t, 5), boxes: boxesFor(t, '豆豆', { val: '饿', rim: 0 }) });
+    dogPose(dogB, { vis: false });
+    if (t >= S(2).start && t < S(5).start) dogPose(dogA, { vis: false });
+  } else if (t < S(10).start) {
+    bp = bellyShots(t, c); dogPose(dogB, { vis: false }); renderPhone({ vis: false });
+    if (t >= S(9).start) { const k = eio((t - TAP + 0.2) / 0.2) * (1 - eio((t - TAP - 0.35) / 0.25)); arm = { sx: bp.x + 34, sy: bp.y - 118, tx: DOG_X - 52, ty: 1056, k }; }
+  } else if (t < S(15).start) {
+    const r = backShots(t, c); bp = r.bp; arm = r.arm; dogPose(dogB, { vis: false }); renderPhone({ vis: false });
+  } else if (t < S(20).start) {
+    const r = pairShots(t, c); bp = r.bp; arm = r.arm; renderPhone({ vis: false });
+  } else if (t < S(24).start) {
+    const r = codeShots(t, c); bp = r.bp; renderPhone({ vis: false });
+  } else {
+    const r = endShots(t, c); bp = r.bp; arm = r.arm;
+  }
+  if (bp) { const f = bitFade(bp, t); bp._vis = f > 0.001; bp._op = (bp._op == null ? 1 : bp._op) * f; applyBit(bp); } else { show(bitEl, false); show(bitSh, false); }
+  if (arm) armAt(arm.sx, arm.sy, arm.tx, arm.ty, arm.k); else show(armSvg, false);
+  // subtitle: only the timeline's own cards, one line, inside the voice window
+  let line = '', sw = 0;
+  for (const s of TL.shots) for (const cd of (s.subs || [])) if (t >= cd.t0 && t < cd.t1) { line = cd.text; sw = Math.min(c01((t - cd.t0) / 0.08), c01((cd.t1 - t) / 0.08)); }
+  const sub = $('sub'); sub.textContent = line; sub.hidden = !line; sub.style.opacity = Math.max(sw, 0.02).toFixed(3);
+  sub.style.transform = 'translateX(-50%)';
+  $('bar').style.width = (t / TOTAL * 1080).toFixed(1) + 'px';
+}
+window.__sfx = () => ({ click: [W(3, '小狗'), PRESS, SWAP1E, PRESS2, SWAP2E, FLY1, CHK], ding: [CHK] });
+window.__state = (t) => { t = clamp(Number(t) || 0, 0, TOTAL); return { shot: shotAt(t).shot, order: [{ name: '豆豆', hungry: hungryA(t).val === '饿' }, { name: '球球', hungry: true }] }; };
+let stopped = false, t0 = null;
+function loop(now) { if (stopped) return; if (t0 === null) t0 = now; const t = (now - t0) / 1000; render(t); if (t < TOTAL) requestAnimationFrame(loop); }
+window.seek = function (t) { stopped = true; render(Number(t) || 0); };
+mountBit(); dogA = mkDog($('dogs'), 'dogA', DOG_DS); dogB = mkDog($('dogs'), 'dogB', DOG_DS);
+buildPhone(); buildHook(); buildBack(); buildTwo(); buildCode(); buildEnd();
+cutsInit();   // the camera table is complete only now
+render(0); requestAnimationFrame(loop);
+
+</script>
+</body>
+</html>

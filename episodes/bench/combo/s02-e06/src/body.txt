@@ -1,0 +1,14 @@
+<div id="stage">
+ <div id="world" class="abs">
+  <div id="bgHost" class="abs"></div>
+  <div id="wallLayer" class="abs"></div>
+  <div id="benchLayer" class="abs"></div>
+  <div id="charLayer" class="abs"></div>
+  <div id="labLayer" class="abs"></div>
+ </div>
+ <div id="hud" class="abs">
+  <div id="black" hidden></div>
+  <div id="sub" hidden></div>
+  <div id="bar"></div>
+ </div>
+</div>

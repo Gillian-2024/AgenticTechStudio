@@ -1,0 +1,31 @@
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;background:#2a2238;overflow:hidden;font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif}
+#stage{position:absolute;left:0;top:0;width:1080px;height:1920px;transform-origin:0 0;overflow:hidden;background:#efe6d8;font-variant-numeric:tabular-nums}
+.abs{position:absolute;left:0;top:0}
+/* 屏幕空间背景：作坊墙面（灰）+ 墙裙 */
+#bg{width:1080px;height:1920px;background:linear-gradient(180deg,#e9e3da 0%,#efe9df 46%,#ece4d8 100%)}
+#bg:after{content:"";position:absolute;left:0;top:0;width:1080px;height:1920px;background:repeating-linear-gradient(90deg,rgba(120,104,88,.07) 0 4px,rgba(120,104,88,0) 4px 136px)}
+#skirt{position:absolute;left:0;width:1080px;background:#d9cdb9;border-top:8px solid #c4b49a;
+ background-image:repeating-linear-gradient(90deg,rgba(120,104,88,.10) 0 4px,rgba(120,104,88,0) 4px 180px)}
+#world{width:0;height:0;transform-origin:0 0}
+#floor{position:absolute;left:-4000px;top:1250px;width:12000px;height:4000px;background:#ecc58f;border-top:10px solid #d9a86c}
+.prop{position:absolute;transform:translateX(-50%)}
+.pshadow{position:absolute;height:18px;margin-left:-60px;border-radius:50%;background:rgba(122,84,46,.2)}
+.shadow{position:absolute;left:0;top:0;width:190px;height:26px;margin:-13px 0 0 -95px;border-radius:50%;background:rgba(122,84,46,.26)}
+/* 字幕与进度条 */
+#sub{position:absolute;left:475px;bottom:480px;width:max-content;max-width:820px;padding:14px 30px;border-radius:22px;background:rgba(47,36,66,.86);color:#fdf3e1;font-size:44px;line-height:1.35;text-align:center;white-space:nowrap}
+#bar{position:absolute;left:0;bottom:0;height:8px;background:#3d7bd9}
+#flash{width:1080px;height:1920px;background:#fffaf0;pointer-events:none}
+/* 讲解层文字元件 */
+.tagline{position:absolute;left:0;top:0;padding:10px 26px;border-radius:18px;background:#3d7bd9;color:#fffaf0;font-size:38px;font-weight:900;white-space:nowrap}
+.code{position:absolute;left:0;top:0;padding:18px 30px;border-radius:22px;background:#fffaf0;border:5px solid #3b2a5e;box-shadow:0 10px 0 rgba(59,42,94,.16);font-family:"SF Mono","Menlo","Consolas",monospace;font-weight:800;font-size:44px;line-height:1.5;color:#7a4fd6;white-space:pre}
+.term{position:absolute;left:0;top:0;width:420px;height:150px;border-radius:18px;background:#2f2940;border:5px solid #3b2a5e;overflow:hidden}
+.term i{position:absolute;left:16px;top:12px;width:14px;height:14px;border-radius:50%;background:#d9483a}
+.term i+i{left:38px;background:#f2b632}
+.term i+i+i{left:60px;background:#3f9a5f}
+.term b{position:absolute;left:24px;top:62px;font-family:"SF Mono","Menlo","Consolas",monospace;font-size:54px;font-weight:800;color:#5fd08a}
+.word{position:absolute;left:0;top:0;padding:8px 22px;border-radius:16px;background:#fffaf0;border:4px solid #3b2a5e;font-size:40px;font-weight:900;color:#3b2a5e;white-space:nowrap}
+.word.keep{border-color:#3f9a5f;color:#3f9a5f;background:#d7f0d9}
+.word.dead{border-color:#b9b3c4;color:#b9b3c4;background:#eceaf0}
+</style>

@@ -1,0 +1,41 @@
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;background:#2a2238;overflow:hidden;font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif}
+#stage{position:absolute;left:0;top:0;width:1080px;height:1920px;transform-origin:0 0;overflow:hidden;background:#f5eedc;font-variant-numeric:tabular-nums}
+.abs{position:absolute;left:0;top:0}
+#bg{width:1080px;height:1920px;overflow:hidden}
+#clouds,#waves,#deco{position:absolute;left:0;top:0;width:1080px;height:1920px;overflow:hidden}
+#sky{position:absolute;left:0;top:0;width:1080px;height:900px;background:#f7efdd}
+#haze{position:absolute;left:0;top:760px;width:1080px;height:180px;background:radial-gradient(ellipse at 50% 100%,rgba(255,250,240,.9) 0%,rgba(255,250,240,0) 72%)}
+#sea{position:absolute;left:0;top:850px;width:1080px;height:1070px;background:#b3d2ca}
+#sea:after{content:"";position:absolute;left:0;top:560px;right:0;bottom:0;background:#a4c6be}
+.cloud{position:absolute;border-radius:50%;background:radial-gradient(ellipse at 50% 50%,rgba(255,250,240,.95) 0%,rgba(255,250,240,.55) 52%,rgba(255,250,240,0) 72%)}
+.wave{position:absolute;height:12px;border-top:5px solid rgba(255,250,240,.55);border-radius:50%;transform:rotate(-1deg)}
+.buoy{position:absolute;width:46px;height:46px}
+.buoy b{position:absolute;left:6px;top:22px;width:34px;height:24px;border-radius:50% 50% 44% 44%;background:#e0702b;border:4px solid #3b2a5e}
+.buoy i{position:absolute;left:20px;top:0;width:6px;height:26px;background:#3b2a5e}
+.buoy u{position:absolute;left:26px;top:2px;width:26px;height:16px;background:#fffaf0;border:3px solid #3b2a5e;border-left:none}
+#world{position:absolute;left:0;top:0;width:0;height:0;transform-origin:0 0}
+.wo{position:absolute;left:0;top:0;width:0;height:0}
+#net{position:absolute;left:0;top:0;width:1080px;height:1920px;pointer-events:none}
+#dip{position:absolute;left:0;top:0;width:1080px;height:1920px;background:#b3d2ca;opacity:0;pointer-events:none;z-index:50}
+#hud{position:absolute;left:0;top:0;width:1080px;height:1920px;pointer-events:none;z-index:60}
+#sub{position:absolute;left:540px;bottom:480px;width:max-content;max-width:720px;padding:12px 30px;border-radius:22px;background:rgba(47,36,66,.88);color:#fdf3e1;font-size:44px;line-height:1.35;text-align:center;white-space:nowrap;transform:translateX(-50%)}
+#bar{position:absolute;left:0;bottom:0;height:7px;background:#f2b632}
+#labRouter{position:absolute;left:540px;top:430px;transform:translateX(-50%);padding:12px 32px;border-radius:22px;background:#fffaf0;border:5px solid #3b2a5e;font-size:56px;font-weight:900;color:#3b2a5e;white-space:nowrap;box-shadow:0 10px 0 rgba(59,42,94,.18)}
+#labRouter i{font-style:normal;font-weight:700;color:#7a6a98;margin-left:16px;font-size:40px}
+#labRouter:after{content:"";position:absolute;left:50%;top:100%;width:6px;height:54px;margin-left:-3px;background:#3b2a5e}
+#cardNet{position:absolute;left:190px;width:700px;top:250px;text-align:center;padding:16px 0 18px;border-radius:28px;background:#3b2a5e;color:#fdf3e1;box-shadow:0 10px 0 rgba(59,42,94,.18)}
+#cardNet h2{font-size:64px;line-height:1.2;letter-spacing:2px}
+#cardNet h2 i{font-style:normal;color:#9ec4ff;font-size:46px;margin-left:8px}
+#cardNet p{font-size:34px;line-height:1.2;color:#ffd77a;font-weight:800;margin-top:4px}
+#cardRecap{position:absolute;left:190px;width:700px;top:250px;text-align:center;padding:18px 0;border-radius:28px;background:#fffaf0;border:6px solid #3b2a5e;color:#3b2a5e;box-shadow:0 10px 0 rgba(59,42,94,.18)}
+#cardRecap h2{font-size:72px;line-height:1.2;letter-spacing:4px}
+#cardRecap p{font-size:32px;color:#7a6a98;font-weight:700;margin-top:4px}
+.signw{position:absolute;left:0;top:0;width:170px;height:150px;transform-origin:85px 150px}
+.signw .plank{position:absolute;left:0;top:0;width:170px;height:72px;border-radius:12px;background:#fffaf0;border:5px solid #3b2a5e;font-size:44px;font-weight:900;color:#3b2a5e;text-align:center;line-height:62px;box-shadow:0 6px 0 rgba(59,42,94,.16)}
+.signw .post{position:absolute;left:79px;top:72px;width:12px;height:78px;background:#d6b896;border:3px solid #3b2a5e}
+.mm{position:absolute;left:0;top:0;width:0;height:0}
+.msh{position:absolute;left:0;border-radius:50%;background:rgba(60,95,90,.18)}
+.dot{position:absolute;left:0;top:0;width:0;height:0;border-radius:50%;background:#9a94a6}
+</style>

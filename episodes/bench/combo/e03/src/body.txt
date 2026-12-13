@@ -1,0 +1,44 @@
+<div id="stage">
+ <div id="bg" class="abs">
+  <div id="sun"></div>
+  <div id="clouds"></div>
+  <div id="hills"></div>
+ </div>
+ <div id="world" class="abs">
+  <div id="floor"></div>
+  <div id="wprops"></div>
+  <div id="wgray" hidden></div>
+  <div id="wfar"></div>
+  <div id="wvillage"></div>
+  <div id="wcross"></div>
+  <div id="wcastle"></div>
+  <div id="wplate"></div>
+  <div id="wbit"></div>
+  <div id="wlab"></div>
+ </div>
+ <div id="phoneScene" class="abs">
+  <div id="table"></div>
+  <div id="phoneDim"></div>
+  <div id="phone">
+   <div id="pshadow"></div>
+   <div id="pFront" class="face"><div id="pScr">
+     <div class="st"><i></i></div>
+     <div class="hd">Wi-Fi</div>
+     <div class="tg"></div>
+     <div class="row on" style="top:210px"><b>家村 Wi-Fi</b><i></i></div>
+     <div class="row" style="top:306px"><b>咖啡馆村</b><i></i></div>
+     <div class="row" style="top:402px"><b>邻居家</b><i></i></div>
+     <div class="row" style="top:498px"><b>学校</b><i></i></div>
+   </div></div>
+   <div id="pBack" class="face"></div>
+   <div id="pRight" class="face"><b></b><b></b></div>
+   <div id="pLeft" class="face"></div>
+   <div id="pBottom" class="face"><b></b><i></i><i></i></div>
+  </div>
+ </div>
+ <div id="hud" class="abs" style="width:1080px;height:1920px">
+  <div id="sub" hidden></div>
+  <div id="bar"></div>
+ </div>
+ <div id="flash" class="abs" hidden></div>
+</div>

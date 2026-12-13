@@ -1,0 +1,44 @@
+[
+  {
+    "shot": 12,
+    "phrase": "换",
+    "after": [
+      {
+        "name": "豆豆",
+        "hungry": false
+      },
+      {
+        "name": "球球",
+        "hungry": true
+      }
+    ]
+  },
+  {
+    "shot": 16,
+    "phrase": "喂",
+    "after": [
+      {
+        "name": "豆豆",
+        "hungry": false
+      },
+      {
+        "name": "球球",
+        "hungry": true
+      }
+    ]
+  },
+  {
+    "shot": 17,
+    "phrase": "还",
+    "after": [
+      {
+        "name": "豆豆",
+        "hungry": false
+      },
+      {
+        "name": "球球",
+        "hungry": true
+      }
+    ]
+  }
+]

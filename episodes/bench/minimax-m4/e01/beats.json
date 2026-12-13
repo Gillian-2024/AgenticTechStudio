@@ -1,0 +1,5 @@
+[
+  {"shot": 6, "phrase": "设备", "after": ["H"]},
+  {"shot": 8, "phrase": "公司", "after": ["H", "C", "S"]},
+  {"shot": 14, "phrase": "多", "after": ["H", "C", "S", "V3", "N1", "N4", "V6", "N2", "N3", "N5", "SITE", "N6", "N7"]}
+]

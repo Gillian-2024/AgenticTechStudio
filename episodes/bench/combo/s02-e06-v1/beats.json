@@ -1,0 +1,5 @@
+[
+  {"shot": 8, "phrase": "四", "after": [1, 2, 3, 4]},
+  {"shot": 12, "phrase": "实际", "after": [1]},
+  {"shot": 17, "phrase": "正好", "after": [1, 2, 3]}
+]

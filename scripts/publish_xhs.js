@@ -96,14 +96,14 @@ function xhs(md, section) {
   // 原创声明 switch (may open a confirm dialog)
   const sw = (label) => g.evaluate((label) => { const w = [...document.querySelectorAll(".custom-switch-card")].find((x) => x.innerText.includes(label)); return !!w?.querySelector("input")?.checked; }, label);
   // 合集: join the season collection, creating it the first time
-  const COL = "比特送信记｜计算机网络";
+  const COL = "比特照卡片｜程序设计";
   if (!(await g.evaluate((n) => (document.querySelector(".collection-plugin-wrapper")?.innerText || "").includes(n), COL))) {
     await click(() => { const e = document.querySelector(".collection-plugin-wrapper"); e.setAttribute("data-q", "1"); return true; });
     if (!(await click((n) => { const e = [...document.querySelectorAll("*")].filter((x) => x.getBoundingClientRect().width > 0 && x.childElementCount == 0 && x.innerText?.trim() == n).pop(); if (!e) return false; e.setAttribute("data-q", "1"); return true; }, COL))) {
       await click(byText, "创建合集");
       const mk = '[...document.querySelectorAll(".d-modal-mask")].find((e) => e.getBoundingClientRect().width > 0 && e.innerText.includes("创建合集"))';
       await (await g.evaluateHandle(new Function(`return ${mk}.querySelector("input")`))).click(); await g.keyboard.type(COL);
-      await (await g.evaluateHandle(new Function(`return ${mk}.querySelector("textarea")`))).click(); await g.keyboard.type("跟小老鼠比特送一封信，从按下回车到网页出现，8 集学完计算机网络");
+      await (await g.evaluateHandle(new Function(`return ${mk}.querySelector("textarea")`))).click(); await g.keyboard.type("小老鼠比特摘下信封系上围裙，在作坊里照着指令卡干活，9 集学完程序设计入门");
       await click(new Function(`const e = [...${mk}.querySelectorAll("button")].find((x) => x.innerText.trim() == "创建并加入"); e.setAttribute("data-q", "1"); return true;`));
     }
     await S(1000);
@@ -148,7 +148,7 @@ function xhs(md, section) {
     topics: [...document.querySelectorAll(".tiptap.ProseMirror .tiptap-topic, .tiptap.ProseMirror [data-topic], .tiptap.ProseMirror a")].map((x) => x.innerText.trim()),
     original: !![...document.querySelectorAll(".custom-switch-card")].find((x) => x.innerText.includes("原创声明"))?.querySelector("input")?.checked,
     type: [...document.querySelectorAll(".d-select")].map((x) => x.innerText.trim()).find((t) => /AI合成|内容类型声明/.test(t)),
-    collection: (document.querySelector(".collection-plugin-wrapper")?.innerText || "").includes("比特送信记"),
+    collection: (document.querySelector(".collection-plugin-wrapper")?.innerText || "").includes("比特照卡片"),
     time: [...document.querySelector(".post-time-switch-container").parentElement.querySelectorAll("input.d-text")].map((x) => x.value).find((v) => /\d{4}-/.test(v)),
   }));
   console.log(JSON.stringify(got));

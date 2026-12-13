@@ -1,0 +1,26 @@
+<div id="stage">
+ <div id="bg" class="abs"></div>
+ <div id="world"></div>
+ <div id="fore" class="abs"></div>
+ <div id="dim" class="abs"></div>
+ <div id="dark" class="abs"></div>
+ <canvas id="net" width="1080" height="1920"></canvas>
+ <div id="question" hidden></div>
+ <div id="bitHL" hidden></div>
+ <div id="hud" class="abs">
+  <div id="labels"></div>
+  <div id="routerLabel" class="tagcard" hidden>路由器 <i>router</i></div>
+  <div id="internetCard" class="titlecard" hidden><h2>互联网 Internet</h2><p>许多小网络连在一起</p></div>
+  <div id="recapCard" class="titlecard" hidden><h2>网络的网络</h2><p>小岛 + 桥 + 门</p></div>
+  <div id="routeCard" hidden>
+   <h3>自己的路标牌</h3>
+   <div class="routeHead">去哪座岛 <b>→</b> 走哪条路</div>
+   <div class="routeRow" data-row="0"><span>学校</span><b>→</b><span>左桥</span></div>
+   <div class="routeRow" data-row="1"><span>公司</span><b>→</b><span>右桥</span></div>
+   <div class="routeRow" data-row="2"><span>远处岛</span><b>→</b><span>前桥</span></div>
+  </div>
+  <div id="sub" hidden></div>
+  <div id="bar"></div>
+  <div id="wipe"></div>
+ </div>
+</div>

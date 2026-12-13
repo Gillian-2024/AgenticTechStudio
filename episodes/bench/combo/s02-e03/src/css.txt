@@ -1,0 +1,83 @@
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+html,body{width:100%;height:100%;background:#2a2238;overflow:hidden;font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif}
+#stage{position:absolute;left:0;top:0;width:1080px;height:1920px;transform-origin:0 0;overflow:hidden;background:#f6ead2;font-variant-numeric:tabular-nums}
+.abs{position:absolute;left:0;top:0}
+#world,#txt{width:0;height:0;transform-origin:0 0}
+#wall{position:absolute;left:-4000px;top:-2000px;width:12000px;height:3250px;background:
+ repeating-linear-gradient(90deg,rgba(160,120,70,.07) 0 4px,rgba(160,120,70,0) 4px 180px),
+ linear-gradient(180deg,#f9efd9 0%,#f6ead2 60%,#f1e2c4 100%)}
+#wains{position:absolute;left:-4000px;top:1090px;width:12000px;height:170px;background:#e6cfa6;border-top:8px solid #d4b987}
+#floor{position:absolute;left:-4000px;top:1250px;width:12000px;height:4000px;background:
+ repeating-linear-gradient(90deg,rgba(120,80,40,.10) 0 6px,rgba(120,80,40,0) 6px 210px),
+ linear-gradient(180deg,#d9a86c 0%,#c9955a 40%,#b98449 100%);border-top:10px solid #c08a52}
+.gline{position:absolute;height:6px;border-radius:3px;background:rgba(140,95,50,.35)}
+/* 背景货架 */
+.shelf{position:absolute;left:0;top:0;height:22px;border-radius:6px;background:#b98a55;box-shadow:0 8px 0 rgba(120,80,40,.18)}
+.shelf i{position:absolute;top:22px;width:16px;height:60px;background:#a87a48}
+.mote{position:absolute;left:0;top:0;width:12px;height:12px;border-radius:50%;background:#fff6dc}
+.prop{position:absolute;left:0;top:0}
+.crate{position:absolute;left:0;top:0;width:150px;height:110px;border-radius:10px;background:#c9955a;border:6px solid #8f6234}
+.crate:before{content:"";position:absolute;left:0;top:44px;width:100%;height:6px;background:#8f6234}
+.sack{position:absolute;left:0;top:0;width:120px;height:130px;border-radius:52px 52px 26px 26px;background:#e2d3b0;border:6px solid #a8916a}
+.sack:after{content:"";position:absolute;left:36px;top:-14px;width:48px;height:24px;border-radius:10px;background:#a8916a}
+.jar{position:absolute;left:0;top:0;width:84px;height:104px;border-radius:16px 16px 26px 26px;background:#dcebf2;border:6px solid #7f9aa8}
+.jar:before{content:"";position:absolute;left:-6px;top:-18px;width:84px;height:20px;border-radius:8px;background:#7f9aa8}
+/* 指令卡 */
+.card{position:absolute;left:0;top:0;width:150px;height:196px;border-radius:16px;background:#fffaf0;border:5px solid #3b2a5e;box-shadow:0 8px 0 rgba(59,42,94,.16)}
+.card:after{content:"";position:absolute;left:14px;top:14px;width:26px;height:8px;border-radius:4px;background:#b9a8e0}
+.deck{position:absolute;left:0;top:0;width:0;height:0}
+.stand{position:absolute;left:-92px;top:-26px;width:184px;height:26px;border-radius:8px 8px 4px 4px;background:#8f6234;border:5px solid #3b2a5e}
+.sign{position:absolute;left:-56px;top:-322px;width:112px;height:84px;border-radius:16px;border:6px solid #3b2a5e;display:flex;align-items:center;justify-content:center;font-size:52px;font-weight:900;color:#fffaf0}
+.sign:after{content:"";position:absolute;left:50%;top:78px;width:12px;height:40px;margin-left:-6px;background:#3b2a5e}
+.ctext{position:absolute;left:0;top:0;width:150px;text-align:center;font-size:30px;font-weight:900;color:#7a4fd6;line-height:1.2;white-space:nowrap}
+/* 青蛙 */
+#frog{position:absolute;left:0;top:0;overflow:visible}
+.podium{position:absolute;left:-96px;top:-56px;width:192px;height:56px;border-radius:10px 10px 4px 4px;background:#a87a48;border:6px solid #3b2a5e}
+/* 比特 */
+#bit{position:absolute;left:0;top:0;overflow:visible}
+.shadow{position:absolute;left:0;top:0;width:190px;height:26px;margin:-13px 0 0 -95px;border-radius:50%;background:rgba(122,84,46,.26)}
+/* 蓝签盒子 */
+.box{position:absolute;left:0;top:0;width:260px;height:200px;border-radius:14px;background:#cfcbd6;border:6px solid #3b2a5e}
+.box:before{content:"";position:absolute;left:-6px;top:-6px;width:260px;height:26px;border-radius:12px 12px 0 0;background:#b7b2c0;border-bottom:6px solid #3b2a5e}
+.tag{position:absolute;left:34px;top:44px;width:180px;height:60px;border-radius:12px;background:#3d7bd9;border:5px solid #3b2a5e;display:flex;align-items:center;justify-content:center;font-size:38px;font-weight:900;color:#fffaf0;font-family:"SF Mono",Menlo,monospace}
+.slice{position:absolute;left:0;top:0;width:96px;height:78px;border-radius:20px 20px 10px 10px;background:#f0c98a;border:5px solid #b98449}
+.slice:after{content:"";position:absolute;left:14px;top:12px;width:56px;height:14px;border-radius:8px;background:#fbe6bd}
+/* 紫色卡特写 */
+#bigcard{position:absolute;left:0;top:0;width:700px;height:380px;border-radius:26px;background:#fffaf0;border:8px solid #3b2a5e;box-shadow:0 14px 0 rgba(59,42,94,.16)}
+.mono{font-family:"SF Mono",Menlo,Consolas,monospace}
+#expr,#sexpr{position:absolute;left:0;top:0;width:700px;text-align:center;font-size:104px;font-weight:900;color:#7a4fd6;white-space:nowrap}
+#ask{position:absolute;left:0;top:0;width:700px;text-align:center;font-size:44px;font-weight:800;color:#3b2a5e;white-space:nowrap}
+.stamp{position:absolute;left:0;top:0;width:132px;height:132px;border-radius:26px;border:7px solid #3b2a5e;display:flex;align-items:center;justify-content:center;font-size:78px;font-weight:900;color:#fffaf0}
+/* 代码卡 */
+#code{position:absolute;left:0;top:0;width:760px;height:440px;border-radius:24px;background:#fffaf0;border:8px solid #3b2a5e;box-shadow:0 14px 0 rgba(59,42,94,.16)}
+.cl{position:absolute;left:44px;white-space:pre;font-size:28px;font-weight:800;color:#7a4fd6;line-height:58px}
+#out{position:absolute;left:0;top:0;width:700px;text-align:center;font-size:46px;font-weight:900;color:#3b2a5e;white-space:nowrap}
+/* 手机 */
+#phone{position:absolute;left:0;top:0;width:440px;height:820px;border-radius:54px;background:#2f2940;border:8px solid #3b2a5e}
+#pscr{position:absolute;left:20px;top:20px;width:384px;height:764px;border-radius:36px;background:#fdf6ea;overflow:hidden}
+#pscr .hd{position:absolute;left:0;top:60px;width:100%;text-align:center;font-size:46px;font-weight:900;color:#3b2a5e}
+#pscr .fld{position:absolute;left:32px;width:320px;height:74px;border-radius:16px;background:#fffaf0;border:5px solid #e4d9c6}
+#pscr .fld b{position:absolute;left:20px;top:14px;font-size:32px;font-weight:800;color:#3b2a5e;letter-spacing:4px}
+#pscr .btn{position:absolute;left:32px;top:400px;width:320px;height:84px;border-radius:22px;background:#3f9a5f;display:flex;align-items:center;justify-content:center;font-size:40px;font-weight:900;color:#fffaf0}
+#pscr .err{position:absolute;left:0;top:530px;width:100%;text-align:center;font-size:48px;font-weight:900;color:#d6453d;white-space:nowrap}
+#finger{position:absolute;left:0;top:0;width:110px;height:150px}
+#finger:before{content:"";position:absolute;left:30px;top:0;width:50px;height:120px;border-radius:26px;background:#f6d2b8;border:6px solid #3b2a5e}
+#finger:after{content:"";position:absolute;left:8px;top:96px;width:94px;height:54px;border-radius:24px;background:#f6d2b8;border:6px solid #3b2a5e}
+#link{position:absolute;left:0;top:0;width:1080px;height:1920px}
+#slices{position:absolute;left:0;top:0;width:0;height:0}
+#divider{position:absolute;left:540px;top:0;width:10px;height:1920px;background:#3b2a5e}
+/* 三明治（做成后摆在绿旗那叠上） */
+.sand{position:absolute;left:0;top:0;width:150px;height:96px}
+.sand:before{content:"";position:absolute;left:0;top:0;width:150px;height:34px;border-radius:18px 18px 6px 6px;background:#f0c98a;border:5px solid #b98449}
+.sand:after{content:"";position:absolute;left:0;top:60px;width:150px;height:34px;border-radius:6px 6px 18px 18px;background:#f0c98a;border:5px solid #b98449}
+.sand i{position:absolute;left:6px;top:34px;width:138px;height:26px;background:#6fbf73;border:4px solid #3b2a5e}
+.sand b{position:absolute;left:12px;top:41px;width:126px;height:12px;background:#e5708f}
+.tick{position:absolute;left:0;top:0;width:46px;height:46px;border-radius:50%;background:#3f9a5f;border:4px solid #3b2a5e;display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:900;color:#fffaf0}
+.pile{position:absolute;left:0;top:0;width:140px;height:38px;border-radius:10px;background:#fffaf0;border:5px solid #3b2a5e}
+/* HUD */
+#sub{position:absolute;left:475px;bottom:480px;width:max-content;max-width:820px;padding:14px 30px;border-radius:22px;background:rgba(47,36,66,.86);color:#fdf3e1;font-size:44px;line-height:1.35;text-align:center;white-space:nowrap}
+#bar{position:absolute;left:0;bottom:0;height:8px;background:#7a4fd6}
+#flash{width:1080px;height:1920px;background:#fffaf0;pointer-events:none}
+</style>

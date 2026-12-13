@@ -1,0 +1,57 @@
+<div id="stage">
+ <div id="world" class="abs">
+  <div id="wall"></div>
+  <div id="wains"></div>
+  <div id="shelfs"></div>
+  <div id="floor"></div>
+  <div id="glines"></div>
+  <div id="props"></div>
+  <div id="motes"></div>
+  <div id="frogwrap"></div>
+  <div id="bitwrap"></div>
+  <!-- 卡片叠在比特之上：比特站在卡叠旁时，尾巴和耳朵不再盖住卡和卡上的字 -->
+  <div id="decks"></div>
+  <div id="sand" class="sand" hidden><i></i><b></b></div>
+  <div id="stack"></div>
+  <div id="ticks"></div>
+  <div id="over">
+   <div id="bigScene" class="abs" hidden>
+    <div id="bigslot" class="abs"><div class="stand" style="left:448px;top:1224px"></div></div>
+    <div id="bigwrap" class="abs">
+     <div id="bigcard"></div>
+     <div id="expr" class="mono"></div>
+     <div id="ask"></div>
+    </div>
+    <div id="stampY" class="stamp" style="background:#3f9a5f">是</div>
+    <div id="stampN" class="stamp" style="background:#9a95a6">否</div>
+   </div>
+   <div id="shelfScene" class="abs" hidden>
+    <div id="sbox" class="box"><div id="stag" class="tag">bread</div><div id="slices"></div></div>
+    <div id="sexpr" class="mono"></div>
+    <div id="sstamp" class="stamp" style="background:#9a95a6"></div>
+   </div>
+   <div id="codeScene" class="abs" hidden>
+    <div id="code"></div>
+    <div id="clines"></div>
+    <div id="out"></div>
+   </div>
+   <div id="phoneScene" class="abs" hidden>
+    <div id="phone"><div id="pscr">
+      <div class="hd">登录</div>
+      <div class="fld" style="top:200px"><b>user01</b></div>
+      <div class="fld" style="top:300px"><b>••••••</b></div>
+      <div class="btn">登录</div>
+      <div class="err">密码错误</div>
+    </div></div>
+    <div id="finger"></div>
+   </div>
+   <div id="splitBar" class="abs" hidden><div id="divider"></div><svg id="link" viewBox="0 0 1080 1920"></svg></div>
+   <div id="hand" class="abs"></div>
+  </div>
+ </div>
+ <div id="hud" class="abs" style="width:1080px;height:1920px">
+  <div id="sub" hidden></div>
+  <div id="bar"></div>
+ </div>
+ <div id="flash" class="abs" hidden></div>
+</div>

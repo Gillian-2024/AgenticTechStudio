@@ -10,7 +10,7 @@
 const fs = require("fs");
 const puppeteer = require("puppeteer-core");
 const S = (ms) => new Promise((r) => setTimeout(r, ms));
-const COL = "计算机网络入门";
+const COL = "程序设计入门";
 const R = "document.querySelector('wujie-app').shadowRoot";
 
 function wx(md, section) {

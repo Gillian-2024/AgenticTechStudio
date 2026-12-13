@@ -1,0 +1,7 @@
+[
+  {"shot": 10, "phrase": "终止", "after": []},
+  {"shot": 11, "phrase": "答案", "after": ["1"]},
+  {"shot": 11, "phrase": "一层", "after": ["2"]},
+  {"shot": 11, "phrase": "交回", "after": ["6"]},
+  {"shot": 14, "phrase": "得", "after": ["120"]}
+]

@@ -1,0 +1,8 @@
+[
+  {"shot": 6, "phrase": "订单", "after": []},
+  {"shot": 7, "phrase": "1", "after": [1]},
+  {"shot": 8, "phrase": "2", "after": [1, 2]},
+  {"shot": 9, "phrase": "3", "after": [1, 2, 3]},
+  {"shot": 10, "phrase": "四", "after": [1, 2, 3, 4]},
+  {"shot": 17, "phrase": "正好", "after": [1, 2, 3]}
+]

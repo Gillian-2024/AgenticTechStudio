@@ -1,0 +1,25 @@
+<div id="stage">
+ <div id="bg" class="abs"><div id="bgw"></div></div>
+ <div id="world" class="abs">
+  <div id="floor"></div>
+  <div id="wdeco"></div>
+  <div id="wprops"></div>
+  <div id="wglow" hidden></div>
+  <div id="wring"></div>
+  <div id="wbench"></div>
+  <div id="wpile"></div>
+  <div id="wcode"></div>
+  <div id="wcards"></div>
+  <div id="wfrog"></div>
+  <div id="wsq"></div>
+  <div id="wbit"></div>
+  <div id="wlab"></div>
+ </div>
+ <div id="hud" class="abs">
+  <div id="glow" hidden></div>
+  <div id="vign" hidden></div>
+  <div id="sub" hidden></div>
+  <div id="bar"></div>
+ </div>
+ <div id="flash" class="abs" hidden></div>
+</div>

@@ -1,0 +1,21 @@
+<div id="stage">
+ <div id="bg" class="abs"><div id="skirt"></div></div>
+ <div id="world" class="abs">
+  <div id="floor"></div>
+  <div id="wprops"></div>
+  <div id="wwall"></div>
+  <div id="wback"></div>
+  <div id="wbench"></div>
+  <div id="wboard"></div>
+  <div id="wboxes"></div>
+  <div id="wcards"></div>
+  <div id="wbit"></div>
+  <div id="wlab"></div>
+  <div id="wtop"></div>
+ </div>
+ <div id="hud" class="abs" style="width:1080px;height:1920px">
+  <div id="sub" hidden></div>
+  <div id="bar"></div>
+ </div>
+ <div id="flash" class="abs" hidden></div>
+</div>

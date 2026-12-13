@@ -1,0 +1,11 @@
+[
+  {"shot": 16, "phrase": "程序", "after": [1]},
+  {"shot": 16, "phrase": "变量", "after": [1, 2]},
+  {"shot": 16, "phrase": "条件", "after": [1, 2, 3]},
+  {"shot": 16, "phrase": "循环", "after": [1, 2, 3, 4]},
+  {"shot": 17, "phrase": "函数", "after": [1, 2, 3, 4, 5]},
+  {"shot": 17, "phrase": "Bug", "after": [1, 2, 3, 4, 5, 6]},
+  {"shot": 17, "phrase": "调试", "after": [1, 2, 3, 4, 5, 6, 7]},
+  {"shot": 18, "phrase": "自己叫自己", "after": [1, 2, 3, 4, 5, 6, 7, 8]},
+  {"shot": 18, "phrase": "带着本事走", "after": [1, 2, 3, 4, 5, 6, 7, 8, 9]}
+]

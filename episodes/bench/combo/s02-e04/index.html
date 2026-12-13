@@ -1,0 +1,1289 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>S02E04 再来一遍 竖屏</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;background:#2a2238;overflow:hidden;font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif}
+#stage{position:absolute;left:0;top:0;width:1080px;height:1920px;transform-origin:0 0;overflow:hidden;background:#f8ecd6;font-variant-numeric:tabular-nums}
+.abs{position:absolute;left:0;top:0}
+#bg{width:1080px;height:1920px;background:linear-gradient(180deg,#f4e3cb 0%,#f8ecd6 46%,#f5e2c6 100%)}
+#bgw{position:absolute;left:0;top:0;width:1080px;height:1250px;background:
+ repeating-linear-gradient(90deg,rgba(160,110,62,.07) 0 4px,rgba(160,110,62,0) 4px 180px)}
+#world{width:0;height:0;transform-origin:0 0}
+#floor{position:absolute;left:-4000px;top:1250px;width:12000px;height:4000px;background:#ecc58f;border-top:10px solid #d9a86c;
+ background-image:repeating-linear-gradient(90deg,rgba(160,110,62,.13) 0 5px,rgba(160,110,62,0) 5px 210px)}
+.shadow{position:absolute;left:0;top:0;width:210px;height:28px;margin:-14px 0 0 -105px;border-radius:50%;background:rgba(122,84,46,.26)}
+.pshadow{position:absolute;height:18px;margin-left:-60px;border-radius:50%;background:rgba(122,84,46,.2)}
+.prop{position:absolute;transform:translateX(-50%)}
+.deco{position:absolute;left:0;top:0}
+.beam{position:absolute;left:0;top:0;width:1080px;height:64px;background:#b9814e;border-top:8px solid #9c6a3c;border-bottom:8px solid #9c6a3c}
+.beam:after{content:"";position:absolute;left:0;top:10px;right:0;height:10px;background:rgba(255,240,210,.18)}
+.lamp{position:absolute;left:0;top:0;width:0;height:0}
+.lamp i{position:absolute;left:-4px;top:0;width:8px;height:110px;background:#9c6a3c}
+.lamp b{position:absolute;left:-56px;top:110px;width:112px;height:60px;border-radius:56px 56px 12px 12px;background:#e0702b;border:5px solid #3b2a5e}
+.lamp u{position:absolute;left:-90px;top:150px;width:180px;height:180px;border-radius:50%;background:radial-gradient(circle,rgba(255,214,140,.55) 0%,rgba(255,214,140,0) 68%)}
+.win{position:absolute;left:0;top:0;width:210px;height:230px;border-radius:18px;border:10px solid #9c6a3c;background:linear-gradient(180deg,#cfe6f5 0%,#e9f3f8 100%)}
+.win:before{content:"";position:absolute;left:92px;top:0;width:8px;height:100%;background:#9c6a3c}
+.win:after{content:"";position:absolute;left:0;top:104px;width:100%;height:8px;background:#9c6a3c}
+.shelf{position:absolute;left:0;top:0;width:220px;height:96px}
+.shelf:before{content:"";position:absolute;left:0;top:78px;width:220px;height:14px;border-radius:6px;background:#b9814e;border:4px solid #3b2a5e}
+.icard{position:absolute;left:0;top:0;width:152px;height:130px;border-radius:20px;background:#fffaf0;border:6px solid #3b2a5e;box-shadow:0 12px 0 rgba(59,42,94,.16);
+ font-size:36px;font-weight:900;color:#7a4fd6;display:flex;align-items:center;justify-content:center;white-space:nowrap}
+.icard.todo{background:#e4e0ea;border-color:#9a94a6;color:#9a94a6}
+.icard.doing{background:#f2b632;border-color:#3b2a5e;color:#3b2a5e}
+.icard.done{background:#fffaf0;border-color:#3b2a5e;color:#7a4fd6}
+.icard.gray{background:#e4e0ea;border-color:#9a94a6;color:#9a94a6}
+.strip{position:absolute;left:0;top:0;width:300px;height:60px;border-radius:12px;background:#fffaf0;border:5px solid #3b2a5e;box-shadow:0 6px 0 rgba(59,42,94,.14);
+ font-size:36px;font-weight:900;color:#7a4fd6;display:flex;align-items:center;justify-content:center;white-space:nowrap}
+.code{position:absolute;left:0;top:0;width:640px;height:112px;border-radius:20px;background:#5b34a8;border:6px solid #3b2a5e;box-shadow:0 12px 0 rgba(59,42,94,.2);
+ color:#fffaf0;font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-weight:800;font-size:38px;line-height:1;display:flex;align-items:center;padding:0 0 0 34px;white-space:pre}
+.code.b{background:#6b3fc0}
+.ring{position:absolute;left:0;top:0;width:0;height:0}
+.bench{position:absolute;left:0;top:0;width:440px;height:210px}
+.bcard{position:absolute;left:0;top:0;width:104px;height:132px;border-radius:16px;background:#fffaf0;border:5px solid #3b2a5e;box-shadow:0 8px 0 rgba(59,42,94,.14);
+ font-size:28px;font-weight:900;color:#7a4fd6;display:flex;align-items:center;justify-content:center;white-space:nowrap}
+.lab{position:absolute;left:0;top:0;padding:6px 20px;border-radius:16px;background:#3b2a5e;color:#fffaf0;font-size:34px;font-weight:900;white-space:nowrap}
+#sub{position:absolute;left:475px;bottom:480px;width:max-content;max-width:820px;padding:14px 30px;border-radius:22px;background:rgba(47,36,66,.86);color:#fdf3e1;font-size:44px;line-height:1.35;text-align:center;white-space:nowrap}
+#bar{position:absolute;left:0;bottom:0;height:8px;background:#e0702b}
+#hud{width:1080px;height:1920px}
+#vign{position:absolute;left:0;top:0;width:1080px;height:1920px;pointer-events:none;background:radial-gradient(ellipse at 50% 50%,rgba(217,72,58,0) 46%,rgba(217,72,58,.5) 100%)}
+#glow{position:absolute;left:0;top:0;width:1080px;height:900px;pointer-events:none;background:radial-gradient(ellipse at 50% 50%,rgba(63,154,95,.42) 0%,rgba(63,154,95,0) 68%)}
+#flash{width:1080px;height:1920px;background:#fffaf0;pointer-events:none}
+</style>
+
+</head>
+<body>
+<div id="stage">
+ <div id="bg" class="abs"><div id="bgw"></div></div>
+ <div id="world" class="abs">
+  <div id="floor"></div>
+  <div id="wdeco"></div>
+  <div id="wprops"></div>
+  <div id="wglow" hidden></div>
+  <div id="wring"></div>
+  <div id="wbench"></div>
+  <div id="wpile"></div>
+  <div id="wcode"></div>
+  <div id="wcards"></div>
+  <div id="wfrog"></div>
+  <div id="wsq"></div>
+  <div id="wbit"></div>
+  <div id="wlab"></div>
+ </div>
+ <div id="hud" class="abs">
+  <div id="glow" hidden></div>
+  <div id="vign" hidden></div>
+  <div id="sub" hidden></div>
+  <div id="bar"></div>
+ </div>
+ <div id="flash" class="abs" hidden></div>
+</div>
+<script>
+// Voice beats: find when a word is spoken in timeline.json, so actions land on it.
+//
+// Usage in an animation page (after embedding TIMELINE = <timeline.json>):
+//   const beats = VoiceBeats(TIMELINE);
+//   beats.at(9, "6")          -> time the first "6" is spoken in shot 9
+//   beats.at(9, "5", 0)       -> nth occurrence (0-based)
+//   beats.all(9, ["6","5","4"]) -> [t6, t5, t4], each searched after the previous
+//   beats.progress(t, a, b)   -> 0..1 between two beat times, clamped
+//
+// Matching is on the concatenated spoken characters, so multi-character phrases
+// ("跳过", "停在") work even though edge-tts reports Chinese one character at a time.
+(function (global) {
+  function VoiceBeats(timeline) {
+    const shots = {};
+    for (const s of timeline.shots) shots[s.shot] = s;
+
+    function find(shotNo, phrase, fromT) {
+      const s = shots[shotNo];
+      if (!s || !s.words || !s.words.length) throw new Error("no words for shot " + shotNo);
+      const ws = s.words.filter((w) => w.t >= (fromT ?? -Infinity));
+      const text = ws.map((w) => w.text).join("");
+      // Map character index in the joined string back to the word that holds it.
+      const owner = [];
+      ws.forEach((w, i) => { for (let k = 0; k < w.text.length; k++) owner.push(i); });
+      const idx = text.indexOf(phrase);
+      if (idx < 0) throw new Error(`"${phrase}" not spoken in shot ${shotNo}`);
+      return ws[owner[idx]].t;
+    }
+
+    return {
+      at(shotNo, phrase, nth = 0) {
+        let t = -Infinity;
+        for (let i = 0; i <= nth; i++) t = find(shotNo, phrase, i === 0 ? undefined : t + 1e-3);
+        return t;
+      },
+      all(shotNo, phrases) {
+        let t;
+        return phrases.map((p) => (t = find(shotNo, p, t === undefined ? undefined : t + 1e-3)));
+      },
+      progress(t, a, b) {
+        return b <= a ? (t >= b ? 1 : 0) : Math.min(1, Math.max(0, (t - a) / (b - a)));
+      },
+    };
+  }
+  global.VoiceBeats = VoiceBeats;
+})(typeof window !== "undefined" ? window : globalThis);
+
+</script>
+<script>
+/* MouseRig — reusable, parameterized mouse character for code-rendered explainer videos.
+ * Extracted from samples/01-insertion-sort/v2. Plain browser JS, no deps, global `MouseRig`.
+ * Everything is a pure function of its inputs: no Date.now, no Math.random, no state between calls.
+ *
+ * Usage:
+ *   host.innerHTML = MouseRig.svg('m1', {body:'#c7bfd6', scale:1});
+ *   const el = document.getElementById('m1');
+ *   MouseRig.pose(el, MouseRig.compose(base, MouseRig.jumpOver(u,{from:0,to:-190}), MouseRig.idleBreath(t,7)));
+ * Coordinates: origin = point between the feet on the floor; y negative = up. Units = px at scale 1.
+ */
+(function (G) {
+  'use strict';
+  const INK = '#3b2a5e';
+  const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+  const c01 = (x) => clamp(x, 0, 1);
+  const lerp = (a, b, k) => a + (b - a) * k;
+  const eio = (x) => { x = c01(x); return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; };
+  const eo = (x) => { x = c01(x); return 1 - Math.pow(1 - x, 3); };
+  const ei = (x) => { x = c01(x); return x * x * x; };
+  const bump = (x) => (x <= 0 || x >= 1 ? 0 : Math.sin(Math.PI * x)); // 0→1→0
+  const seg = (u, a, b) => c01((u - a) / (b - a));
+  // seeded hash → [0,1)
+  function hash(n) { let x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); }
+
+  const SIGN_STYLE = {
+    idle: { fill: '#fffaf0', stroke: INK },
+    active: { fill: '#ffe2cc', stroke: '#ff7a2f' },
+    sorted: { fill: '#d7f0d9', stroke: '#3f9a5f' },
+  };
+
+  const DEFAULT = {
+    x: 0, y: 0, squash: 0, lean: 0, headTilt: 0, headTurn: 0,
+    eyes: 'open', blink: 0, mouth: 'smile', chestPuff: 0,
+    signText: '', signState: 'idle', signTilt: 0, signLagX: 0, signLagY: 0, signRaise: 1, signFlip: 1,
+    tailPhase: 0,
+  };
+  const STRING_KEYS = { eyes: 1, mouth: 1, signText: 1, signState: 1 };
+  // channels combined by multiplication rather than addition
+  const MUL_KEYS = { signRaise: 1, signFlip: 1 };
+
+  /* ---------------- markup ---------------- */
+  function svg(id, opts) {
+    const o = Object.assign({ body: '#c7bfd6', ear: '#f5b3c3', belly: '#fff4e4', feet: '#e9a5b8', tail: '#e69aae',
+      stick: '#9a6a3a', ink: INK, scale: 1, sign: true }, opts || {});
+    const s = o.scale, k = o.ink, c = o.body;
+    return '<svg id="' + id + '" class="mouse-rig" data-rig="mouse" width="' + 320 * s + '" height="' + 480 * s +
+      '" viewBox="-160 -440 320 480" style="overflow:visible;position:absolute;left:0;top:0" data-scale="' + s + '">' +
+      '<g data-part="body">' +
+      '<g data-part="tail"><path d="M-52 -36 C-110 -26 -120 -96 -152 -84" stroke="' + o.tail + '" stroke-width="9" fill="none" stroke-linecap="round"/></g>' +
+      '<ellipse cx="-28" cy="-6" rx="20" ry="9" fill="' + o.feet + '" stroke="' + k + '" stroke-width="4"/>' +
+      '<ellipse cx="28" cy="-6" rx="20" ry="9" fill="' + o.feet + '" stroke="' + k + '" stroke-width="4"/>' +
+      '<g data-part="chest"><ellipse cx="0" cy="-62" rx="66" ry="56" fill="' + c + '" stroke="' + k + '" stroke-width="5"/>' +
+      '<ellipse cx="0" cy="-52" rx="40" ry="32" fill="' + o.belly + '" opacity=".65"/></g>' +
+      (o.sign ? '<g data-part="arm"><rect x="-5" y="-176" width="10" height="176" rx="5" fill="' + o.stick + '"/>' +
+        '<g data-part="sign" transform="translate(0,-222)"><rect data-part="signRect" x="-64" y="-54" width="128" height="108" rx="18" fill="#fffaf0" stroke="' + k + '" stroke-width="6"/>' +
+        '<text data-part="signText" x="0" y="25" text-anchor="middle" font-size="74" font-weight="900" fill="' + k + '" style="font-variant-numeric:tabular-nums;font-family:inherit"></text></g></g>' : '') +
+      '<g data-part="head">' +
+      '<g data-part="ears"><circle cx="-46" cy="-40" r="30" fill="' + c + '" stroke="' + k + '" stroke-width="5"/><circle cx="-46" cy="-40" r="15" fill="' + o.ear + '"/>' +
+      '<circle cx="46" cy="-40" r="30" fill="' + c + '" stroke="' + k + '" stroke-width="5"/><circle cx="46" cy="-40" r="15" fill="' + o.ear + '"/></g>' +
+      '<ellipse cx="0" cy="0" rx="56" ry="47" fill="' + c + '" stroke="' + k + '" stroke-width="5"/>' +
+      '<g data-part="face">' +
+      '<g data-part="eyes">' +
+      '<g data-eye="open"><circle cx="-20" cy="-6" r="8" fill="' + k + '"/><circle cx="20" cy="-6" r="8" fill="' + k + '"/><circle cx="-17" cy="-9" r="2.6" fill="#fffaf0"/><circle cx="23" cy="-9" r="2.6" fill="#fffaf0"/></g>' +
+      '<g data-eye="wide"><circle cx="-20" cy="-7" r="11" fill="#fffaf0" stroke="' + k + '" stroke-width="3"/><circle cx="20" cy="-7" r="11" fill="#fffaf0" stroke="' + k + '" stroke-width="3"/><circle cx="-20" cy="-7" r="5" fill="' + k + '"/><circle cx="20" cy="-7" r="5" fill="' + k + '"/></g>' +
+      '<g data-eye="happy"><path d="M-30 -4 q10 -12 20 0 M10 -4 q10 -12 20 0" stroke="' + k + '" stroke-width="5" fill="none" stroke-linecap="round"/></g>' +
+      '<g data-eye="closed"><path d="M-29 -5 h18 M11 -5 h18" stroke="' + k + '" stroke-width="5" fill="none" stroke-linecap="round"/></g>' +
+      '</g>' +
+      '<circle cx="-34" cy="14" r="9" fill="#f08aa6" opacity=".45"/><circle cx="34" cy="14" r="9" fill="#f08aa6" opacity=".45"/>' +
+      '<circle cx="0" cy="12" r="8" fill="#e5708f"/>' +
+      '<g data-part="mouth">' +
+      '<path data-mouth="smile" d="M-9 24 q9 8 18 0" stroke="' + k + '" stroke-width="3.5" fill="none" stroke-linecap="round"/>' +
+      '<ellipse data-mouth="o" cx="0" cy="27" rx="6" ry="7" fill="' + k + '"/>' +
+      '<path data-mouth="flat" d="M-8 26 h16" stroke="' + k + '" stroke-width="3.5" fill="none" stroke-linecap="round"/>' +
+      '</g>' +
+      '<path d="M-24 14 l-34 -5 M-24 20 l-34 6 M24 14 l34 -5 M24 20 l34 6" stroke="' + k + '" stroke-width="3" stroke-linecap="round"/>' +
+      '</g></g>' +
+      '<circle data-part="hand" cx="0" cy="-78" r="11" fill="' + c + '" stroke="' + k + '" stroke-width="4"/>' +
+      '</g></svg>';
+  }
+
+  /* ---------------- pose application ---------------- */
+  function parts(el) {
+    if (el.__rigParts) return el.__rigParts; // DOM cache only; no animation state
+    const q = (n) => el.querySelector('[data-part="' + n + '"]');
+    const p = { body: q('body'), tail: q('tail'), chest: q('chest'), arm: q('arm'), sign: q('sign'), signRect: q('signRect'),
+      signText: q('signText'), head: q('head'), face: q('face'), eyes: q('eyes'), mouth: q('mouth'), hand: q('hand'),
+      eye: {}, mouthV: {} };
+    el.querySelectorAll('[data-eye]').forEach((g) => (p.eye[g.getAttribute('data-eye')] = g));
+    el.querySelectorAll('[data-mouth]').forEach((g) => (p.mouthV[g.getAttribute('data-mouth')] = g));
+    el.__rigParts = p;
+    return p;
+  }
+  const f = (n, d) => Number(n).toFixed(d == null ? 2 : d);
+
+  function pose(el, pIn) {
+    const p = Object.assign({}, DEFAULT, pIn || {});
+    const P = parts(el), s = Number(el.getAttribute('data-scale')) || 1;
+    // root placement: feet at (x,y) in parent pixels
+    el.style.transform = 'translate(' + f(p.x - 160 * s, 1) + 'px,' + f(-440 * s, 1) + 'px)';
+    // squash: + compress, − stretch; area-preserving-ish (sx = sy^-0.5), pivot at feet
+    const sq = clamp(p.squash, -1, 1), sy = 1 - 0.3 * sq, sx = Math.pow(sy, -0.5);
+    P.body.setAttribute('transform', 'translate(0,' + f(p.y, 1) + ') rotate(' + f(p.lean) + ') scale(' + f(sx, 3) + ',' + f(sy, 3) + ')');
+    // head: turn shifts face, tilt rotates, chest puff lifts it
+    const puff = c01(p.chestPuff), turn = clamp(p.headTurn, -1, 1);
+    P.head.setAttribute('transform', 'translate(' + f(turn * 7, 1) + ',' + f(-128 - puff * 10, 1) + ') rotate(' + f(p.headTilt - puff * 6) + ')');
+    P.face.setAttribute('transform', 'translate(' + f(turn * 7, 1) + ',0)');
+    P.chest.setAttribute('transform', 'translate(0,-62) scale(' + f(1 + 0.16 * puff, 3) + ',' + f(1 + 0.1 * puff, 3) + ') translate(0,62)');
+    // eyes + blink (blink squashes the active eye shape vertically)
+    const eyes = p.eyes in P.eye ? p.eyes : 'open';
+    for (const k in P.eye) P.eye[k].setAttribute('opacity', k === eyes ? 1 : 0);
+    const b = c01(p.blink), ey = eyes === 'closed' || eyes === 'happy' ? 1 : Math.max(0.08, 1 - b);
+    P.eyes.setAttribute('transform', 'translate(0,-6) scale(1,' + f(ey, 3) + ') translate(0,6)');
+    const mouth = p.mouth in P.mouthV ? p.mouth : 'smile';
+    for (const k in P.mouthV) P.mouthV[k].setAttribute('opacity', k === mouth ? 1 : 0);
+    // sign: lag offsets + tilt, raise (0 lowered … 1 up), flip (scaleX for card-flip reveals)
+    if (P.arm) {
+      const r = c01(p.signRaise);
+      P.arm.setAttribute('transform', 'translate(' + f(38 + p.signLagX, 1) + ',' + f(-80 + (1 - r) * 70 + p.signLagY, 1) + ') rotate(' + f(p.signTilt + (1 - r) * 40) + ')');
+      P.sign.setAttribute('transform', 'translate(0,-222) scale(' + f(Math.max(0.02, Math.abs(p.signFlip)), 3) + ',1)');
+      const st = SIGN_STYLE[p.signState] || SIGN_STYLE.idle;
+      P.signRect.setAttribute('fill', st.fill); P.signRect.setAttribute('stroke', st.stroke);
+      if (P.signText.textContent !== String(p.signText)) P.signText.textContent = String(p.signText);
+    }
+    // tail: tailPhase is a rotation in degrees around the tail root
+    P.tail.setAttribute('transform', 'rotate(' + f(clamp(p.tailPhase, -50, 50)) + ' -52 -36)');
+    return p;
+  }
+
+  /* ---------------- composition ---------------- */
+  // pose = base + Σ deltas. Numbers add (signRaise/signFlip multiply); strings: last non-empty wins.
+  function compose(base) {
+    const out = Object.assign({}, DEFAULT, base || {});
+    for (let i = 1; i < arguments.length; i++) {
+      const d = arguments[i]; if (!d) continue;
+      for (const k in d) {
+        if (STRING_KEYS[k]) { if (d[k]) out[k] = d[k]; }
+        else if (MUL_KEYS[k]) out[k] = out[k] * d[k];
+        else out[k] = (out[k] || 0) + d[k];
+      }
+    }
+    return out;
+  }
+
+  /* ---------------- actions: pure fns of local progress u∈[0,1] → pose delta ---------------- */
+  // Phase table (fractions of duration). Recommended duration 0.9–1.1 s; chained repeats may shrink to 0.55 s.
+  const JUMP_PH = { antic: 0.22, land: 0.72, settle: 0.86 };
+  function jumpBody(u, o) {
+    const from = o.from || 0, to = o.to == null ? -190 : o.to, H = o.height == null ? 70 : o.height, dir = Math.sign(to - from) || 1;
+    let x = from, y = 0, sq = 0, lean = 0;
+    if (u <= 0) return { x, y, sq, lean };
+    if (u >= 1) return { x: to, y, sq, lean };
+    if (u < JUMP_PH.antic) { // anticipation: crouch, lean back against travel
+      const a = eo(u / JUMP_PH.antic); sq = 0.8 * a; lean = -6 * a * dir;
+    } else if (u < JUMP_PH.land) { // launch + arc: stretch on takeoff, hang near apex, stretch into contact
+      const q = (u - JUMP_PH.antic) / (JUMP_PH.land - JUMP_PH.antic);
+      x = lerp(from, to, eio(q)); y = -H * Math.sin(Math.PI * q);
+      sq = -(0.67 * Math.max(0, 1 - q * 2.5) + 0.33 * Math.max(0, (q - 0.7) / 0.3));
+      lean = lerp(-10, 8, q) * dir;
+    } else if (u < JUMP_PH.settle) { // land squash, recovering
+      const a = (u - JUMP_PH.land) / (JUMP_PH.settle - JUMP_PH.land); x = to; sq = 0.87 * (1 - eo(a)); lean = 8 * (1 - a) * dir;
+    } else { // overshoot (small stretch) → settle
+      const a = (u - JUMP_PH.settle) / (1 - JUMP_PH.settle); x = to; sq = -0.17 * bump(a);
+    }
+    return { x, y, sq, lean };
+  }
+  // Secondary channels are derived from the body itself sampled slightly earlier (lag), so they start later and settle later.
+  function jumpOver(u, opts) {
+    const o = opts || {}, B = jumpBody(u, o), Bs = jumpBody(u - 0.09, o), Bt = jumpBody(u - 0.2, o);
+    const tuck = 60 * bump(seg(u, 0.15, 0.8)); // sign pulled down to clear neighbours mid-air
+    return {
+      x: B.x, y: B.y, squash: B.sq, lean: B.lean,
+      headTurn: u > 0 && u < 0.8 ? Math.sign((o.to == null ? -190 : o.to) - (o.from || 0)) : 0,
+      eyes: B.y < -20 ? 'wide' : '', mouth: B.y < -20 ? 'o' : '',
+      signTilt: clamp((Bs.x - B.x) * 0.16 + (B.y - Bs.y) * 0.05, -28, 28),
+      signLagY: clamp((B.y - Bs.y) * 0.5, -10, 40) + tuck,
+      tailPhase: clamp((Bt.x - B.x) * 0.22 + (B.y - Bt.y) * 0.15, -45, 45),
+    };
+  }
+  // Neighbour being jumped over: ducks and slides the other way (use with the same u and swapped from/to).
+  function duck(u, opts) {
+    const o = opts || {}, from = o.from || 0, to = o.to == null ? 190 : o.to;
+    const q = seg(u, JUMP_PH.antic, JUMP_PH.land), w = bump(q);
+    return { x: u < JUMP_PH.antic ? from : lerp(from, to, eio(q)), squash: 0.5 * w + 0.13 * eo(u / JUMP_PH.antic) * (u < JUMP_PH.antic ? 1 : 0),
+      lean: 9 * w * Math.sign(to - from), signLagX: 40 * w, signTilt: 30 * w, headTurn: -Math.sign(to - from) * (u < 0.85 ? 1 : 0) };
+  }
+  // Flinch (0.4–0.6 s): fast recoil back + wide eyes, slower recovery.
+  function flinch(u, opts) {
+    const dir = (opts && opts.dir) || 1, hit = u < 0.18 ? eo(u / 0.18) : 1 - eio((u - 0.18) / 0.82);
+    return { x: -14 * hit * dir, squash: 0.35 * hit, lean: -12 * hit * dir, headTilt: -8 * hit * dir,
+      eyes: hit > 0.3 ? 'wide' : '', mouth: hit > 0.3 ? 'o' : '', signLagX: -10 * hit * dir, signTilt: -10 * hit * dir,
+      tailPhase: 20 * Math.sin(Math.PI * 3 * u) * (1 - u) };
+  }
+  // Head shake "no" (0.9–1.2 s): sin oscillation under an envelope.
+  function shakeHead(u, times) {
+    const n = times || 3, env = bump(u);
+    return { headTilt: Math.sin(u * Math.PI * 2 * n) * 14 * env, headTurn: Math.sin(u * Math.PI * 2 * n) * 0.4 * env,
+      eyes: env > 0.2 ? 'closed' : '', mouth: env > 0.2 ? 'flat' : '', signTilt: -Math.sin((u - 0.08) * Math.PI * 2 * n) * 4 * env };
+  }
+  // Chest puff / proud (hold 1.5–3 s): eased in, held, eased out.
+  function puffChest(u) {
+    const w = eio(u / 0.2) * (1 - eio((u - 0.8) / 0.2));
+    return { chestPuff: w, lean: -3 * w, eyes: w > 0.5 ? 'happy' : '', squash: -0.1 * w };
+  }
+  // Cheer (0.55 s per hop; pass u over N hops via u = k/N): crouch → hop → land.
+  function cheer(u, hops) {
+    const n = hops || 1, k = c01(u) * n, fr = k - Math.floor(k);
+    if (u <= 0 || u >= 1) return {};
+    let sq = -0.27;
+    if (fr < 0.12) sq = 0.6 * (1 - fr / 0.12); else if (fr > 0.9) sq = 0.67 * ((fr - 0.9) / 0.1);
+    return { y: -75 * Math.sin(Math.PI * fr), squash: sq, eyes: 'happy', mouth: 'o', signLagY: -12 * Math.sin(Math.PI * (fr - 0.1)),
+      tailPhase: 18 * Math.sin(Math.PI * 2 * fr) };
+  }
+  // Look at a side (dir −1 left / +1 right) for the window u∈[0,1]; ease in/out over ~0.22 of the window.
+  function lookAt(u, dir) {
+    const w = eio(u / 0.2) * (1 - eio((u - 0.8) / 0.2));
+    return { headTurn: w * (dir || 1), headTilt: 3 * w * (dir || 1) };
+  }
+  // Idle breathing: always on, tiny, seeded so neighbours never sync.
+  function idleBreath(t, seed) {
+    const s = seed || 0, ph = hash(s) * 6.283, sp = 2.1 + hash(s + 1) * 0.5;
+    return { squash: -0.05 * Math.sin(t * sp + ph), headTurn: 0.12 * Math.sin(t * 0.9 + s * 1.7), signTilt: 2 * Math.sin(t * 1.7 + ph),
+      tailPhase: 6 * Math.sin(t * 2.1 + ph * 2) };
+  }
+  // Blink: deterministic schedule (period 2.8–4.2 s per seed), 0.12 s close/open.
+  function blinkAt(t, seed) {
+    const s = seed || 0, per = 2.8 + hash(s + 3) * 1.4, off = hash(s + 5) * per, ph = ((t + off) % per + per) % per;
+    return { blink: ph < 0.12 ? bump(ph / 0.12) : 0 };
+  }
+  // Local progress of an action window: returns u, or null outside [t0, t0+d] (pass to compose → skipped).
+  function local(t, t0, d) { return t < t0 || t > t0 + d ? null : (t - t0) / d; }
+  function shadow(p) { const h = 1 - Math.min(0.5, -p.y / 300); return { x: p.x, scaleX: h * Math.pow(1 - 0.3 * clamp(p.squash, -1, 1), -0.5), scaleY: h, opacity: 0.4 + 0.6 * h }; }
+
+  G.MouseRig = { svg, pose, compose, DEFAULT, jumpOver, duck, flinch, shakeHead, puffChest, cheer, lookAt, idleBreath, blinkAt,
+    local, shadow, hash, ease: { eio, eo, ei, bump, lerp, clamp, c01 }, JUMP_PHASES: JUMP_PH };
+})(typeof window !== 'undefined' ? window : this);
+
+</script>
+<script>
+const TIMELINE={"total":50.391,"voice":"zh-CN-XiaoyiNeural","hook_shots":5,"breath_after":[11,15,17],"rates":{"hook":"+12%","body":"+10%"},"shots":[{"shot":1,"segment":"hook","start":0.0,"end":4.0,"vo_start":0.25,"vo_end":3.821,"line":"让电脑重复一百万次，用 Python 两行就写完。","visual":"交代：作坊全景。比特面前一摞指令卡从地板堆到房梁，卡边露着「拿面包」「抹酱」「盖起来」，同一段三张卡一遍遍往上摞；镜头贴着卡堆缓推向上","breath_after":false,"clip_start":0.155,"words":[{"t":0.25,"d":0.212,"text":"让"},{"t":0.473,"d":0.301,"text":"电脑"},{"t":0.786,"d":0.391,"text":"重复"},{"t":1.188,"d":0.435,"text":"一百万"},{"t":1.623,"d":0.268,"text":"次"},{"t":2.092,"d":0.257,"text":"用"},{"t":2.348,"d":0.435,"text":"Python"},{"t":2.795,"d":0.167,"text":"两"},{"t":2.962,"d":0.268,"text":"行"},{"t":3.241,"d":0.156,"text":"就"},{"t":3.397,"d":0.424,"text":"写完"}],"subs":[{"t0":0.25,"t1":2.348,"text":"让电脑重复一百万次 用"},{"t0":2.348,"t1":3.821,"text":"Python 两行就写完"}]},{"shot":2,"segment":"hook","start":4.0,"end":5.751,"vo_start":4.1,"vo_end":5.651,"line":"这一摞，得做到天黑。","visual":"抛问：推到顶，卡堆还在往上冒；比特仰头踮脚，脖子发酸，耳朵耷下来","breath_after":false,"clip_start":4.005,"words":[{"t":4.1,"d":0.201,"text":"这"},{"t":4.301,"d":0.123,"text":"一"},{"t":4.424,"d":0.223,"text":"摞"},{"t":4.837,"d":0.123,"text":"得"},{"t":4.971,"d":0.223,"text":"做到"},{"t":5.205,"d":0.446,"text":"天黑"}],"subs":[{"t0":4.1,"t1":5.651,"text":"这一摞 得做到天黑"}]},{"shot":3,"segment":"hook","start":5.751,"end":7.849,"vo_start":5.851,"vo_end":7.749,"line":"两行代码，管一百万次。","visual":"揭晓：整摞卡「哗」地吸成两张紫色代码卡悬在半空——第一行 `for i in range(1000000):`，第二行缩进 `print(i)`；旁边计数松鼠的计数器啪地翻到 1,000,000","breath_after":false,"clip_start":5.757,"words":[{"t":5.851,"d":0.402,"text":"两行"},{"t":6.264,"d":0.357,"text":"代码"},{"t":6.845,"d":0.212,"text":"管"},{"t":7.068,"d":0.435,"text":"一百万"},{"t":7.503,"d":0.246,"text":"次"}],"subs":[{"t0":5.851,"t1":7.749,"text":"两行代码 管一百万次"}]},{"shot":4,"segment":"hook","silent":true,"start":7.849,"end":8.849,"vo_start":7.849,"vo_end":7.849,"line":"","visual":"反应：比特愣住，来回看两张卡和计数器，眨了两下眼","words":[],"subs":[]},{"shot":5,"segment":"hook","start":8.849,"end":10.517,"vo_start":8.949,"vo_end":10.467,"line":"谁帮它数这一百万次？","visual":"收口：比特伸出爪子点计数器，转头看向松鼠的座位；0.1 秒气口","breath_after":false,"clip_start":8.854,"words":[{"t":8.949,"d":0.301,"text":"谁"},{"t":9.25,"d":0.156,"text":"帮"},{"t":9.406,"d":0.112,"text":"它"},{"t":9.529,"d":0.156,"text":"数"},{"t":9.685,"d":0.1,"text":"这"},{"t":9.797,"d":0.413,"text":"一百万"},{"t":10.21,"d":0.257,"text":"次"}],"subs":[{"t0":8.949,"t1":10.467,"text":"谁帮它数这一百万次？"}]},{"shot":6,"segment":"body","start":10.517,"end":13.478,"vo_start":10.567,"vo_end":13.328,"line":"这叫循环：同一段卡，翻回去再做。","visual":"正片：松鼠抱着计数器坐到循环入口；三张卡沿环形路线摆好（拿面包 / 抹酱 / 盖起来），末端一条箭头弯回第一张；比特站在第一张前","breath_after":false,"clip_start":10.471,"words":[{"t":10.567,"d":0.182,"text":"这"},{"t":10.748,"d":0.125,"text":"叫"},{"t":10.885,"d":0.523,"text":"循环"},{"t":11.578,"d":0.17,"text":"同"},{"t":11.76,"d":0.261,"text":"一段"},{"t":12.021,"d":0.25,"text":"卡"},{"t":12.464,"d":0.216,"text":"翻"},{"t":12.68,"d":0.261,"text":"回去"},{"t":12.953,"d":0.148,"text":"再"},{"t":13.101,"d":0.227,"text":"做"}],"subs":[{"t0":10.567,"t1":13.328,"text":"这叫循环 同一段卡 翻回去再做"}]},{"shot":7,"segment":"body","start":13.478,"end":15.878,"vo_start":13.628,"vo_end":15.719,"line":"比特做完一轮，松鼠按一下。","visual":"比特依次翻开三张卡、走完一圈；松鼠「嗒」地按下计数器，指针跳到 1，卡上的字逐张亮黄","breath_after":false,"clip_start":13.532,"words":[{"t":13.628,"d":0.42,"text":"比特"},{"t":14.06,"d":0.125,"text":"做"},{"t":14.185,"d":0.125,"text":"完"},{"t":14.321,"d":0.114,"text":"一"},{"t":14.435,"d":0.261,"text":"轮"},{"t":14.889,"d":0.318,"text":"松鼠"},{"t":15.219,"d":0.159,"text":"按"},{"t":15.389,"d":0.33,"text":"一下"}],"subs":[{"t0":13.628,"t1":15.719,"text":"比特做完一轮 松鼠按一下"}]},{"shot":8,"segment":"body","start":15.878,"end":19.223,"vo_start":16.028,"vo_end":19.073,"line":"没到数，松鼠抬手，把比特送回开头。","visual":"计数器旁立着一张小目标牌「10」，指针停在 1；松鼠抬手朝环路开头一指，比特小跑回去，路过时抬头看了一眼计数器","breath_after":false,"clip_start":15.932,"words":[{"t":16.028,"d":0.182,"text":"没"},{"t":16.21,"d":0.136,"text":"到"},{"t":16.357,"d":0.284,"text":"数"},{"t":16.812,"d":0.307,"text":"松鼠"},{"t":17.13,"d":0.466,"text":"抬手"},{"t":17.789,"d":0.136,"text":"把"},{"t":17.937,"d":0.375,"text":"比特"},{"t":18.323,"d":0.284,"text":"送回"},{"t":18.619,"d":0.455,"text":"开头"}],"subs":[{"t0":16.028,"t1":19.074,"text":"没到数 松鼠抬手 把比特送回开头"}]},{"shot":9,"segment":"body","silent":true,"start":19.223,"end":20.423,"vo_start":19.223,"vo_end":19.223,"line":"","visual":"画面节拍：第二轮走得更快；计数器跳到 2、3；环路上的箭头亮起","words":[],"subs":[]},{"shot":10,"segment":"body","start":20.423,"end":24.246,"vo_start":20.573,"vo_end":24.096,"line":"一轮，两轮，三轮，计数器一路往上跳。","visual":"快剪：比特一圈圈跑，计数器数字滚动 2→9；箭头越来越亮，镜头慢慢拉高","breath_after":false,"clip_start":20.478,"words":[{"t":20.573,"d":0.148,"text":"一"},{"t":20.721,"d":0.273,"text":"轮"},{"t":21.176,"d":0.227,"text":"两"},{"t":21.403,"d":0.261,"text":"轮"},{"t":21.88,"d":0.5,"text":"三轮"},{"t":22.596,"d":0.614,"text":"计数器"},{"t":23.221,"d":0.295,"text":"一路"},{"t":23.528,"d":0.33,"text":"往上"},{"t":23.857,"d":0.239,"text":"跳"}],"subs":[{"t0":20.573,"t1":24.096,"text":"一轮 两轮 三轮 计数器一路往上跳"}]},{"shot":11,"segment":"body","start":24.246,"end":26.751,"vo_start":24.396,"vo_end":26.351,"line":"到数了，松鼠一按：停。","visual":"计数器「咔」地停在目标数；松鼠重重按一下；环路箭头变灰；比特迈出环路，走向后面的卡","breath_after":true,"clip_start":24.301,"words":[{"t":24.396,"d":0.148,"text":"到"},{"t":24.544,"d":0.205,"text":"数"},{"t":24.748,"d":0.193,"text":"了"},{"t":25.112,"d":0.659,"text":"松鼠一按"},{"t":26.044,"d":0.307,"text":"停"}],"subs":[{"t0":24.396,"t1":26.351,"text":"到数了 松鼠一按 停"}]},{"shot":12,"segment":"body","silent":true,"start":26.751,"end":27.951,"vo_start":26.751,"vo_end":26.751,"line":"","visual":"画面节拍：比特回头，三张循环卡变灰收拢，计数器归零；镜头拉远","words":[],"subs":[]},{"shot":13,"segment":"body","start":27.951,"end":31.444,"vo_start":28.101,"vo_end":31.294,"line":"所以循环，就是把重复的卡，折成两行。","visual":"三张卡连同环路缩成和钩子同款的两张紫色代码卡；松鼠在旁边点头","breath_after":false,"clip_start":28.005,"words":[{"t":28.101,"d":0.33,"text":"所以"},{"t":28.442,"d":0.511,"text":"循环"},{"t":29.146,"d":0.148,"text":"就"},{"t":29.294,"d":0.102,"text":"是"},{"t":29.396,"d":0.125,"text":"把"},{"t":29.532,"d":0.364,"text":"重复"},{"t":29.896,"d":0.08,"text":"的"},{"t":29.987,"d":0.273,"text":"卡"},{"t":30.43,"d":0.318,"text":"折成"},{"t":30.76,"d":0.534,"text":"两行"}],"subs":[{"t0":28.101,"t1":29.146,"text":"所以循环"},{"t0":29.146,"t1":31.294,"text":"就是把重复的卡 折成两行"}]},{"shot":14,"segment":"body","start":31.444,"end":35.482,"vo_start":31.594,"vo_end":35.332,"line":"有的循环不数次数：只要条件还成立，就一直做。","visual":"松鼠把计数器搁到一边；青蛙判官举绿旗「是」，比特在环路上一圈圈走，绿旗一直举着","breath_after":false,"clip_start":31.498,"words":[{"t":31.594,"d":0.284,"text":"有的"},{"t":31.889,"d":0.386,"text":"循环"},{"t":32.287,"d":0.261,"text":"不数"},{"t":32.56,"d":0.455,"text":"次数"},{"t":33.298,"d":0.25,"text":"只要"},{"t":33.56,"d":0.364,"text":"条件"},{"t":33.935,"d":0.159,"text":"还"},{"t":34.105,"d":0.398,"text":"成立"},{"t":34.673,"d":0.114,"text":"就"},{"t":34.798,"d":0.295,"text":"一直"},{"t":35.094,"d":0.239,"text":"做"}],"subs":[{"t0":31.594,"t1":33.298,"text":"有的循环不数次数"},{"t0":33.298,"t1":35.333,"text":"只要条件还成立 就一直做"}]},{"shot":15,"segment":"body","start":35.482,"end":37.482,"vo_start":35.632,"vo_end":37.019,"line":"旗子一落，就停。","visual":"青蛙换成灰旗「否」；比特正好走完一圈，停在入口；环路箭头灭，三张卡变灰","breath_after":true,"clip_start":35.537,"words":[{"t":35.632,"d":0.307,"text":"旗子"},{"t":35.951,"d":0.148,"text":"一"},{"t":36.098,"d":0.216,"text":"落"},{"t":36.53,"d":0.17,"text":"就"},{"t":36.701,"d":0.318,"text":"停"}],"subs":[{"t0":35.632,"t1":37.019,"text":"旗子一落 就停"}]},{"shot":16,"segment":"body","start":37.482,"end":40.682,"vo_start":37.882,"vo_end":40.257,"line":"松鼠忘了按，比特就停不下来。","visual":"计数器卡在同一个数、闪着红；比特越跑越快、满头汗，画面边缘泛红","breath_after":false,"clip_start":37.787,"words":[{"t":37.882,"d":0.455,"text":"松鼠"},{"t":38.348,"d":0.159,"text":"忘"},{"t":38.507,"d":0.091,"text":"了"},{"t":38.61,"d":0.205,"text":"按"},{"t":39.03,"d":0.409,"text":"比特"},{"t":39.451,"d":0.125,"text":"就"},{"t":39.587,"d":0.182,"text":"停"},{"t":39.769,"d":0.08,"text":"不"},{"t":39.848,"d":0.409,"text":"下来"}],"subs":[{"t0":37.882,"t1":40.257,"text":"松鼠忘了按 比特就停不下来"}]},{"shot":17,"segment":"body","start":40.682,"end":44.494,"vo_start":40.832,"vo_end":44.094,"line":"循环，就是让电脑一遍又一遍，做同一段。","visual":"收拢：环路、计数器、两张代码卡并排亮起绿光；比特站中间叉腰","breath_after":true,"clip_start":40.737,"words":[{"t":40.832,"d":0.636,"text":"循环"},{"t":41.73,"d":0.148,"text":"就"},{"t":41.878,"d":0.091,"text":"是"},{"t":41.98,"d":0.136,"text":"让"},{"t":42.128,"d":0.273,"text":"电脑"},{"t":42.412,"d":0.33,"text":"一遍"},{"t":42.753,"d":0.17,"text":"又"},{"t":42.935,"d":0.114,"text":"一"},{"t":43.048,"d":0.193,"text":"遍"},{"t":43.401,"d":0.159,"text":"做"},{"t":43.56,"d":0.205,"text":"同"},{"t":43.776,"d":0.318,"text":"一段"}],"subs":[{"t0":40.832,"t1":43.401,"text":"循环 就是让电脑一遍又一遍"},{"t0":43.401,"t1":44.094,"text":"做同一段"}]},{"shot":18,"segment":"body","start":44.494,"end":47.191,"vo_start":44.894,"vo_end":47.041,"line":"可这十几张卡，别处也要用。","visual":"比特抱起那三张循环卡，望向作坊另一头：另一张工作台上摆着一模一样的步骤","breath_after":false,"clip_start":44.798,"words":[{"t":44.894,"d":0.182,"text":"可"},{"t":45.076,"d":0.114,"text":"这"},{"t":45.201,"d":0.284,"text":"十几"},{"t":45.496,"d":0.205,"text":"张"},{"t":45.701,"d":0.25,"text":"卡"},{"t":46.189,"d":0.341,"text":"别处"},{"t":46.541,"d":0.125,"text":"也"},{"t":46.666,"d":0.17,"text":"要"},{"t":46.837,"d":0.205,"text":"用"}],"subs":[{"t0":44.894,"t1":47.042,"text":"可这十几张卡 别处也要用"}]},{"shot":19,"segment":"body","start":47.191,"end":50.391,"vo_start":47.341,"vo_end":48.512,"line":"每次都抄一遍吗？","visual":"收尾：比特低头看看怀里的卡，再抬头看镜头，歪头；尾音上扬","breath_after":false,"clip_start":47.246,"words":[{"t":47.341,"d":0.386,"text":"每次"},{"t":47.739,"d":0.114,"text":"都"},{"t":47.853,"d":0.193,"text":"抄"},{"t":48.057,"d":0.102,"text":"一"},{"t":48.16,"d":0.182,"text":"遍"},{"t":48.341,"d":0.17,"text":"吗"}],"subs":[{"t0":47.341,"t1":48.512,"text":"每次都抄一遍吗？"}]}]};
+</script>
+<script>
+(function(){
+/* 01-core — 时间线取词、缓动、颜色、镜头换算、通用 DOM 小工具。所有时间都从 TIMELINE 推导。 */
+const TOTAL = TIMELINE.total, S = (n) => TIMELINE.shots[n - 1];
+const BT = VoiceBeats(TIMELINE);
+const W = (shot, ph, n) => BT.at(shot, ph, n || 0);          // 念到某个词的绝对时刻
+const R = MouseRig;
+const $ = (id) => document.getElementById(id);
+const clamp = (x, a, b) => Math.max(a, Math.min(b, x)), c01 = (x) => clamp(x, 0, 1);
+const lerp = (a, b, k) => a + (b - a) * k;
+const eio = (x) => { x = c01(x); return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; };
+const eo = (x) => { x = c01(x); return 1 - Math.pow(1 - x, 3); };
+const ei = (x) => { x = c01(x); return x * x * x; };
+const eback = (x) => { x = c01(x); const c = 1.7; return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); };
+const bump = (x) => (x <= 0 || x >= 1 ? 0 : Math.sin(Math.PI * x));
+const seg = (u, a, b) => c01((u - a) / (b - a));
+const win = (t, a, b, r) => eio((t - a) / r) * (1 - eio((t - b + r) / r));   // 带淡入淡出的时间窗
+const f1 = (n) => Number(n).toFixed(1), f2 = (n) => Number(n).toFixed(2), f3 = (n) => Number(n).toFixed(3);
+
+/* 颜色：全系列五色 + 本季专用紫（指令卡上的字、画面里的代码） */
+const C = {
+  ink: '#3b2a5e', paper: '#fffaf0', cream: '#fff4e4', sand: '#ecc58f', sandDark: '#d9a86c', warm: '#d6b896',
+  green: '#3f9a5f', greenSoft: '#d7f0d9', red: '#d9483a', redSoft: '#f8d4cf', yellow: '#f2b632', yellowSoft: '#fff1c7',
+  blue: '#3d7bd9', gray: '#9a94a6', graySoft: '#e4e0ea', grayLine: '#b9b3c4',
+  purple: '#7a4fd6', purpleDeep: '#5b34a8', purpleMid: '#6b3fc0', orange: '#e0702b',
+  fur: '#c7bfd6', sq: '#c97b45', sqBelly: '#f6dcc0', frog: '#7fb069', frogBelly: '#d9ecbf',
+};
+const GROUND = 1250;                         // 地面线（世界坐标）
+const HOOK_X = 0, LOOP_X = 1200, BENCH_X = 2400;   // 三个场景在世界里的横向偏移
+
+/* 舞台按窗口等比缩放（渲染时窗口正好 1080×1920） */
+const stage = $('stage');
+function fit() { const s = Math.min(innerWidth / 1080, innerHeight / 1920); stage.style.transform = 'scale(' + s + ')'; stage.style.left = (innerWidth - 1080 * s) / 2 + 'px'; stage.style.top = (innerHeight - 1920 * s) / 2 + 'px'; }
+addEventListener('resize', fit); fit();
+
+/* 镜头：屏幕 = (540,960) + s·(世界 − c) */
+const camApply = (c) => { $('world').style.transform = 'translate(540px,960px) scale(' + c.s.toFixed(4) + ') translate(' + (-c.cx).toFixed(2) + 'px,' + (-c.cy).toFixed(2) + 'px)'; };
+const sx = (x, c) => 540 + c.s * (x - c.cx), sy = (y, c) => 960 + c.s * (y - c.cy);
+const viewX = (c) => [c.cx - 540 / c.s, c.cx + 540 / c.s];
+const viewY = (c) => [c.cy - 960 / c.s, c.cy + 960 / c.s];
+/* 元件整体在画面里才显示（避免半个元件出框） */
+function showIn(el, x, hw, c) { const v = viewX(c); const on = x - hw >= v[0] - 1 && x + hw <= v[1] + 1; el.style.visibility = on ? '' : 'hidden'; return on; }
+function showInY(el, y, hh, c) { const v = viewY(c); const on = y - hh >= v[0] - 1 && y + hh <= v[1] + 1; if (!on) el.style.visibility = 'hidden'; return on; }
+
+/* 文字安全框：带文字的元件，屏幕投影落在 x 60–890 / y 200–1460 之外就隐藏 */
+const SAFE = { x0: 60, x1: 890, y0: 200, y1: 1460 };
+const TEXT_ELS = [];
+function regText(el) { TEXT_ELS.push(el); return el; }
+/* 带文字的元件（卡、代码卡）：外框可以出安全框，只有里面的文字要守安全框 */
+function regTextBox(el) { el.__txt = regText(el.querySelector('span')); return el; }
+const hideBox = (el) => { el.style.visibility = 'hidden'; if (el.__txt) el.__txt.__hidden = true; };
+const showBox = (el) => { el.style.visibility = ''; if (el.__txt) el.__txt.__hidden = false; };
+function safeTextPass() {
+  for (const el of TEXT_ELS) {
+    if (el.__hidden) { el.style.visibility = 'hidden'; continue; }
+    const r = el.getBoundingClientRect();
+    if (r.width < 1) { el.style.visibility = 'hidden'; continue; }
+    const ok = r.left >= SAFE.x0 - 2 && r.right <= SAFE.x1 + 2 && r.top >= SAFE.y0 - 2 && r.bottom <= SAFE.y1 + 2;
+    el.style.visibility = ok ? '' : 'hidden';
+  }
+}
+
+const mk = (host, html) => { const w = document.createElement('div'); w.innerHTML = html.trim(); const el = w.firstChild; $(host).appendChild(el); return el; };
+const setT = (el, s) => { if (el.textContent !== s) el.textContent = s; };
+const attr = (el, k, v) => { if (el && el.getAttribute(k) !== String(v)) el.setAttribute(k, String(v)); };
+const show = (el, on) => { if (el) attr(el, 'opacity', on ? 1 : 0); };
+/* 把 svg 外框收紧到实际绘制范围（原点位置不变），镜头推近时不会整块外框出框 */
+function shrink(el, box, s) {
+  el.setAttribute('viewBox', box.join(' ')); el.setAttribute('width', box[2] * s); el.setAttribute('height', box[3] * s);
+  el.style.left = (box[0] * s) + 'px'; el.style.top = (box[1] * s) + 'px';
+  el.style.transformOrigin = (-box[0] * s) + 'px ' + (-box[1] * s) + 'px';
+}
+/* 元件原点落在世界坐标 (x,y) */
+function put(el, x, y, extra) { el.style.transform = 'translate(' + f1(x) + 'px,' + f1(y) + 'px)' + (extra || ''); }
+const disp = (el, on) => { el.style.display = on ? '' : 'none'; };
+
+/* 02-beats — 全片动作时刻表。全部由 timeline.json 的逐字时间戳推导（无旁白的镜 4/9/12 用镜头起点 + 偏移）。 */
+const T = {
+  /* 钩子：镜 1–5 */
+  pile0: S(1).start + 0.12,            // 卡堆开始往上摞
+  pile1: W(1, '写完'),                  // 摞到房梁
+  pileMore: [W(2, '这一摞') + 0.1, W(2, '得') + 0.05, W(2, '做到')],   // 镜 2：还在往上冒
+  tipToe: W(2, '这一摞'),               // 比特仰头踮脚
+  earsDroop: W(2, '天黑'),              // 耳朵耷下来
+  suck: W(3, '两行'),                   // 整摞卡「哗」地吸向中间
+  codeIn: W(3, '两行') + 0.3,           // 两张紫色代码卡弹出
+  count1M: W(3, '一百万'),              // 计数器翻到 1,000,000
+  /* 镜 4（无旁白）：比特愣住，来回看两张卡和计数器 */
+  stun: S(4).start + 0.05, lookCard: S(4).start + 0.12, lookCounter: S(4).start + 0.52,
+  blink1: S(4).start + 0.46, blink2: S(4).start + 0.7,
+  /* 镜 5：点计数器，转头看松鼠 */
+  walk0: S(5).start + 0.05, walk1: W(5, '数') - 0.12,
+  tap: W(5, '数'), lookSq: W(5, '一百万'),
+  /* 正片：镜 6–13 */
+  sqSit: S(6).start + 0.15,             // 松鼠抱着计数器坐定
+  cardIn: [W(6, '循环') - 0.1, W(6, '循环') + 0.08, W(6, '循环') + 0.26],   // 三张卡摆好
+  sameSeg: W(6, '同一段'),              // 三张卡同时亮一下
+  ringDraw0: W(6, '一段') - 0.1, ringDraw1: W(6, '卡') + 0.25,              // 环形路线画出
+  arrowBack: W(6, '翻回去'),            // 末端箭头弯回第一张
+  lap1: [W(7, '比特'), W(7, '做完') + 0.1, W(7, '一轮') + 0.28],            // 比特走到三张卡（各翻一张）
+  press1: W(7, '按'),                   // 松鼠按一下
+  wave: [W(7, '一下') + 0.05, W(7, '一下') + 0.17, W(7, '一下') + 0.29],     // 卡上的字逐张亮黄
+  target: W(8, '没'),                   // 目标牌「10」立起来
+  point: W(8, '抬手'),                  // 松鼠抬手一指
+  back0: W(8, '把') - 0.05, back1: W(8, '开头') + 0.25,                      // 比特小跑回开头
+  glance: W(8, '送回'),                 // 路过时抬头看计数器
+  round2: [S(9).start + 0.04, S(9).start + 0.22, S(9).start + 0.40],         // 镜 9：第二轮更快
+  press2: S(9).start + 0.42,
+  round3: [S(9).start + 0.64, S(9).start + 0.80, S(9).start + 0.96],
+  press3: S(9).start + 0.98,
+  arrowOn: S(9).start + 0.1,            // 环路箭头亮起
+  countUp: [W(10, '一轮'), W(10, '两轮'), W(10, '三轮'), W(10, '计数器'), W(10, '一路'), W(10, '跳')],  // 4→9
+  hit10: W(11, '到'),                   // 计数器停在目标数
+  pressStop: W(11, '松鼠一按'),         // 松鼠重重按一下
+  stop: W(11, '停'),                    // 箭头变灰，比特迈出环路
+  lookBack: S(12).start + 0.1,          // 镜 12：比特回头
+  gather: S(12).start + 0.25,           // 三张卡变灰收拢
+  zero: S(12).start + 0.45,             // 计数器归零
+  fold0: W(13, '把'), fold1: W(13, '折成'), fold2: W(13, '两行') + 0.2,      // 镜 13：折成两行
+  nod: W(13, '两行') + 0.3,
+  /* 镜 14–16：不数次数的循环 / 停不下来 */
+  aside: W(14, '有的'),                 // 松鼠把计数器搁到一边
+  unfold: W(14, '有的') + 0.25,         // 三张卡和环路回来
+  frogIn: W(14, '不数'),                // 青蛙判官举绿旗
+  whileRun0: W(14, '只要') - 0.1,       // 比特一圈圈走
+  flagDrop: W(15, '落'),                // 旗子一落
+  stopWalk: W(15, '停'),                // 比特停在入口
+  gray15: W(15, '停') + 0.1,
+  stuck0: S(16).start + 0.1,            // 镜 16：计数器卡住
+  runFast0: W(16, '比特') - 0.1,        // 比特越跑越快
+  red: W(16, '停') - 0.15,              // 画面边缘泛红
+  /* 镜 17–19：收拢 / 别处也要用 */
+  recap: S(17).start + 0.15,
+  recapOn: W(17, '循环') + 0.15,
+  pick: W(18, '这'),                    // 抱起三张循环卡
+  go0: W(18, '卡') - 0.15, go1: S(18).end - 0.15,                             // 走向作坊另一头
+  lookDown: W(19, '每次'), lookUp: W(19, '吗'),
+};
+/* 镜头表：[起始时刻, 时长, 缩放, cx, cy, 是否硬切] */
+const CAM = [
+  [S(1).start + 0.2, S(1).end - 0.3, 1.0, HOOK_X + 540, 900],  // 镜 1：贴着卡堆缓推向上（960 之后镜头停在 900）
+  [S(3).start + 0.1, 0.7, 1.06, HOOK_X + 540, 930],           // 镜 3：略推近看两张代码卡
+  [S(4).start, 0.5, 1.0, HOOK_X + 540, 960],
+  [S(5).start + 0.1, 1.2, 1.05, HOOK_X + 540, 1000],
+  [S(6).start, 0, 1.0, LOOP_X + 540, 960, 1],                 // 镜 6：硬切到循环入口
+  [S(7).start + 0.1, 0.9, 1.06, LOOP_X + 515, 1010],
+  [S(8).start + 0.05, 0.7, 1.0, LOOP_X + 540, 960],
+  [S(10).start, 2.4, 1.0, LOOP_X + 540, 912],                 // 镜 10：镜头慢慢拉高
+  [S(11).start, 0.5, 1.03, LOOP_X + 530, 960],
+  [S(12).start + 0.05, 0.9, 0.93, LOOP_X + 540, 940],         // 镜 12：镜头拉远
+  [S(13).start + 0.05, 0.8, 1.0, LOOP_X + 540, 960],
+  [S(14).start + 0.05, 0.7, 1.0, LOOP_X + 540, 960],
+  [S(16).start + 0.05, 1.0, 1.05, LOOP_X + 525, 990],
+  [S(17).start + 0.05, 0.8, 1.0, LOOP_X + 540, 960],
+  [T.go0, T.go1 - T.go0, 1.0, BENCH_X + 400, 960],            // 镜 18：跟着比特走向另一头
+  [S(19).start + 0.1, 1.0, 1.03, BENCH_X + 420, 985],
+];
+const CUTS = [S(6).start];
+function camAt(t) {
+  let s = 1, cx = HOOK_X + 540, cy = 1010;                    // 镜 1 从略低处起，贴着卡堆往上推
+  for (const k of CAM) { if (t < k[0]) break; const e = k[1] < 0.01 ? 1 : eio((t - k[0]) / k[1]); s = lerp(s, k[2], e); cx = lerp(cx, k[3], e); cy = lerp(cy, k[4], e); }
+  return { s, cx, cy };
+}
+
+/* 03-stage — 世界布局常量、作坊背景（房梁 / 吊灯 / 窗 / 货架）、字幕下方的地面道具。 */
+const L = {
+  hook: { bit: HOOK_X + 300, pile: HOOK_X + 560, sq: HOOK_X + 740 },
+  /* 循环场景：松鼠和计数器要完整留在画面里（左侧留 60px 以上），环路整体右移，给松鼠让出位置 */
+  loop: { sq: LOOP_X + 180, cx: LOOP_X + 620, cy: 1205, rx: 160, ry: 70, frog: LOOP_X + 945, rack: LOOP_X + 960 },
+  codeX: LOOP_X + 540,                      // 两张代码卡的中心（要落在文字安全框 x≤890 以内）
+  bench: { x: BENCH_X + 580, cards: [BENCH_X + 480, BENCH_X + 580, BENCH_X + 680] },
+  bitEnd: BENCH_X + 240,
+};
+/* 环形路线上的点：φ 以度计，0°=右，90°=前（靠近镜头），180°=左，270°=后 */
+const ringPt = (phi) => { const a = (phi * Math.PI) / 180; return { x: L.loop.cx + L.loop.rx * Math.cos(a), y: L.loop.cy + L.loop.ry * Math.sin(a) }; };
+const ST1 = 180, ST2 = 270, ST3 = 360, FRONT = 450;   // 第一张 / 第二张 / 第三张卡 / 回到开头的箭头
+
+/* ---------- 作坊背景：每个场景一套（房梁、吊灯、窗、货架），镜头外的直接隐藏 ---------- */
+const DECO = [];
+[HOOK_X, LOOP_X, BENCH_X].forEach((ox, k) => {
+  const beam = mk('wdeco', '<div class="beam"></div>'); beam.style.left = ox + 'px'; beam.style.top = '300px';
+  DECO.push({ el: beam, x: ox + 540, hw: 540, y: 332, hh: 34, beam: true });
+  [150, 1010].forEach((lx, i) => {
+    const lamp = mk('wdeco', '<div class="lamp"><i></i><b></b><u></u></div>');
+    DECO.push({ el: lamp, x: ox + lx, hw: 96, y: 529, hh: 168, lamp: i + k * 2 });
+  });
+  const win = mk('wdeco', '<div class="win"></div>'); win.style.left = (ox + 40) + 'px'; win.style.top = '600px';
+  DECO.push({ el: win, x: ox + 145, hw: 115, y: 715, hh: 125 });
+  const shelf = mk('wdeco', '<div class="shelf"><svg width="220" height="96" viewBox="0 0 220 96" style="position:absolute;left:0;top:0">' +
+    '<rect x="16" y="26" width="44" height="52" rx="10" fill="#d6b896" stroke="#3b2a5e" stroke-width="4"/><rect x="22" y="18" width="32" height="12" rx="5" fill="#9a94a6" stroke="#3b2a5e" stroke-width="4"/>' +
+    '<rect x="76" y="34" width="40" height="44" rx="8" fill="#f5b3c3" stroke="#3b2a5e" stroke-width="4"/><rect x="82" y="26" width="28" height="12" rx="5" fill="#9a94a6" stroke="#3b2a5e" stroke-width="4"/>' +
+    '<path d="M134 78 Q132 44 152 40 Q172 44 170 78 Z" fill="#ecc58f" stroke="#3b2a5e" stroke-width="4"/><path d="M142 42 q10 -12 20 0" stroke="#3b2a5e" stroke-width="4" fill="none"/>' +
+    '<rect x="184" y="46" width="26" height="32" rx="6" fill="#c7bfd6" stroke="#3b2a5e" stroke-width="4"/></svg></div>');
+  shelf.style.left = (ox + 830) + 'px'; shelf.style.top = '380px';
+  DECO.push({ el: shelf, x: ox + 940, hw: 115, y: 428, hh: 52 });
+});
+
+/* ---------- 字幕下方的地面道具：两排，沿世界横向铺开 ---------- */
+const PROP_SVG = {
+  sack: '<svg width="130" height="118" viewBox="0 0 130 118"><path d="M22 112 Q10 60 30 34 L100 34 Q120 60 108 112 Z" fill="#f6dcc0" stroke="#3b2a5e" stroke-width="5" stroke-linejoin="round"/><path d="M30 34 Q65 22 100 34" stroke="#3b2a5e" stroke-width="5" fill="none"/><path d="M44 34 Q52 14 65 18 Q78 14 86 34" fill="#f6dcc0" stroke="#3b2a5e" stroke-width="5" stroke-linejoin="round"/><rect x="44" y="62" width="42" height="26" rx="6" fill="#fffaf0" stroke="#3b2a5e" stroke-width="4"/></svg>',
+  basket: '<svg width="150" height="112" viewBox="0 0 150 112"><path d="M24 52 Q34 26 56 30 Q70 12 92 30 Q120 28 126 52 Z" fill="#e9b872" stroke="#3b2a5e" stroke-width="5" stroke-linejoin="round"/><path d="M16 52 H134 L122 104 H28 Z" fill="#c98a5a" stroke="#3b2a5e" stroke-width="5" stroke-linejoin="round"/><path d="M22 68 H128 M26 86 H124 M56 52 L52 104 M94 52 L98 104" stroke="#3b2a5e" stroke-width="4" opacity=".5"/></svg>',
+  jar: '<svg width="104" height="120" viewBox="0 0 104 120"><rect x="14" y="36" width="76" height="76" rx="18" fill="#f5b3c3" stroke="#3b2a5e" stroke-width="5"/><rect x="22" y="18" width="60" height="20" rx="8" fill="#d6b896" stroke="#3b2a5e" stroke-width="5"/><rect x="28" y="58" width="48" height="30" rx="8" fill="#fffaf0" stroke="#3b2a5e" stroke-width="4"/></svg>',
+  plates: '<svg width="150" height="96" viewBox="0 0 150 96"><ellipse cx="75" cy="78" rx="66" ry="14" fill="#fffaf0" stroke="#3b2a5e" stroke-width="5"/><ellipse cx="75" cy="60" rx="66" ry="14" fill="#fffaf0" stroke="#3b2a5e" stroke-width="5"/><ellipse cx="75" cy="42" rx="66" ry="14" fill="#fffaf0" stroke="#3b2a5e" stroke-width="5"/><ellipse cx="75" cy="42" rx="38" ry="7" fill="#e4e0ea" stroke="#3b2a5e" stroke-width="4"/></svg>',
+  crate: '<svg width="140" height="112" viewBox="0 0 140 112"><rect x="12" y="18" width="116" height="88" rx="8" fill="#d6b896" stroke="#3b2a5e" stroke-width="5"/><path d="M12 46 H128 M12 76 H128 M46 18 V106 M94 18 V106" stroke="#3b2a5e" stroke-width="4" opacity=".55"/></svg>',
+  pin: '<svg width="170" height="72" viewBox="0 0 170 72"><rect x="34" y="22" width="102" height="28" rx="14" fill="#e9b872" stroke="#3b2a5e" stroke-width="5"/><rect x="8" y="28" width="26" height="16" rx="8" fill="#c98a5a" stroke="#3b2a5e" stroke-width="5"/><rect x="136" y="28" width="26" height="16" rx="8" fill="#c98a5a" stroke="#3b2a5e" stroke-width="5"/></svg>',
+};
+const PROP_ROWS = [[1570, 'sack', 'basket', 'jar', 'plates', 'crate', 'pin'], [1745, 'crate', 'pin', 'plates', 'sack', 'basket', 'jar']];
+const PROPS = [];
+[HOOK_X, LOOP_X, BENCH_X].forEach((ox) => PROP_ROWS.forEach(([y, ...kinds], r) => kinds.forEach((k, i) => PROPS.push({ x: ox + 120 + i * 285 + (r ? 130 : 0), y, k }))));
+PROPS.forEach((p, i) => {
+  const d = document.createElement('div'); d.className = 'prop'; d.innerHTML = PROP_SVG[p.k];
+  d.style.left = p.x + 'px'; d.style.top = p.y + 'px'; $('wprops').appendChild(d);
+  const sh = document.createElement('div'); sh.className = 'pshadow'; sh.style.left = p.x + 'px'; sh.style.top = (p.y + 96) + 'px'; sh.style.width = '124px';
+  $('wprops').insertBefore(sh, d); p.el = d; p.sh = sh; p.i = i;
+});
+
+function renderStage(t, c) {
+  const vx = viewX(c), vy = viewY(c);
+  DECO.forEach((d) => {
+    if (d.beam) {                                    // 房梁：按镜头可见范围裁切，推近时也铺满
+      const x0 = Math.max(d.x - d.hw, vx[0] + 2), x1 = Math.min(d.x + d.hw, vx[1] - 2);
+      const on = x1 - x0 > 8 && d.y - d.hh >= vy[0] - 1 && d.y + d.hh <= vy[1] + 1;
+      d.el.style.visibility = on ? '' : 'hidden';
+      if (on) { d.el.style.left = f1(x0) + 'px'; d.el.style.width = f1(x1 - x0) + 'px'; }
+      return;
+    }
+    const on = d.x - d.hw >= vx[0] - 1 && d.x + d.hw <= vx[1] + 1 && d.y - d.hh >= vy[0] - 1 && d.y + d.hh <= vy[1] + 1;
+    d.el.style.visibility = on ? '' : 'hidden';
+    if (on && d.lamp != null) {                      // 吊灯：慢慢呼吸的暖光
+      const k = 0.5 + 0.5 * Math.sin(t * 1.3 + d.lamp * 2.1);
+      d.el.style.transform = 'translate(' + f1(d.x) + 'px,364px) rotate(' + f2(1.6 * Math.sin(t * 0.9 + d.lamp)) + 'deg)';
+      d.el.lastChild.style.opacity = f3(0.55 + 0.35 * k);
+    }
+  });
+  PROPS.forEach((p) => {
+    const on = p.x - 80 >= vx[0] - 1 && p.x + 80 <= vx[1] + 1 && p.y - 10 >= vy[0] - 1 && p.y + 112 <= vy[1] + 1;
+    p.el.style.visibility = on ? '' : 'hidden'; p.sh.style.visibility = on ? '' : 'hidden';
+  });
+}
+
+/* 04-bit — 主角比特：样片 01 的小老鼠 + 本季的围裙；环形路线上的走位表（每一轮 = 翻开三张卡 → 回到开头）。 */
+const BIT_S = 1.6, BIT_SEED = 11;
+const bitShadow = document.createElement('div'); bitShadow.className = 'shadow'; $('wbit').appendChild(bitShadow);
+const bitEl = mk('wbit', R.svg('bit', { body: C.fur, sign: false, scale: BIT_S }));
+shrink(bitEl, [-158, -204, 240, 210], BIT_S);
+/* 尾巴收短一截：比特站在环路入口时，尾巴不会压到旁边的松鼠 */
+bitEl.querySelector('[data-part="tail"] path').setAttribute('d', 'M-52 -36 C-88 -28 -98 -92 -122 -84');
+bitEl.querySelector('[data-part="chest"]').insertAdjacentHTML('beforeend',
+  '<g data-part="apron"><path d="M-42 -92 L42 -92 L48 -24 Q0 -10 -48 -24 Z" fill="#fffaf0" stroke="#3b2a5e" stroke-width="4" stroke-linejoin="round"/>' +
+  '<path d="M-42 -92 L-28 -116 M42 -92 L28 -116" stroke="#3b2a5e" stroke-width="4" stroke-linecap="round"/>' +
+  '<rect x="-16" y="-62" width="32" height="22" rx="6" fill="#fff4e4" stroke="#3b2a5e" stroke-width="3"/></g>');
+/* 叉腰用的两只手（只在镜 17 出现） */
+bitEl.querySelector('[data-part="body"]').insertAdjacentHTML('beforeend',
+  '<g data-part="hips" opacity="0">' +
+  '<path d="M-50 -98 Q-88 -84 -62 -54" stroke="#3b2a5e" stroke-width="20" fill="none" stroke-linecap="round"/>' +
+  '<path d="M50 -98 Q88 -84 62 -54" stroke="#3b2a5e" stroke-width="20" fill="none" stroke-linecap="round"/>' +
+  '<path d="M-50 -98 Q-88 -84 -62 -54" stroke="' + C.fur + '" stroke-width="12" fill="none" stroke-linecap="round"/>' +
+  '<path d="M50 -98 Q88 -84 62 -54" stroke="' + C.fur + '" stroke-width="12" fill="none" stroke-linecap="round"/></g>');
+const bitEars = bitEl.querySelector('[data-part="ears"]'), bitHand = bitEl.querySelector('[data-part="hand"]'), bitHips = bitEl.querySelector('[data-part="hips"]');
+
+/* ---------- 走位表 ---------- */
+const SEGS = [], LAPS = [];      // SEGS: [t0,t1,φ0,φ1]；LAPS: {t0,a:[三张卡各自被翻开的时刻],tEnd}
+const addLap = (t0, a0, a1, a2, tEnd) => {
+  SEGS.push([t0, a1, 180, 270], [a1, a2, 270, 360]);
+  if (tEnd != null) SEGS.push([a2, tEnd, 360, 540]);
+  LAPS.push({ t0, a: [a0, a1, a2], tEnd: tEnd == null ? a2 : tEnd });
+};
+addLap(T.lap1[0] + 0.07, T.lap1[0], T.lap1[1], T.lap1[2], null);          // 镜 7：第一轮（走完停在第三张卡）
+SEGS.push([T.back0, T.back1, 360, 540]);                                    // 镜 8：被送回开头
+addLap(T.round2[0], T.round2[0], T.round2[1], T.round2[2], T.round2[2] + 0.24);   // 镜 9：第二轮更快
+addLap(T.round3[0], T.round3[0], T.round3[1], T.round3[2], T.round3[2] + 0.24);   // 镜 9：第三轮
+T.countUp.forEach((tc) => addLap(tc - 0.36, tc - 0.36, tc - 0.18, tc, tc + 0.24));   // 镜 10：4→9
+addLap(T.hit10 - 0.33, T.hit10 - 0.33, T.hit10 - 0.16, T.hit10, null);     // 镜 11：到数
+for (let k = 0; k < 3; k++) { const b = T.whileRun0 + k * 1.15; addLap(b, b, b + 0.375, b + 0.75, b + 1.15); }   // 镜 14–15：条件成立就一直做
+for (let t = T.stuck0 + 0.05, d = 0.95; t + d <= S(16).end - 0.08; d = Math.max(0.34, d * 0.78)) { addLap(t, t, t + d * 0.33, t + d * 0.66, t + d); t += d; }   // 镜 16：越跑越快
+SEGS.sort((a, b) => a[0] - b[0]);
+
+function ringPhi(t) {
+  let phi = 180;
+  for (const s of SEGS) { if (t >= s[1]) phi = s[3]; else if (t >= s[0]) { phi = lerp(s[2], s[3], eio((t - s[0]) / (s[1] - s[0]))); break; } else break; }
+  return phi;
+}
+function ringMoving(t) { for (const s of SEGS) if (t >= s[0] && t < s[1]) return true; return false; }
+/* 当前这一轮：比特站在第几张卡前（0 = 还没开始 / 1..3） */
+function lapIndex(t) { let n = -1; for (let i = 0; i < LAPS.length; i++) if (t >= LAPS[i].t0 - 0.02) n = i; return n; }
+
+/* 比特在 t 时刻的世界坐标与跳跃 */
+function bitPath(t) {
+  const H = L.hook, R0 = L.loop, p = { x: H.bit, y: 1262, hop: 0, run: 0, dir: 1 };
+  const walk = (a, b, n, h) => { const k = (t - a) / (b - a); if (k > 0 && k < 1) { p.hop = -h * Math.abs(Math.sin(k * Math.PI * n)); p.run = 1; } };
+  if (t < S(6).start) {                                       // 钩子：站在卡堆前，镜 5 走到计数器旁
+    if (t >= T.walk0) { const k = eio((t - T.walk0) / (T.walk1 - T.walk0)); p.x = lerp(H.bit, H.bit + 220, k); walk(T.walk0, T.walk1, 3, 30); }
+    return p;
+  }
+  if (t < T.go0) {                                            // 循环场景
+    if (t >= T.stop && t < S(13).start) {                     // 镜 11–12：迈出环路，走向后面的卡
+      const k = eio((t - T.stop) / 0.62), q = ringPt(360);
+      p.x = lerp(q.x, R0.rack - 42, k); p.y = lerp(q.y, 1262, k); walk(T.stop, T.stop + 0.62, 2, 26); return p;
+    }
+    if (t >= S(13).start && t < S(14).start) { p.x = R0.rack - 42; p.y = 1262; return p; }   // 镜 13：站在原处看代码卡
+    if (t >= S(14).start && t < T.whileRun0) {                // 镜 14：走回第一张卡前
+      const k = eio((t - S(14).start - 0.15) / 1.0), q = ringPt(180);
+      p.x = lerp(R0.rack - 42, q.x, k); p.y = lerp(1262, q.y, k); walk(S(14).start + 0.15, S(14).start + 1.15, 4, 28); return p;
+    }
+    if (t >= S(17).start) {                                   // 镜 17：站到环路中间叉腰
+      const k = eio((t - S(17).start - 0.05) / 0.6), q = ringPt(180);
+      p.x = lerp(q.x, R0.cx, k); p.y = lerp(q.y, 1262, k); walk(S(17).start + 0.05, S(17).start + 0.65, 2, 26); return p;
+    }
+    const phi = ringPhi(t), q = ringPt(phi);
+    p.x = q.x; p.y = q.y;
+    if (ringMoving(t)) { const s = SEGS.find((g) => t >= g[0] && t < g[1]); const k = (t - s[0]) / (s[1] - s[0]); p.hop = -24 * Math.abs(Math.sin(k * Math.PI * 3)); p.run = 1; }
+    return p;
+  }
+  /* 镜 18–19：走向作坊另一头 */
+  const k = eio((t - T.go0) / (T.go1 - T.go0));
+  p.x = lerp(R0.cx, L.bitEnd, k); p.y = 1262;
+  walk(T.go0, T.go1, 7, 30);
+  return p;
+}
+/* 朝向：往左走时整只翻过来（尾巴朝后，不拖着尾巴倒着走）。走位是纯函数，用前后两个时刻的位置差判断。
+   钩子段和循环场景之间是硬切，跨切点不判断。 */
+function bitDir(t) {
+  if ((t >= S(6).start) !== (t - 0.06 >= S(6).start)) return 1;
+  return bitPath(t).x - bitPath(t - 0.06).x < -0.5 ? -1 : 1;
+}
+
+/* 05-bit-act — 比特的表演：仰头、踮脚、耳朵耷拉、愣住、点计数器、翻卡时的小跳、叉腰、冒汗。全部是 t 的纯函数。 */
+const SWEAT = [0, 1, 2].map((i) => { const d = document.createElement('div'); d.className = 'sweat'; d.style.cssText = 'position:absolute;left:0;top:0;width:18px;height:26px;border-radius:9px 9px 12px 12px;background:#fffaf0;border:4px solid #3b2a5e'; $('wbit').appendChild(d); return d; });
+
+function bitPose(t) {
+  const d = bitDir(t);                                    // 朝向：-1 = 整只翻过来往左走
+  const path = bitPath(t), p = R.compose({ x: path.x }, R.idleBreath(t, BIT_SEED), R.blinkAt(t, BIT_SEED));
+  /* 整只翻面后，屏幕上的「看哪边 / 抬头低头」会反过来，所以这两个量按朝向换算 */
+  const add = (o) => { for (const k in o) { const v = o[k]; if (typeof v === 'string') { if (v) p[k] = v; } else p[k] = (p[k] || 0) + (k === 'headTurn' || k === 'headTilt' ? v * d : v); } };
+  p.y = path.hop;
+  if (path.run) { p.lean = (p.lean || 0) + 6; p.squash = (p.squash || 0) - 0.08; p.headTurn = (p.headTurn || 0) + 0.5; }   // 跑动时脸朝前，跟着身体走
+  /* 钩子镜 1–2：仰头看卡堆，镜 2 踮脚、耳朵耷拉 */
+  if (t < S(3).start) {
+    const up = eio((t - T.pile0) / 0.5);
+    add({ headTilt: -13 * up, headTurn: 0.6 * up });
+    const tp = win(t, T.tipToe, S(3).start + 0.2, 0.2);
+    if (tp > 0) add({ y: -26 * tp, squash: -0.16 * tp, headTilt: -9 * tp, eyes: 'wide' });
+    if (t >= T.earsDroop) add({ headTilt: 5 * eio((t - T.earsDroop) / 0.3), mouth: 'flat' });
+  }
+  /* 镜 3–5：看两张代码卡 → 愣住 → 点计数器 → 看向松鼠 */
+  if (t >= T.suck && t < S(6).start) {
+    const st = t < T.lookCounter ? 1 : 0;
+    add({ headTilt: st ? -15 : -6, headTurn: st ? 0.45 : 1, eyes: 'wide', mouth: 'o' });
+    if (t >= T.lookSq) add({ headTilt: -14 * eio((t - T.lookSq) / 0.25), headTurn: 0.9 });
+    [T.blink1, T.blink2].forEach((b) => { const u = R.local(t, b, 0.13); if (u != null) p.blink = Math.max(p.blink || 0, bump(u)); });
+  }
+  /* 镜 6：站在第一张卡前，看卡、看环路 */
+  if (t >= S(6).start && t < S(7).start) {
+    const look = t < T.arrowBack ? 1 : 0;
+    add({ headTilt: look ? -15 : -4, headTurn: look ? 0.3 : -0.7 });
+  }
+  /* 翻卡：走到哪张卡前就抬头看它一下 */
+  for (const lap of LAPS) lap.a.forEach((a, i) => {
+    const u = R.local(t, a - 0.06, 0.4);
+    if (u != null) { const w = bump(u); add({ headTilt: -16 * w, squash: -0.12 * w, y: -12 * w, eyes: w > 0.4 ? 'wide' : '' }); }
+  });
+  /* 镜 8：松鼠一指，回头；小跑回去时抬头看计数器 */
+  if (t >= T.point - 0.1 && t < T.back0) add({ headTurn: -0.9, headTilt: -4 });
+  if (t >= T.glance - 0.1 && t < T.glance + 0.45) add({ headTurn: -0.9, headTilt: -16, eyes: 'wide' });
+  /* 镜 11：到数时看计数器；镜 12：回头看循环 */
+  if (t >= T.hit10 - 0.1 && t < T.stop) add({ headTurn: -0.9, headTilt: -10 });
+  if (t >= T.lookBack && t < S(13).start) add({ headTurn: -1, headTilt: -8 });
+  /* 镜 13：抬头看两张代码卡 */
+  if (t >= S(13).start && t < S(14).start) add({ headTilt: -16, headTurn: -0.6, eyes: t >= T.fold1 ? 'wide' : '' });
+  /* 镜 14–15：看青蛙的旗子 */
+  if (t >= T.frogIn && t < S(16).start) { const w = win(t, T.frogIn, T.flagDrop, 0.25); add({ headTurn: 0.9 * w, headTilt: -12 * w }); }
+  if (t >= T.flagDrop && t < S(16).start) add({ headTurn: 0.9, headTilt: -10, eyes: 'wide', mouth: 'o' });
+  /* 镜 16：越跑越快、满头汗 */
+  if (t >= T.runFast0 && t < S(17).start) add({ eyes: 'wide', mouth: 'o', squash: -0.1 });
+  /* 镜 17：叉腰 */
+  if (t >= S(17).start + 0.7 && t < S(18).start) { const u = R.local(t, S(17).start + 0.7, 1.6); if (u != null) add(R.puffChest(u)); }
+  /* 镜 18–19：抱着卡，低头看、再抬头看镜头、歪头 */
+  if (t >= S(18).start) {
+    if (t >= T.lookDown && t < T.lookUp) add({ headTilt: 15, headTurn: 0.1, eyes: 'open' });
+    if (t >= T.lookUp) add({ headTilt: -9 + 16 * eback((t - T.lookUp) / 0.4), headTurn: 0, mouth: 'o', eyes: 'wide' });
+  }
+  return { path, p };
+}
+
+function renderBit(t, c) {
+  const { path, p } = bitPose(t);
+  p.blink = Math.min(p.blink || 0, 0.62);                // 眨眼只压到 38%，不把眼睛压成一条线
+  const d = bitDir(t);                                   // 朝向：-1 = 整只翻过来往左走
+  const on = showIn(bitEl, path.x - 45 * d, 210, c) && path.y > viewY(c)[0] - 40 && path.y < viewY(c)[1] + 40;
+  bitEl.style.visibility = on ? '' : 'hidden'; bitShadow.style.visibility = on ? '' : 'hidden';
+  SWEAT.forEach((s) => { s.style.visibility = 'hidden'; });
+  if (!on) return;
+  R.pose(bitEl, p);
+  put(bitEl, path.x, path.y, d < 0 ? ' scale(-1,1)' : '');
+  /* 耳朵耷拉（镜 2） */
+  const dr = t >= T.earsDroop && t < S(3).start + 0.4 ? eio((t - T.earsDroop) / 0.3) * (1 - c01((t - S(3).start - 0.1) / 0.3)) : 0;
+  bitEars.setAttribute('transform', dr > 0.01 ? 'translate(0,' + f1(12 * dr) + ') scale(1,' + f3(1 - 0.24 * dr) + ')' : 'translate(0,0) scale(1,1)');
+  /* 伸手点计数器（镜 5） */
+  const tp = win(t, T.tap - 0.22, T.tap + 0.3, 0.2);
+  bitHand.setAttribute('transform', 'translate(' + f1(52 * tp) + ',' + f1(-34 * tp) + ')');
+  /* 叉腰（镜 17） */
+  show(bitHips, t >= S(17).start + 0.6 && t < S(18).start + 0.1);
+  /* 冒汗（镜 16） */
+  if (t >= T.runFast0 && t < S(17).start) SWEAT.forEach((s, i) => {
+    const ph = ((t - T.runFast0) * 1.9 + i * 0.33) % 1, a = -0.6 + i * 0.6;
+    s.style.visibility = '';
+    s.style.transform = 'translate(' + f1(path.x + d * (70 * Math.sin(a) + 60 * ph * Math.sign(a || 1))) + 'px,' + f1(path.y - 300 - 60 * ph) + 'px) rotate(' + f1(d * a * 40) + 'deg) scale(' + f3(1 - 0.5 * ph) + ')';
+    s.style.opacity = f3(1 - ph);
+  });
+  const sh = R.shadow(p);
+  bitShadow.style.left = f1(path.x - 30 * d) + 'px'; bitShadow.style.top = f1(path.y + 8) + 'px';
+  bitShadow.style.transform = 'scale(' + f3(sh.scaleX) + ',' + f3(sh.scaleY) + ')'; bitShadow.style.opacity = f3(sh.opacity);
+}
+
+/* 06-squirrel — 计数松鼠（循环）和它手里的计数器：数字窗、指针表、目标牌「10」、按钮。 */
+const SQ_S = 1.25;
+const sqShadow = document.createElement('div'); sqShadow.className = 'shadow'; $('wsq').appendChild(sqShadow);
+const sqEl = mk('wsq',
+  '<svg id="sq" viewBox="-84 -304 168 312" style="overflow:visible;position:absolute;left:0;top:0">' +
+  '<g data-part="body">' +
+  '<g data-part="tail"><path d="M-24 -36 C-96 -40 -92 -210 -52 -262 C-30 -290 4 -268 -6 -232 C-16 -196 8 -120 -4 -60 Z" fill="' + C.sq + '" stroke="' + C.ink + '" stroke-width="5" stroke-linejoin="round"/>' +
+  '<path d="M-46 -90 C-74 -120 -66 -196 -42 -232" stroke="' + C.sqBelly + '" stroke-width="10" fill="none" stroke-linecap="round" opacity=".75"/></g>' +
+  '<ellipse cx="-28" cy="-8" rx="22" ry="10" fill="#b9693a" stroke="' + C.ink + '" stroke-width="4"/>' +
+  '<ellipse cx="28" cy="-8" rx="22" ry="10" fill="#b9693a" stroke="' + C.ink + '" stroke-width="4"/>' +
+  '<g data-part="chest"><ellipse cx="0" cy="-98" rx="64" ry="74" fill="' + C.sq + '" stroke="' + C.ink + '" stroke-width="5"/>' +
+  '<ellipse cx="0" cy="-88" rx="40" ry="50" fill="' + C.sqBelly + '" opacity=".85"/></g>' +
+  '<g data-part="head" transform="translate(0,-205)">' +
+  '<g data-part="ears"><path d="M-50 -26 L-42 -72 L-16 -40 Z" fill="' + C.sq + '" stroke="' + C.ink + '" stroke-width="5" stroke-linejoin="round"/>' +
+  '<path d="M50 -26 L42 -72 L16 -40 Z" fill="' + C.sq + '" stroke="' + C.ink + '" stroke-width="5" stroke-linejoin="round"/></g>' +
+  '<ellipse cx="0" cy="0" rx="60" ry="52" fill="' + C.sq + '" stroke="' + C.ink + '" stroke-width="5"/>' +
+  '<ellipse cx="0" cy="16" rx="34" ry="24" fill="' + C.sqBelly + '" opacity=".9"/>' +
+  '<g data-part="face">' +
+  '<g data-part="eyes">' +
+  '<g data-eye="open"><circle cx="-22" cy="-6" r="8" fill="' + C.ink + '"/><circle cx="22" cy="-6" r="8" fill="' + C.ink + '"/><circle cx="-19" cy="-9" r="2.6" fill="#fffaf0"/><circle cx="25" cy="-9" r="2.6" fill="#fffaf0"/></g>' +
+  '<g data-eye="wide"><circle cx="-22" cy="-7" r="11" fill="#fffaf0" stroke="' + C.ink + '" stroke-width="3"/><circle cx="22" cy="-7" r="11" fill="#fffaf0" stroke="' + C.ink + '" stroke-width="3"/><circle cx="-22" cy="-7" r="5" fill="' + C.ink + '"/><circle cx="22" cy="-7" r="5" fill="' + C.ink + '"/></g>' +
+  '<g data-eye="happy"><path d="M-32 -4 q10 -12 20 0 M12 -4 q10 -12 20 0" stroke="' + C.ink + '" stroke-width="5" fill="none" stroke-linecap="round"/></g>' +
+  '<g data-eye="closed"><path d="M-31 -3 q9 -7 18 0 M13 -3 q9 -7 18 0" stroke="' + C.ink + '" stroke-width="5" fill="none" stroke-linecap="round"/></g>' +
+  '</g>' +
+  '<circle cx="-36" cy="16" r="9" fill="#f08aa6" opacity=".45"/><circle cx="36" cy="16" r="9" fill="#f08aa6" opacity=".45"/>' +
+  '<path d="M-9 6 L9 6 L0 17 Z" fill="' + C.ink + '"/>' +
+  '<g data-part="mouth"><path data-mouth="smile" d="M-9 26 q9 8 18 0" stroke="' + C.ink + '" stroke-width="3.5" fill="none" stroke-linecap="round"/>' +
+  '<ellipse data-mouth="o" cx="0" cy="29" rx="6" ry="7" fill="' + C.ink + '"/><path data-mouth="flat" d="M-8 28 h16" stroke="' + C.ink + '" stroke-width="3.5" fill="none" stroke-linecap="round"/></g>' +
+  '</g></g>' +
+  '<path data-part="armL" fill="none" stroke="' + C.ink + '" stroke-width="20" stroke-linecap="round"/><path data-part="armL2" fill="none" stroke="' + C.sq + '" stroke-width="12" stroke-linecap="round"/>' +
+  '<path data-part="armR" fill="none" stroke="' + C.ink + '" stroke-width="20" stroke-linecap="round"/><path data-part="armR2" fill="none" stroke="' + C.sq + '" stroke-width="12" stroke-linecap="round"/>' +
+  '<circle data-part="pawL" cx="-118" cy="-116" r="13" fill="' + C.sq + '" stroke="' + C.ink + '" stroke-width="4"/>' +
+  '<circle data-part="pawR" cx="118" cy="-116" r="13" fill="' + C.sq + '" stroke="' + C.ink + '" stroke-width="4"/>' +
+  '</g></svg>');
+shrink(sqEl, [-84, -304, 168, 312], SQ_S);
+const sqQ = (n) => sqEl.querySelector('[data-part="' + n + '"]');
+const SQ = { body: sqQ('body'), tail: sqQ('tail'), chest: sqQ('chest'), head: sqQ('head'), face: sqQ('face'), eyes: sqQ('eyes'), mouth: sqQ('mouth'), armL: sqQ('armL'), armL2: sqQ('armL2'), armR: sqQ('armR'), armR2: sqQ('armR2'), pawL: sqQ('pawL'), pawR: sqQ('pawR') };
+const sqEye = {}, sqMouth = {};
+sqEl.querySelectorAll('[data-eye]').forEach((g) => (sqEye[g.getAttribute('data-eye')] = g));
+sqEl.querySelectorAll('[data-mouth]').forEach((g) => (sqMouth[g.getAttribute('data-mouth')] = g));
+
+/* 计数器：数字窗 + 指针表（0–10）+ 目标牌「10」+ 按钮 */
+const cntEl = mk('wsq',
+  '<svg id="cnt" viewBox="-124 -206 272 264" style="overflow:visible;position:absolute;left:0;top:0">' +
+  '<g data-part="cbtn"><rect x="-112" y="-78" width="60" height="24" rx="8" fill="' + C.warm + '" stroke="' + C.ink + '" stroke-width="4"/></g>' +
+  '<path d="M-38 -56 A38 38 0 0 1 38 -56" fill="none" stroke="' + C.grayLine + '" stroke-width="7" stroke-linecap="round"/>' +
+  '<path d="M-38 -56 h-7 M0 -94 v-7 M38 -56 h7" stroke="' + C.ink + '" stroke-width="4" stroke-linecap="round"/>' +
+  '<g data-part="needle" transform="translate(0,-56)"><path d="M0 0 L0 -28" stroke="' + C.ink + '" stroke-width="5" stroke-linecap="round"/><circle cx="0" cy="0" r="6" fill="' + C.ink + '"/></g>' +
+  '<rect data-part="box" x="-120" y="-56" width="240" height="112" rx="18" fill="' + C.paper + '" stroke="' + C.ink + '" stroke-width="5"/>' +
+  '<rect data-part="win" x="-106" y="-34" width="212" height="74" rx="10" fill="' + C.cream + '" stroke="' + C.ink + '" stroke-width="4"/>' +
+  '<text data-part="num" x="0" y="24" text-anchor="middle" font-size="64" fill="' + C.ink + '" style="font-weight:900;font-variant-numeric:tabular-nums;font-family:inherit">0</text>' +
+  '<g data-part="target"><path d="M108 -56 V-150" stroke="' + C.ink + '" stroke-width="5" stroke-linecap="round"/>' +
+  '<rect data-part="trect" x="72" y="-200" width="72" height="50" rx="9" fill="' + C.paper + '" stroke="' + C.ink + '" stroke-width="4"/>' +
+  '<text data-part="tnum" x="108" y="-164" text-anchor="middle" font-size="34" fill="' + C.ink + '" style="font-weight:900;font-family:inherit">10</text></g>' +
+  '</svg>');
+shrink(cntEl, [-124, -206, 272, 264], 1);
+const cntQ = (n) => cntEl.querySelector('[data-part="' + n + '"]');
+const CNT = { num: regText(cntQ('num')), needle: cntQ('needle'), btn: cntQ('cbtn'), target: cntQ('target'), trect: cntQ('trect'), tnum: regText(cntQ('tnum')), box: cntQ('box'), win: cntQ('win') };
+
+/* 计数：钩子里翻到 1,000,000；正片里每按一下 +1，到 10 停；镜 12 归零 */
+function countAt(t) {
+  if (t < S(6).start) return t < T.count1M ? 0 : Math.round(1e6 * eo((t - T.count1M) / 0.42));
+  let n = 0;
+  const hits = [T.press1 + 0.05, T.press2, T.press3, ...T.countUp, T.hit10];
+  for (const h of hits) if (t >= h) n++;
+  if (t >= T.zero) n = 0;
+  return n;
+}
+const PRESSES = [T.press1, T.press2, T.press3, ...T.countUp, T.hit10, T.pressStop];
+function pressK(t) { let k = 0; for (const p of PRESSES) { const u = (t - p + 0.08) / 0.3; if (u > 0 && u < 1) k = Math.max(k, bump(u)); } return k; }
+
+/* 07-squirrel-act — 松鼠的表演与计数器的摆放：按一下、抬手指回开头、点头、搁下计数器、打瞌睡。 */
+function sqState(t) {
+  const hook = t < S(6).start;
+  const x = hook ? L.hook.sq : L.loop.sq, y = 1262;
+  const s = { x, y, hop: 0, squash: 0, lean: 0, headTilt: 0, headTurn: 0, eyes: 'open', blink: 0, mouth: 'smile', tail: 6 * Math.sin(t * 2.1), arm: 0, paws: 0 };
+  const br = Math.sin(t * 2.3 + 1.2);
+  s.squash += -0.04 * br;
+  const idle = ((t + 1.7) % 3.4);
+  if (idle < 0.12) s.blink = bump(idle / 0.12);
+  if (hook) {                                             // 钩子：看着卡堆；计数器翻到一百万时低头看它
+    s.headTurn = -0.7; s.headTilt = -6;
+    if (t >= T.count1M) { const k = eback((t - T.count1M) / 0.35); s.headTilt = 12 * c01(k); s.headTurn = -0.2; s.hop = -18 * bump(c01((t - T.count1M) / 0.35)); s.eyes = 'wide'; }
+  } else {
+    s.headTurn = 0.6;                                      // 循环场景：朝右看着环路
+    const pk = pressK(t);                                  // 每按一下：身体一沉
+    s.squash += 0.22 * pk; s.headTilt += 8 * pk;
+    if (t >= T.point - 0.25 && t < T.back0 + 0.3) { const k = eback((t - T.point + 0.25) / 0.35) * (1 - c01((t - T.back0) / 0.3)); s.arm = c01(k); s.headTurn = 0.9; }
+    const nd = R.local(t, T.nod, 0.5); if (nd != null) { const b = bump(nd); s.headTilt += 14 * b; s.squash += 0.14 * b; s.eyes = b > 0.3 ? 'happy' : 'open'; }
+    if (t >= T.aside && t < T.aside + 0.6) { const k = eio((t - T.aside) / 0.5); s.paws = k; s.lean = 8 * bump(k); s.headTilt += 10 * bump(k); }
+    if (t >= T.aside + 0.6) s.paws = 1;
+    if (t >= T.frogIn && t < S(16).start) { s.headTurn = 1; s.headTilt = -8; }
+    if (t >= S(16).start && t < S(17).start) {             // 镜 16：忘了按，打瞌睡
+      s.eyes = 'closed'; s.mouth = 'flat'; s.headTilt = 16 + 6 * Math.sin(t * 2.2); s.headTurn = 0.3; s.squash += 0.1;
+    }
+    if (t >= S(17).start) { s.headTurn = 0.7; s.headTilt = -10; s.eyes = t < S(18).start ? 'happy' : 'open'; }
+  }
+  return s;
+}
+/* 计数器：抱在胸前；镜 14 搁到脚边；镜 17 收到右上方和环路、代码卡并排 */
+function cntState(t) {
+  const s = sqState(t);
+  let x = s.x, y = s.y - 50, rot = 0, sc = 1, drop = 0;
+  if (t >= T.aside && t < S(17).start) { const k = eio((t - T.aside) / 0.5); drop = k; x = s.x - 26 * k; y = s.y - 50 + 22 * k; rot = -6 * k; }
+  if (t >= T.recap) { const k = eio((t - T.recap) / 0.7); x = lerp(s.x - 26, LOOP_X + 200, k); y = lerp(s.y - 28, 640, k); sc = lerp(1, 0.55, k); rot = lerp(-6, 0, k); }
+  return { x, y, rot, sc, drop };
+}
+function renderSq(t, c) {
+  const s = sqState(t), cs = cntState(t);
+  s.blink = Math.min(s.blink, 0.62);                           // 眨眼只压到 38%，不把眼睛压成一条线
+  const on = showIn(sqEl, s.x, 165, c) && s.y > viewY(c)[0] - 20;   // 抱着计数器时两只爪子各伸出 165px
+  sqEl.style.visibility = on ? '' : 'hidden'; sqShadow.style.visibility = on ? '' : 'hidden';
+  cntEl.style.visibility = showIn(cntEl, cs.x + 10, 150, c) && cs.y > viewY(c)[0] - 20 ? '' : 'hidden';
+  if (!on) { cntEl.style.visibility = 'hidden'; return; }
+  const sy = 1 - 0.3 * clamp(s.squash, -1, 1), sx = Math.pow(sy, -0.5);
+  SQ.body.setAttribute('transform', 'translate(0,' + f1(s.hop) + ') rotate(' + f2(s.lean) + ') scale(' + f3(sx) + ',' + f3(sy) + ')');
+  SQ.head.setAttribute('transform', 'translate(' + f1(s.headTurn * 7) + ',-205) rotate(' + f2(s.headTilt) + ')');
+  SQ.face.setAttribute('transform', 'translate(' + f1(s.headTurn * 7) + ',0)');
+  SQ.tail.setAttribute('transform', 'rotate(' + f2(clamp(s.tail, -30, 30)) + ' -24 -36)');
+  for (const k in sqEye) sqEye[k].setAttribute('opacity', k === s.eyes ? 1 : 0);
+  const ey = s.eyes === 'closed' || s.eyes === 'happy' ? 1 : Math.max(0.08, 1 - s.blink);
+  SQ.eyes.setAttribute('transform', 'translate(0,-6) scale(1,' + f3(ey) + ') translate(0,6)');
+  for (const k in sqMouth) sqMouth[k].setAttribute('opacity', k === s.mouth ? 1 : 0);
+  /* 两只爪子：抱着计数器（爪子跟着计数器上沿两角走）/ 搁下后收回来 / 抬手指向环路开头 */
+  const gx = (cs.x - s.x) / SQ_S, gy = (cs.y - 56 - s.y) / SQ_S;      // 计数器上沿在松鼠本地坐标里的位置
+  const px = lerp(gx + 118, 62, s.paws), py = lerp(gy, -62, s.paws);
+  const hx = lerp(px, 150, s.arm), hy = lerp(py, -175, s.arm);
+  SQ.pawL.setAttribute('cx', f1(-px)); SQ.pawL.setAttribute('cy', f1(py));
+  SQ.pawR.setAttribute('cx', f1(hx)); SQ.pawR.setAttribute('cy', f1(hy));
+  const arm = 'M46 -150 Q' + f1(90 + 30 * s.arm) + ' ' + f1(-150 - 20 * s.arm) + ' ' + f1(hx) + ' ' + f1(hy);
+  const arm2 = 'M-46 -150 Q' + f1(-90 - 30 * s.arm) + ' ' + f1(-150 - 20 * s.arm) + ' ' + f1(-px) + ' ' + f1(py);
+  SQ.armL.setAttribute('d', arm); SQ.armL2.setAttribute('d', arm); SQ.armR.setAttribute('d', arm2); SQ.armR2.setAttribute('d', arm2);
+  const armOn = s.arm > 0.02 || s.paws < 0.98;
+  show(SQ.armL, armOn); show(SQ.armL2, armOn); show(SQ.armR, armOn); show(SQ.armR2, armOn);
+  put(sqEl, s.x, s.y);
+  sqShadow.style.left = f1(s.x) + 'px'; sqShadow.style.top = f1(s.y + 8) + 'px'; sqShadow.style.opacity = f3(0.9 - 0.3 * clamp(-s.hop / 60, 0, 1));
+  /* 计数器 */
+  const n = countAt(t), txt = n.toLocaleString('en-US');
+  setT(CNT.num, txt);
+  CNT.num.setAttribute('font-size', f1(Math.min(64, 200 / (txt.length * 0.62))));
+  CNT.needle.setAttribute('transform', 'translate(0,-56) rotate(' + f1(-90 + 18 * Math.min(10, n)) + ')');
+  CNT.btn.setAttribute('transform', 'translate(0,' + f1(9 * pressK(t)) + ')');
+  const tOn = (t >= T.target && t < T.aside) || t >= T.recap;
+  const tk = tOn ? (t >= T.recap ? 1 : eback((t - T.target) / 0.4)) : 0;
+  CNT.target.setAttribute('opacity', tOn ? 1 : 0);
+  CNT.target.setAttribute('transform', 'translate(108,-175) scale(' + f3(Math.max(0.02, tk)) + ') translate(-108,175)');
+  const hit = t >= T.hit10 && t < T.zero;                 // 到数：目标牌亮绿
+  CNT.trect.setAttribute('fill', hit ? C.greenSoft : C.paper); CNT.trect.setAttribute('stroke', hit ? C.green : C.ink);
+  const red = t >= T.stuck0 && t < S(17).start && Math.floor((t - T.stuck0) * 5) % 2 === 0;   // 镜 16：卡住闪红
+  CNT.box.setAttribute('stroke', red ? C.red : C.ink); CNT.win.setAttribute('fill', red ? C.redSoft : C.cream);
+  put(cntEl, cs.x, cs.y, ' rotate(' + f2(cs.rot) + 'deg) scale(' + f3(cs.sc) + ')');
+}
+
+/* 08-frog — 青蛙判官（条件判断）：只举一面小旗，绿旗「是」/ 灰旗「否」，不干活。 */
+const frogShadow = document.createElement('div'); frogShadow.className = 'shadow'; $('wfrog').appendChild(frogShadow);
+const frogEl = mk('wfrog',
+  '<svg id="frog" viewBox="-100 -260 200 270" style="overflow:visible;position:absolute;left:0;top:0">' +
+  '<g data-part="body">' +
+  '<ellipse cx="-44" cy="-10" rx="32" ry="12" fill="#6a9a55" stroke="' + C.ink + '" stroke-width="4"/>' +
+  '<ellipse cx="44" cy="-10" rx="32" ry="12" fill="#6a9a55" stroke="' + C.ink + '" stroke-width="4"/>' +
+  '<g data-part="chest"><ellipse cx="0" cy="-92" rx="72" ry="64" fill="' + C.frog + '" stroke="' + C.ink + '" stroke-width="5"/>' +
+  '<ellipse cx="0" cy="-80" rx="46" ry="42" fill="' + C.frogBelly + '"/></g>' +
+  '<g data-part="head" transform="translate(0,-176)">' +
+  '<circle cx="-38" cy="-46" r="26" fill="' + C.frog + '" stroke="' + C.ink + '" stroke-width="5"/>' +
+  '<circle cx="38" cy="-46" r="26" fill="' + C.frog + '" stroke="' + C.ink + '" stroke-width="5"/>' +
+  '<ellipse cx="0" cy="0" rx="68" ry="50" fill="' + C.frog + '" stroke="' + C.ink + '" stroke-width="5"/>' +
+  '<g data-part="face">' +
+  '<g data-part="eyes">' +
+  '<g data-eye="open"><circle cx="-38" cy="-46" r="15" fill="#fffaf0" stroke="' + C.ink + '" stroke-width="3"/><circle cx="38" cy="-46" r="15" fill="#fffaf0" stroke="' + C.ink + '" stroke-width="3"/><circle cx="-38" cy="-46" r="7" fill="' + C.ink + '"/><circle cx="38" cy="-46" r="7" fill="' + C.ink + '"/></g>' +
+  '<g data-eye="wide"><circle cx="-38" cy="-46" r="18" fill="#fffaf0" stroke="' + C.ink + '" stroke-width="3"/><circle cx="38" cy="-46" r="18" fill="#fffaf0" stroke="' + C.ink + '" stroke-width="3"/><circle cx="-38" cy="-46" r="8" fill="' + C.ink + '"/><circle cx="38" cy="-46" r="8" fill="' + C.ink + '"/></g>' +
+  '<g data-eye="happy"><path d="M-52 -44 q14 -14 28 0 M24 -44 q14 -14 28 0" stroke="' + C.ink + '" stroke-width="5" fill="none" stroke-linecap="round"/></g>' +
+  '<g data-eye="closed"><path d="M-52 -44 q14 -7 28 0 M24 -44 q14 -7 28 0" stroke="' + C.ink + '" stroke-width="5" fill="none" stroke-linecap="round"/></g>' +
+  '</g>' +
+  '<circle cx="-48" cy="10" r="8" fill="#f08aa6" opacity=".4"/><circle cx="48" cy="10" r="8" fill="#f08aa6" opacity=".4"/>' +
+  '<path data-part="mouth" d="M-30 12 Q0 30 30 12" stroke="' + C.ink + '" stroke-width="4" fill="none" stroke-linecap="round"/>' +
+  '</g></g>' +
+  '<path data-part="arm" fill="none" stroke="' + C.ink + '" stroke-width="20" stroke-linecap="round"/>' +
+  '<path data-part="arm2" fill="none" stroke="' + C.frog + '" stroke-width="12" stroke-linecap="round"/>' +
+  '<circle data-part="hand" cx="-95" cy="-190" r="13" fill="' + C.frog + '" stroke="' + C.ink + '" stroke-width="4"/>' +
+  '</g></svg>');
+shrink(frogEl, [-100, -260, 200, 270], 1);
+const frQ = (n) => frogEl.querySelector('[data-part="' + n + '"]');
+const FR = { body: frQ('body'), head: frQ('head'), face: frQ('face'), eyes: frQ('eyes'), arm: frQ('arm'), arm2: frQ('arm2'), hand: frQ('hand'), mouth: frQ('mouth') };
+const frEye = {};
+frogEl.querySelectorAll('[data-eye]').forEach((g) => (frEye[g.getAttribute('data-eye')] = g));
+/* 小旗：杆子从青蛙手里伸上去，旗面写「是」或「否」 */
+const flagEl = mk('wfrog',
+  '<svg id="flag" viewBox="-70 -290 140 300" style="overflow:visible;position:absolute;left:0;top:0">' +
+  '<path d="M0 0 V-236" stroke="' + C.ink + '" stroke-width="7" stroke-linecap="round"/>' +
+  '<g data-part="flg" transform="translate(0,-236)">' +
+  '<rect data-part="frect" x="-56" y="-46" width="112" height="92" rx="14" fill="' + C.green + '" stroke="' + C.ink + '" stroke-width="5"/>' +
+  '<text data-part="ftxt" x="0" y="20" text-anchor="middle" font-size="56" fill="#fffaf0" style="font-weight:900;font-family:inherit">是</text>' +
+  '</g></svg>');
+shrink(flagEl, [-70, -290, 140, 300], 1);
+const FLG = { g: flagEl.querySelector('[data-part="flg"]'), rect: flagEl.querySelector('[data-part="frect"]'), txt: regText(flagEl.querySelector('[data-part="ftxt"]')) };
+
+function renderFrog(t, c) {
+  const on = t >= T.frogIn - 0.35 && t < S(16).start;
+  const hopIn = on ? eback((t - (T.frogIn - 0.35)) / 0.45) : 0;
+  const out = t >= S(16).start - 0.3 ? eio((t - (S(16).start - 0.3)) / 0.3) : 0;   // 镜 16 前跳走
+  const x = L.loop.frog + 190 * (1 - hopIn) + 240 * out, y = 1262;
+  const vis = on && showIn(frogEl, x, 110, c);
+  frogEl.style.visibility = vis ? '' : 'hidden'; frogShadow.style.visibility = vis ? '' : 'hidden';
+  flagEl.style.visibility = vis && showIn(flagEl, x - 95, 70, c) ? '' : 'hidden';
+  if (!vis) return;
+  const hop = hopIn < 1 ? -40 * Math.abs(Math.sin(hopIn * Math.PI * 2)) : 0;
+  const br = Math.sin(t * 2.0 + 0.6);
+  const k = R.local(t, T.frogIn, 0.5);                       // 举旗
+  const raise = t >= T.frogIn ? eback((t - T.frogIn) / 0.4) : 0;
+  const drop = t >= T.flagDrop ? eio((t - T.flagDrop) / 0.3) : 0;
+  const sq = 0.06 * br + 0.1 * bump(c01((t - T.frogIn) / 0.3));
+  const sy = 1 - 0.3 * sq, sx = Math.pow(sy, -0.5);
+  FR.body.setAttribute('transform', 'translate(0,' + f1(hop) + ') scale(' + f3(sx) + ',' + f3(sy) + ')');
+  FR.head.setAttribute('transform', 'translate(-6,-176) rotate(' + f2(-4 + 6 * drop) + ')');
+  FR.face.setAttribute('transform', 'translate(-6,0)');
+  const eyes = t >= T.flagDrop ? 'wide' : (Math.floor(t * 1.7) % 5 === 0 ? 'closed' : 'open');
+  for (const e in frEye) frEye[e].setAttribute('opacity', e === eyes ? 1 : 0);
+  FR.mouth.setAttribute('d', t >= T.flagDrop ? 'M-26 18 Q0 10 26 18' : 'M-30 12 Q0 30 30 12');
+  const hx = -95, hy = -190 + 30 * drop;                      // 手：举旗 / 旗子落下
+  const arm = 'M-52 -140 Q-80 ' + f1(-150 - 20 * raise) + ' ' + f1(hx) + ' ' + f1(hy);
+  FR.arm.setAttribute('d', arm); FR.arm2.setAttribute('d', arm);
+  FR.hand.setAttribute('cx', f1(hx)); FR.hand.setAttribute('cy', f1(hy));
+  show(FR.arm, raise > 0.02); show(FR.arm2, raise > 0.02);
+  put(frogEl, x, y);
+  frogShadow.style.left = f1(x) + 'px'; frogShadow.style.top = f1(y + 8) + 'px';
+  /* 旗子：绿旗「是」→ 灰旗「否」 */
+  const flip = t >= T.flagDrop ? Math.abs(Math.cos(Math.PI * c01((t - T.flagDrop) / 0.3))) : 1;
+  const no = t >= T.flagDrop + 0.15;
+  FLG.g.setAttribute('transform', 'translate(0,-236) rotate(' + f2(-14 * drop) + ') scale(' + f3(Math.max(0.02, flip)) + ',1)');
+  FLG.rect.setAttribute('fill', no ? C.gray : C.green);
+  setT(FLG.txt, no ? '否' : '是');
+  FLG.txt.setAttribute('fill', no ? '#fffaf0' : '#fffaf0');
+  const wave = t < T.flagDrop ? 2 * Math.sin(t * 3) : 0;      // 旗子小幅摆动（幅度受文字安全框限制）
+  put(flagEl, x + hx, y + hop + hy, ' rotate(' + f2(wave) + 'deg)');
+}
+
+/* 09-ring — 环形路线：地面上的椭圆轨道 + 三个站位 + 末端弯回第一张的箭头。 */
+const RG = L.loop, RING_BOX = [-RG.rx - 30, -RG.ry - 30, 2 * RG.rx + 60, 2 * RG.ry + 60];
+const RING_D = 'M' + (-RG.rx) + ' 0 A' + RG.rx + ' ' + RG.ry + ' 0 0 1 ' + RG.rx + ' 0 A' + RG.rx + ' ' + RG.ry + ' 0 0 1 ' + (-RG.rx) + ' 0';
+const ringEl = mk('wring',
+  '<svg id="ring" viewBox="' + RING_BOX.join(' ') + '" style="overflow:visible;position:absolute;left:0;top:0">' +
+  '<path data-part="base" pathLength="1" d="' + RING_D + '" fill="none" stroke="' + C.sandDark + '" stroke-width="18" stroke-linecap="round"/>' +
+  '<path data-part="flow" pathLength="1" d="' + RING_D + '" fill="none" stroke="' + C.yellow + '" stroke-width="8" stroke-linecap="round" stroke-dasharray="0.05 0.05"/>' +
+  '<g data-part="arrow" transform="translate(' + f1(-0.34 * RG.rx) + ',' + f1(0.94 * RG.ry) + ') rotate(-172)">' +
+  '<path d="M-30 -24 L26 0 L-30 24 L-18 0 Z" fill="' + C.yellow + '" stroke="' + C.ink + '" stroke-width="5" stroke-linejoin="round"/></g>' +
+  [180, 270, 360].map((phi) => { const p = ringPt(phi), x = p.x - RG.cx, y = p.y - RG.cy; return '<ellipse data-part="dot" cx="' + f1(x) + '" cy="' + f1(y) + '" rx="20" ry="9" fill="' + C.paper + '" stroke="' + C.ink + '" stroke-width="4"/>'; }).join('') +
+  '</svg>');
+shrink(ringEl, RING_BOX, 1);
+const RING = { base: ringEl.querySelector('[data-part="base"]'), flow: ringEl.querySelector('[data-part="flow"]'), arrow: ringEl.querySelector('[data-part="arrow"]'), dots: [...ringEl.querySelectorAll('[data-part="dot"]')] };
+
+/* 环路状态：画出进度、亮度（暗 / 亮 / 灰 / 灭）、箭头是否出现 */
+function ringState(t) {
+  const s = { show: t >= T.ringDraw0 && t < S(18).start, prog: 1, glow: 0, gray: false, arrow: 0, x: RG.cx, y: RG.cy, sc: 1, op: 1 };
+  if (t < S(13).start) {
+    s.prog = t < T.ringDraw0 ? 0 : eio((t - T.ringDraw0) / (T.ringDraw1 - T.ringDraw0));
+    s.arrow = t >= T.arrowBack ? eback((t - T.arrowBack) / 0.35) : 0;
+    s.glow = t >= T.arrowOn && t < T.stop ? Math.min(1, 0.55 + 0.45 * c01((t - T.arrowOn) / 2.5)) : (t >= T.arrowBack && t < T.arrowOn ? 0.3 : 0);
+    s.gray = t >= T.stop;
+  } else if (t < S(14).start) {                          // 镜 13：连同三张卡折进两行代码
+    const k = eio((t - T.fold0) / (T.fold1 - T.fold0));
+    s.x = lerp(RG.cx, L.codeX, k); s.y = lerp(RG.cy, 610, k); s.sc = lerp(1, 0.2, k); s.op = 1 - c01((k - 0.6) / 0.4); s.gray = true;
+    if (t >= T.gather) s.sc *= lerp(1, 0.9, eio((t - T.gather) / 0.5));
+  } else if (t < S(17).start) {                          // 镜 14–16：回来；镜 15 箭头灭，镜 16 重新亮起
+    s.prog = eio((t - T.unfold) / 0.55);
+    s.arrow = s.prog > 0.9 ? 1 : 0;
+    s.gray = (t >= T.gray15 && t < S(16).start);
+    s.glow = (t >= T.unfold && t < T.gray15) ? 0.6 : (t >= S(16).start ? 0.9 : 0);
+  } else {                                               // 镜 17：收拢到右上方，和计数器、代码卡并排，亮绿光
+    const k = eio((t - T.recap) / 0.7);
+    s.x = lerp(RG.cx, LOOP_X + 900, k); s.y = lerp(RG.cy, 640, k); s.sc = lerp(1, 0.42, k);
+    s.glow = 0; s.green = true;
+  }
+  return s;
+}
+function renderRing(t, c) {
+  const s = ringState(t);
+  const vis = s.show && s.op > 0.02 && showIn(ringEl, s.x, RG.rx * s.sc + 30, c);
+  ringEl.style.visibility = vis ? '' : 'hidden';
+  if (!vis) return;
+  ringEl.style.opacity = f3(s.op);
+  RING.base.setAttribute('stroke-dasharray', f3(Math.max(0.001, s.prog)) + ' 1');
+  RING.base.setAttribute('stroke', s.green ? C.green : (s.gray ? C.grayLine : C.sandDark));
+  const fl = s.green ? 1 : s.glow;
+  RING.flow.setAttribute('opacity', f3(fl));
+  RING.flow.setAttribute('stroke', s.green ? C.greenSoft : C.yellow);
+  if (s.green) RING.flow.setAttribute('stroke-dasharray', '1 0');
+  else { RING.flow.setAttribute('stroke-dasharray', '0.06 0.06'); RING.flow.setAttribute('stroke-dashoffset', f3(-((t * 0.45) % 1))); }
+  RING.arrow.setAttribute('opacity', f3(s.gray ? 0.35 : (s.arrow > 0.02 ? 1 : 0)));
+  RING.arrow.setAttribute('transform', 'translate(' + f1(-0.34 * RG.rx) + ',' + f1(0.94 * RG.ry) + ') rotate(-172) scale(' + f3(Math.max(0.02, s.arrow) * (s.green ? 0.9 : 1)) + ')');
+  RING.dots.forEach((d, i) => d.setAttribute('opacity', f3(s.prog > [0.02, 0.35, 0.68][i] ? 1 : 0)));
+  put(ringEl, s.x, s.y, ' scale(' + f3(s.sc) + ')');
+}
+
+/* 10-cards — 三张指令卡（拿面包 / 抹酱 / 盖起来）和两张紫色代码卡。卡上的字用本季专用紫。 */
+const CARD_TXT = ['拿面包', '抹酱', '盖起来'];
+const cardEls = CARD_TXT.map((s) => regTextBox(mk('wcards', '<div class="icard"><span>' + s + '</span></div>')));
+const CARD_X = [ringPt(180).x, ringPt(270).x, ringPt(360).x], CARD_Y = 560;
+/* 比特怀里的三张卡（镜 18 起）：只画卡背，不重复写字。放在最上层，不然会被比特的身体挡住 */
+const holdEl = mk('wlab',
+  '<svg id="hold" viewBox="-120 -90 240 180" style="overflow:visible;position:absolute;left:0;top:0">' +
+  [0, 1, 2].map((i) => '<g transform="translate(' + (-34 + i * 34) + ',' + (-10 + i * 6) + ') rotate(' + (-10 + i * 10) + ')">' +
+    '<rect x="-56" y="-42" width="112" height="84" rx="14" fill="' + C.paper + '" stroke="' + C.ink + '" stroke-width="5"/>' +
+    '<rect x="-34" y="-20" width="68" height="12" rx="6" fill="' + C.purple + '"/><rect x="-34" y="4" width="44" height="12" rx="6" fill="' + C.purple + '" opacity=".55"/></g>').join('') +
+  '</svg>');
+shrink(holdEl, [-120, -90, 240, 180], 1);
+
+/* 某张卡此刻的状态：没执行（灰）/ 正在执行（黄）/ 执行过（紫字） */
+function cardStateAt(i, t) {
+  let st = 'todo', flip = 1;
+  for (let k = 0; k < LAPS.length; k++) {
+    const lap = LAPS[k], reset = k + 1 < LAPS.length ? LAPS[k + 1].t0 : Infinity;
+    if (t >= lap.a[i] && t < reset) {
+      const u = (t - lap.a[i]) / 0.16;
+      if (u < 1) { flip = Math.abs(Math.cos(Math.PI * u)); st = u < 0.5 ? 'todo' : 'doing'; }
+      else st = t < lap.a[i] + 0.34 ? 'doing' : 'done';
+    }
+  }
+  return { st, flip };
+}
+function cardPose(i, t) {
+  const p = { x: CARD_X[i], y: CARD_Y, sc: 1, flip: 1, op: 1, cls: 'todo' };
+  if (t < T.cardIn[i]) return null;
+  p.sc = 0.4 + 0.6 * eback((t - T.cardIn[i]) / 0.35);
+  const cs = cardStateAt(i, t);
+  p.cls = cs.st; p.flip = cs.flip;
+  if (t >= T.sameSeg && t < T.sameSeg + 0.4) { const b = bump((t - T.sameSeg) / 0.4); p.sc *= 1 + 0.1 * b; if (b > 0.25) p.cls = 'doing'; }
+  if (t >= T.wave[i] && t < T.wave[i] + 0.3) { const b = bump((t - T.wave[i]) / 0.3); p.sc *= 1 + 0.08 * b; if (b > 0.2) p.cls = 'doing'; }
+  if (t >= S(12).start && t < S(14).start) {              // 镜 12：变灰收拢；镜 13：折进两行代码
+    const g = eio((t - T.gather) / 0.5), f = eio((t - T.fold0) / (T.fold1 - T.fold0));
+    p.cls = 'gray'; p.x = lerp(lerp(CARD_X[i], RG.cx, 0.42 * g), L.codeX, f); p.y = lerp(CARD_Y, 610, f);
+    p.sc = lerp(1 - 0.12 * g, 0.14, f); p.op = 1 - c01((f - 0.7) / 0.3); p.flip = 1;
+  }
+  if (t >= S(14).start && t < S(17).start) {              // 镜 14–16：回来；镜 15 变灰
+    p.sc = 0.4 + 0.6 * eback((t - T.unfold - i * 0.07) / 0.35);
+    if (t >= T.gray15 && t < S(16).start) p.cls = 'gray';
+  }
+  if (t >= S(17).start && t < S(18).start) return null;   // 镜 17：折进收拢的环路里
+  if (t >= S(18).start) {                                 // 镜 18：摆回来，再被比特抱起
+    const back = 0.4 + 0.6 * eback((t - S(18).start - 0.05 - i * 0.06) / 0.3);
+    const k = eio((t - T.pick - i * 0.05) / 0.4);
+    const bx = bitPath(t).x, by = bitPath(t).y - 150;
+    p.sc = back * lerp(1, 0.3, k); p.x = lerp(CARD_X[i], bx, k); p.y = lerp(CARD_Y, by, k); p.op = 1 - c01((k - 0.75) / 0.25);
+    if (k > 0.02) p.cls = 'done';
+  }
+  return p;
+}
+function renderCards(t, c) {
+  cardEls.forEach((el, i) => {
+    const p = cardPose(i, t);
+    /* 翻到最窄的那一两帧直接隐藏，不留一条细线 */
+    if (!p || p.op <= 0.02 || p.flip < 0.12 || !showIn(el, p.x, 76 * p.sc + 10, c)) { hideBox(el); return; }
+    showBox(el);
+    if (el.className !== 'icard ' + p.cls) el.className = 'icard ' + p.cls;
+    el.style.opacity = f3(p.op);
+    el.style.transform = 'translate(' + f1(p.x - 76 * p.sc) + 'px,' + f1(p.y - 65 * p.sc) + 'px) scale(' + f3(p.sc * p.flip) + ',' + f3(p.sc) + ')';
+  });
+  const hk = t >= T.pick + 0.3 ? eback((t - T.pick - 0.3) / 0.3) : 0, bp = bitPath(t);
+  const hOn = hk > 0.02 && showIn(holdEl, bp.x, 130, c);
+  holdEl.style.visibility = hOn ? '' : 'hidden';
+  if (hOn) put(holdEl, bp.x + 6, bp.y - 148, ' scale(' + f3(0.5 + 0.5 * hk) + ')');
+}
+
+/* 两张紫色代码卡：第一行 for i in range(1000000):，第二行缩进 print(i) */
+const CODE = ['for i in range(1000000):', '    print(i)'];
+const codeEls = CODE.map((s, i) => regTextBox(mk('wcode', '<div class="code' + (i ? ' b' : '') + '"><span>' + s.replace(/ /g, '&nbsp;') + '</span></div>')));
+function codePose(t) {
+  const H = { x: HOOK_X + 540, sc: 1 }, Lp = { x: L.codeX, sc: 1 };
+  if (t >= S(6).start && t < S(13).start) return null;
+  if (t < S(6).start) {                                   // 钩子：整摞卡吸成两行
+    if (t < T.codeIn) return null;
+    return { x: H.x, sc: 0.3 + 0.7 * eback((t - T.codeIn) / 0.4), op: c01((t - T.codeIn) / 0.15) };
+  }
+  if (t >= S(13).start && t < S(14).start) {              // 镜 13：折成两行
+    if (t < T.fold1 - 0.1) return null;
+    return { x: Lp.x, sc: 0.3 + 0.7 * eback((t - (T.fold1 - 0.1)) / 0.4), op: c01((t - (T.fold1 - 0.1)) / 0.15) };
+  }
+  if (t >= S(17).start && t < S(18).start) {              // 镜 17：和环路、计数器并排（缩小到 0.6，三样互不遮挡）
+    if (t < T.recapOn) return null;
+    return { x: LOOP_X + 560, sc: 0.6 * (0.3 + 0.7 * eback((t - T.recapOn) / 0.4)), op: c01((t - T.recapOn) / 0.15), y: 600 };
+  }
+  if (t >= S(14).start && t < S(17).start) return null;
+  return null;
+}
+function renderCode(t, c) {
+  const p = codePose(t);
+  codeEls.forEach((el, i) => {
+    if (!p || p.op <= 0.02 || !showIn(el, p.x, 325 * p.sc, c)) { hideBox(el); return; }
+    showBox(el);
+    el.style.opacity = f3(p.op);
+    const y = (p.y || 610) + (i ? 66 : -66) * p.sc;
+    el.style.transform = 'translate(' + f1(p.x - 320 * p.sc) + 'px,' + f1(y - 56 * p.sc) + 'px) scale(' + f3(p.sc) + ')';
+  });
+}
+
+/* 11-hook — 钩子段：比特面前那摞从地板堆到房梁的指令卡（同一段三张卡一遍遍往上摞），镜 3「哗」地吸成两行代码。 */
+const PILE_N = 14, PILE_X = L.hook.pile;
+const pileEls = [];
+for (let i = 0; i < PILE_N + T.pileMore.length; i++) pileEls.push(regTextBox(mk('wpile', '<div class="strip"><span>' + CARD_TXT[i % 3] + '</span></div>')));
+const pileT = (i) => (i < PILE_N ? T.pile0 + (i * (T.pile1 - T.pile0)) / (PILE_N - 1) : T.pileMore[i - PILE_N]);
+const PILE_Y = (i) => 1220 - i * 64;                      // 每张卡的中线高度
+function renderPile(t, c) {
+  for (let i = 0; i < pileEls.length; i++) {
+    const el = pileEls[i], t0 = pileT(i);
+    if (t < t0 || t >= S(6).start) { hideBox(el); continue; }
+    const pop = eback((t - t0) / 0.28);
+    const sk = t >= T.suck ? eio((t - T.suck - i * 0.012) / 0.4) : 0;   // 吸向中间
+    const x = lerp(PILE_X, HOOK_X + 540, sk), y = lerp(PILE_Y(i), 610, sk);
+    /* 两张代码卡弹出前，整摞卡先淡干净：卡身收尾淡出，卡上的字更早淡出，代码出现时不叠字 */
+    const sc = pop * lerp(1, 0.25, sk), op = (1 - c01((sk - 0.6) / 0.4)) * (1 - c01((t - (T.codeIn - 0.1)) / 0.1));
+    if (op <= 0.02 || !showIn(el, x, 155 * sc, c)) { hideBox(el); continue; }
+    showBox(el);
+    el.style.opacity = f3(op);
+    el.__txt.style.opacity = f3(1 - c01((t - T.suck) / 0.12));
+    el.style.transform = 'translate(' + f1(x - 150 * sc) + 'px,' + f1(y - 30 * sc) + 'px) scale(' + f3(sc) + ')';
+  }
+}
+
+/* 12-bench — 作坊另一头的工作台：上面摆着一模一样的三步（拿面包 / 抹酱 / 盖起来）。 */
+const benchEl = mk('wbench',
+  '<svg id="bench" viewBox="-220 -210 440 220" style="overflow:visible;position:absolute;left:0;top:0">' +
+  '<rect x="-206" y="-196" width="412" height="28" rx="10" fill="#c98a5a" stroke="' + C.ink + '" stroke-width="5"/>' +
+  '<rect x="-180" y="-168" width="26" height="168" fill="#b9814e" stroke="' + C.ink + '" stroke-width="5"/>' +
+  '<rect x="154" y="-168" width="26" height="168" fill="#b9814e" stroke="' + C.ink + '" stroke-width="5"/>' +
+  '<rect x="-154" y="-88" width="308" height="18" fill="#b9814e" stroke="' + C.ink + '" stroke-width="4"/>' +
+  '</svg>');
+shrink(benchEl, [-220, -210, 440, 220], 1);
+const benchCards = CARD_TXT.map((s) => regTextBox(mk('wbench', '<div class="bcard"><span>' + s + '</span></div>')));
+function renderBench(t, c) {
+  const on = showIn(benchEl, L.bench.x, 230, c);
+  benchEl.style.visibility = on ? '' : 'hidden';
+  if (on) put(benchEl, L.bench.x, GROUND);
+  benchCards.forEach((el, i) => {
+    const x = L.bench.cards[i];
+    if (!showIn(el, x, 60, c)) { hideBox(el); return; }
+    showBox(el);
+    el.style.transform = 'translate(' + f1(x - 52) + 'px,' + f1(GROUND - 196 - 132) + 'px)';
+  });
+}
+
+/* 13-render — 逐帧渲染、字幕、进度条、确定性 seek / __state / __sfx。 */
+const GLOW_BOX = [LOOP_X + 90, 290, 900, 700];
+$('wglow').style.cssText = 'position:absolute;left:' + GLOW_BOX[0] + 'px;top:' + GLOW_BOX[1] + 'px;width:' + GLOW_BOX[2] + 'px;height:' + GLOW_BOX[3] + 'px;' +
+  'background:radial-gradient(ellipse at 50% 50%,rgba(63,154,95,.5) 0%,rgba(63,154,95,.18) 42%,rgba(63,154,95,0) 70%)';
+
+function renderHud(t) {
+  $('bar').style.width = (t / TOTAL * 1080).toFixed(1) + 'px';
+  let line = '', sw = 0;
+  for (const s of TIMELINE.shots) for (const c of (s.subs || [])) if (t >= c.t0 && t < c.t1) { line = c.text; sw = Math.min(c01((t - c.t0) / 0.08), c01((c.t1 - t) / 0.08)); }
+  const sub = $('sub');
+  setT(sub, line); sub.hidden = !line;
+  sub.style.opacity = Math.max(sw, 0.02).toFixed(3);
+  sub.style.transform = 'translateX(-50%)';
+  /* 镜 16：画面边缘泛红 */
+  const vg = win(t, T.red, S(17).start, 0.4), v = $('vign');
+  v.hidden = vg <= 0.01; if (!v.hidden) v.style.opacity = f3(vg * (0.7 + 0.3 * Math.sin(t * 9)));
+  /* 镜 17：环路、计数器、两张代码卡亮起绿光 */
+  const gg = win(t, T.recapOn, S(18).start, 0.45), g = $('wglow');
+  g.hidden = gg <= 0.01; if (!g.hidden) g.style.opacity = f3(gg * (0.85 + 0.15 * Math.sin(t * 3)));
+  /* 硬切处的一次白闪 */
+  let fl = 0; for (const c of CUTS) { const u = (t - c) / 0.16; if (u >= 0 && u < 1) fl = Math.max(fl, 0.5 * (1 - u)); }
+  const f = $('flash'); f.hidden = fl <= 0.01; if (!f.hidden) f.style.opacity = fl.toFixed(3);
+}
+
+function render(t) {
+  t = clamp(t, 0, TOTAL);
+  const c = camAt(t);
+  camApply(c);
+  renderStage(t, c);
+  renderPile(t, c);
+  renderRing(t, c);
+  renderBench(t, c);
+  renderCards(t, c);
+  renderCode(t, c);
+  renderFrog(t, c);
+  renderSq(t, c);
+  renderBit(t, c);
+  renderHud(t);
+  safeTextPass();
+}
+
+/* 业务状态：order = 计数器此刻的读数；cards = 三张指令卡各自的状态 */
+window.__state = (t) => {
+  t = clamp(Number(t) || 0, 0, TOTAL);
+  return { order: [countAt(t)], cards: CARD_TXT.map((_, i) => (cardPose(i, t) ? cardPose(i, t).cls : 'none')), shot: TIMELINE.shots.filter((s) => t >= s.start).pop().shot };
+};
+window.__sfx = () => {
+  /* 同一时刻只留一个（翻卡和按计数器常常落在同一拍），否则混音时那一下会翻倍 */
+  const uniq = (a) => [...new Set(a.map((x) => Math.round(x * 1000) / 1000))].sort((x, y) => x - y);
+  return {
+    click: uniq([T.codeIn, ...LAPS.flatMap((l) => l.a), T.press1, T.press2, T.press3, ...T.countUp, T.hit10, T.pressStop, T.fold1, T.flagDrop, T.recapOn, T.pick]),
+    ding: uniq([T.hit10]),
+  };
+};
+
+let stopped = false, t0 = null;
+function loop(now) { if (stopped) return; if (t0 === null) t0 = now; const t = (now - t0) / 1000; render(t); if (t < TOTAL) requestAnimationFrame(loop); }
+window.seek = (t) => { stopped = true; render(Number(t) || 0); };
+render(0); requestAnimationFrame(loop);
+
+})();
+</script>
+</body>
+</html>

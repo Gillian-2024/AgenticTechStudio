@@ -1,0 +1,7 @@
+<div id="stage">
+ <div id="scenes" class="abs"></div>
+ <div id="hud" class="abs" style="width:1080px;height:1920px;z-index:40">
+  <div id="sub" hidden></div>
+  <div id="bar"></div>
+ </div>
+</div>

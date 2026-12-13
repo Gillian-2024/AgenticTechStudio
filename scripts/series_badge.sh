@@ -29,7 +29,8 @@ NODE_PATH=$NP node "$T/s.js" "$T/b.html" "$T/badge.png"
 D=$(ffprobe -v error -show_entries format=duration -of csv=p=0 "$IN")
 if [ "$TAIL" = 0 ]; then E0=$(awk -v d="$D" 'BEGIN{printf "%.2f", d+10}'); else E0=$(awk -v d="$D" 'BEGIN{printf "%.2f", d-3}'); fi
 CV="${OUT%.mp4}-cover.png"
-ffmpeg -loglevel error -y -i "$COV" -i "$T/badge.png" -filter_complex "[1]scale=iw*1.2:-1[b];[0][b]overlay=(W-w)/2:$CY" "$CV"
+# 封面角标已由 scripts/cover_v2.js 在模板内绘制（.badge, top:232px）；此处不再叠加，否则封面出现两份角标（2026-12-09 验收员实测 y=150 与 y=232 重复）。视频流角标仍由下方 ffmpeg 叠。
+cp "$COV" "$CV"
 ffmpeg -loglevel error -y -i "$IN" -loop 1 -i "$T/badge.png" -loop 1 -i "$T/badge.png" -i "$CV" -filter_complex \
  "[1]format=rgba,fade=t=in:st=0:d=0.3:alpha=1,fade=t=out:st=2.7:d=0.3:alpha=1[a];[2]format=rgba,fade=t=in:st=$E0:d=0.3:alpha=1[z];[0:v:0][a]overlay=60:214:shortest=1:enable='lt(t,3)'[v1];[v1][z]overlay=60:214:shortest=1:enable='gte(t,$E0)'[v]" \
  -map "[v]" -map 0:a -map 3 -c:v:0 libx264 -pix_fmt yuv420p -crf 18 -c:a copy -c:v:1 png -disposition:v:1 attached_pic -t "$D" "$OUT"

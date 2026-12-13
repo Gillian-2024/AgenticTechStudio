@@ -1,0 +1,22 @@
+<div id="stage">
+ <div id="bg" class="abs"></div>
+ <div id="world"></div>
+ <div id="fore" class="abs"></div>
+ <div id="bitHL" hidden></div>
+ <div id="dim" class="abs"></div>
+ <div id="dark" class="abs"></div>
+ <canvas id="net" width="1080" height="1920"></canvas>
+ <div id="crownHook" class="abs" hidden>
+  <svg viewBox="0 0 240 210" width="240" height="210"><path d="M28 80 L4 22 L72 55 L120 4 L168 55 L236 22 L212 80 Z" fill="#f2b632" stroke="#3b2a5e" stroke-width="8" stroke-linejoin="round"/><rect x="30" y="80" width="180" height="88" rx="22" fill="#d6b896" stroke="#3b2a5e" stroke-width="8"/><circle cx="85" cy="122" r="10" fill="#3b2a5e"/><circle cx="155" cy="122" r="10" fill="#3b2a5e"/><path d="M96 146 q24 18 48 0" fill="none" stroke="#3b2a5e" stroke-width="7" stroke-linecap="round"/></svg>
+ </div>
+ <div id="peek" class="abs" hidden></div>
+ <div id="qc" class="abs" hidden><div id="qCrown"><svg viewBox="0 0 300 250" width="300" height="250"><path d="M30 100 L4 25 L88 66 L150 4 L212 66 L296 25 L270 100 Z" fill="#9a94a6" stroke="#3b2a5e" stroke-width="8" stroke-linejoin="round"/><rect x="34" y="100" width="232" height="112" rx="25" fill="#e4e0ea" stroke="#3b2a5e" stroke-width="8"/><circle cx="104" cy="150" r="12" fill="#3b2a5e"/><circle cx="196" cy="150" r="12" fill="#3b2a5e"/><path d="M116 184 h68" stroke="#3b2a5e" stroke-width="8" stroke-linecap="round"/></svg><div>总调度</div></div><div id="xx"><i></i><i></i></div></div>
+ <div id="hud" class="abs">
+  <div id="gateLabel" hidden>路由器 <i>router</i></div>
+  <div id="internetCard" hidden><h2>互联网 Internet</h2><p>= 网络的网络</p></div>
+  <div id="centerCard" hidden>送信：无总中心</div>
+  <div id="officeLabel" hidden>公司</div>
+  <div id="sub" hidden></div>
+  <div id="bar"></div>
+ </div>
+</div>

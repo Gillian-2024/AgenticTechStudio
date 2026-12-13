@@ -1,0 +1,13 @@
+<div id="stage">
+ <div id="bg" class="abs"></div>
+ <div id="world" class="abs"></div>
+ <div id="fore" class="abs"></div>
+ <svg id="net" viewBox="0 0 1080 1920" width="1080" height="1920"></svg>
+ <div id="hud" class="abs">
+  <div id="lab11" hidden>路由器<i>router</i></div>
+  <div id="card15" class="card" hidden><h2>互联网<i>Internet</i></h2></div>
+  <div id="card22" class="card" hidden><h2>网络的网络</h2></div>
+  <div id="sub" hidden></div>
+  <div id="bar"></div>
+ </div>
+</div>
