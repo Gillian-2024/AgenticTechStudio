@@ -2,7 +2,7 @@
 
 - 日期：2026-11-24
 - 状态：accepted（取代 [ADR-0001](0001-mga-explanation-as-core.md)）
-- 决策人：Gillian
+- 决策人：项目负责人
 
 ## Y-Statement
 

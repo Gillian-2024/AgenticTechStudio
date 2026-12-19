@@ -2,7 +2,7 @@
 
 - 日期：2026-11-24
 - 状态：superseded by [ADR-0002](0002-ai-native-pipeline-as-core.md)
-- 决策人：Gillian
+- 决策人：项目负责人
 
 ## Y-Statement
 

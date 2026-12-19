@@ -2,7 +2,7 @@
 
 - 日期：2026-11-30
 - 状态：accepted（修订 [ADR-0002](0002-ai-native-pipeline-as-core.md) 的素材定位）
-- 决策人：Gillian
+- 决策人：项目负责人
 
 ## Y-Statement
 
