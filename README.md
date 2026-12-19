@@ -11,6 +11,10 @@
 
 动图无声，完整版请下载 MP4。[制作过程](samples/01-insertion-sort/README.md)
 
+## 从选题到涨粉复盘
+
+[五个运营角色与可运行示例](docs/editorial.md) 覆盖热点查证、同账号作品对照、内容策划、小白复述和增长复盘。离线脚本检查交接数据，按平台比较发布后 24 和 72 小时的转化。
+
 ## 现在到哪了
 
 | 项 | 状态 |
@@ -19,7 +23,7 @@
 | 课程地图 | 初版规划 13 季、100 个核心知识点（[地图](curriculum/map.md)） |
 | 第一季「计算机网络」 | ✅ 导览、8 集、番外、总结共 11 集定稿（[大纲](curriculum/s01-network/outline.md)） |
 | 第二季「程序设计」 | ✅ 9 集正片、导览和总结共 11 集定稿并排期（[大纲](curriculum/s02-programming/outline.md) · [排期记录](episodes/bench/combo/s02-publish.md)） |
-| 第三季「数据表示」 | 首批 3 个选题进入策划，尚未出片（[试拍大纲与复盘表](curriculum/s03-data-representation/outline.md)） |
+| 第三季「数据表示」 | 基础排期 18 条，可追加热点，首批逐条审核（[试拍大纲与复盘表](curriculum/s03-data-representation/outline.md)） |
 | 第四季起 | 见课程地图，尚未制作 |
 | 技术练习：自建加密隧道，弄懂路由与加密原理 | ⏳ 未开始 |
 
