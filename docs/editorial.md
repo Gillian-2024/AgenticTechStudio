@@ -4,7 +4,7 @@
 
 1. trend-researcher 查证热点。benchmark-analyst 提供可比较样本或明确缺口。两者都要保留来源。
 2. content-planner 结合上一轮结论定一个问题和实验。screenwriter 写旁白与画面。novice-tester 先盲测再对照，fact-reviewer 独立核实。失败退回编剧。
-3. 合并为单集 JSON，执行下列 review。它只检查字段、日期和审核结果，不判断事实真假。通过后仍须人工审核成片、标题、封面与发布时间。上一季实际收官前不发下一季。
+3. 合并为单集 JSON，执行下列 review。它只检查字段、日期和审核结果，不判断事实真假。剧本确认后按[导演流程](directing.md)制作和独立审片。通过后仍须人工审核成片、标题、封面与发布时间。上一季实际收官前不发下一季。
 4. 发布后由 growth-analyst 分平台整理快照并运行 report，回传下一轮策划。内容纠错优先于流量判断。
 
 ```sh

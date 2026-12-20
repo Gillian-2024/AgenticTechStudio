@@ -1,0 +1,15 @@
+<!doctype html><meta charset="utf-8">
+<style>
+body{margin:0;background:#fff6e8;display:grid;grid-template-columns:repeat(4,1fr);min-width:1280px}
+.demo{height:268px;font:600 19px/26px sans-serif;color:#373150;position:relative;overflow:hidden;background:linear-gradient(#FFF5DB,#C9F0E2 80%,#F0C591 80%);box-shadow:inset 0 0 0 1px #cbb69e}
+span{position:absolute;left:15px;bottom:10px}
+.actor{position:absolute;inset:0}
+</style>
+<body>
+<script src="act.js"></script>
+<script>
+const all=['idle','lift','phone','hesitate','lower','idea','point','count','think','shock','joy','walk','lean','wave','phone','joy'];
+document.body.insertAdjacentHTML('beforeend',all.map((s,j)=>'<div class="demo"><div class="actor" id="a'+j+'"></div><span>'+s+'</span></div>').join(''));
+window.seek=t=>all.forEach((pose,j)=>act({host:'a'+j,x:164,y:217,scale:.88,t:t+j*0.23,pose,u:t%1,face:j===14?-1:1,talk:j%4===3?.66:0}));
+window.seek(.4);
+</script>

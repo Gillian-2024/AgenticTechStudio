@@ -15,6 +15,10 @@
 
 [五个运营角色与可运行示例](docs/editorial.md) 覆盖热点查证、同账号作品对照、内容策划、小白复述和增长复盘。离线脚本检查交接数据，按平台比较发布后 24 和 72 小时的转化。
 
+## 让镜头和声音讲清楚实验
+
+[导演流程和离线检查](docs/directing.md)把角色动机、镜位、物体动作和声音记在同一条时间线上。例如，下载速度再次下降时，保留上次的机位让观众先发现变化，再切到比特重新伸向电话的手。配乐完成后可以对实际 MP4 抽样，找出值得回看的相邻镜和需要听审的答题间隙。
+
 ## 现在到哪了
 
 | 项 | 状态 |
@@ -29,9 +33,9 @@
 
 ## 怎么做的
 
-**每季结构**　每季有独立主题、导览和总结。第一季按 [最初的结构](decisions/0004-season-guide-and-recap.md) 验证制作流程，第二季换成程序设计，测试已有角色和动画组件能否复用。第三季开始按题目难度调整集数和时长，含首尾卡每条少于 60 秒。观众即使先刷到中间一集，也能看懂问题、看到验证、带走答案。
+**每季结构**　每季有独立主题、导览和总结。第一季按 [最初的结构](decisions/0004-season-guide-and-recap.md) 验证制作流程，第二季换成程序设计，测试已有角色和动画组件能否复用。第三季开始按题目难度调整集数和时长，有需要时用两到三分钟把实验讲清楚。观众即使先刷到中间一集，也能看懂问题、看到验证、带走答案。
 
-**第三季怎么选题**　先试算式、课表和乱码三种问题。每条记录观看、收藏和新增关注，检查观众能否复述结论，再决定下一批拍什么。[试拍大纲](curriculum/s03-data-representation/outline.md) 附有可复制的记录表和选题示例。
+**第三季怎么选题**　开场番外从截图打码切入，导览覆盖七组实验，再从下载速度和手机容量进入正片。每条记录观看、收藏和新增关注，检查观众能否复述结论，再决定下一批拍什么。[试拍大纲](curriculum/s03-data-representation/outline.md) 附有可复制的记录表和选题示例。
 
 **内容**：先按计算机学科排出课程（参照 ACM/IEEE CS2023），再到字节跳动 Seed 开源的 MGA 数据集里按知识点找现成的故事和比喻。MGA 里有大量把技术知识改写成冒险故事的文本，但原文也有错，只当素材用，不直接当剧本（[ADR-0003](decisions/0003-curriculum-first.md)）。
 
@@ -53,9 +57,12 @@
 | 编剧 + 分镜 | 编剧 Agent | 产出方。剧本和分镜表是同一份文件，没必要拆 |
 | 学科顾问 | 复核员 Agent | 查编剧的产出；写的人不能查自己 |
 | 观众测试（CTW 形成性研究） | 小白测试员 Agent | 只能看旁白和画面两列，读过资料的角色测不出小白会怎么误解 |
-| 角色设计 + 原画 + 动画 + 音效 + 合成 | 动画师 Agent（每集一个新的） | 产出方。代码渲染里这几样共用一套时间线和画面代码，拆开反而要来回交接 |
+| 动画导演 | animation-director | 确定观众每次要看什么证据，设计机位、停顿和反转 |
+| 角色表演导演 | performance-director | 安排角色动机、视线、手与道具的连续动作 |
+| 原画 + 动画 + 音效实现 | 动画师 Agent | 将导演表落实到画面和触发时间 |
 | 检查 / 质检 | 验收员 Agent | 查动画师的产出 |
-| 作曲选曲 + 音效设计 | 音乐音效师 Agent | 挑曲、定情绪和进出点要判断，动画师顾不过来；混音规则固定，交给脚本 |
+| 视听审片 | av-reviewer | 混音后独立听看，定位故事和声画是否兑现 |
+| 声音导演 | sound-designer | 挑曲、定情绪和进出点要判断，动画师顾不过来；混音规则固定，交给脚本 |
 | 配音、节奏检查、渲染导出 | 脚本 | 规则固定，不需要判断 |
 | 制片（派活、汇总、提交） | 主会话 | 编排者，不产出内容 |
 | 导演审片 | 人 | 大纲、剧本、成片三处拍板 |
@@ -89,14 +96,14 @@ flowchart TB
 
     subgraph L3["③ 画面与发布 · 每集一次"]
         direction LR
-        D0["逐镜静帧自查<br/><small>动画师 Agent</small>"] --> D1["做动画、音效、封面<br/><small>动画师 Agent</small>"]
+        DA["动画导演 → 表演导演 → 声音导演"] --> DB["检查导演表和时间线"] --> D0["逐镜静帧自查<br/><small>动画师 Agent</small>"] --> D1["做动画、音效、封面<br/><small>动画师 Agent</small>"]
         D1 --> P3{"抽帧把关<br/><small>主会话</small>"}
         P3 -- "共性问题：先改规则" --> D0
         P3 -- "过" --> C3{"验收通过？<br/><small>验收员 Agent</small>"}
         C3 -- "否：修一轮" --> D1
         C3 -- "是" --> M1["选曲、编排配乐<br/><small>音乐音效师 Agent</small>"]
         M1 --> D3["混音 + 导出 MP4<br/><small>脚本</small>"]
-        D3 --> H3{"人审视频"}
+        D3 --> DC["独立视听审片"] --> H3{"人审视频"}
         H3 -- "否：微调" --> D1
         H3 -- "是" --> D4["出发布包<br/><small>脚本</small>"]
         D4 --> H4["四平台手动发布<br/><small>人</small>"]
@@ -108,9 +115,9 @@ flowchart TB
     classDef agent fill:#e3edff,stroke:#3b6fd8,color:#1b2a4a
     classDef human fill:#ffe9c7,stroke:#e08a00,stroke-width:2px,color:#4a2c00
     classDef script fill:#f1f1f1,stroke:#999,stroke-dasharray:4 3,color:#333
-    class A1,A3,A4,A5,A6,B1,C1,D0,D1,C3,M1 agent
+    class A1,A3,A4,A5,A6,B1,C1,DA,D0,D1,C3,M1,DC agent
     class H1,H2,H3,H4 human
-    class A2,S1,D3,D4,P3 script
+    class A2,S1,DB,D3,D4,P3 script
 ```
 
 > **蓝色 = Agent，橙色 = 人审，灰色虚线 = 脚本或主会话。** 角色分工见上一节；人审任务的写法见 [docs/review-tasks.md](docs/review-tasks.md)。
@@ -130,6 +137,7 @@ flowchart TB
 | 剧本 | 改编素材、开头 3 秒抛出认知反差 | 分镜表 `eNN.md` | `concept-explainer`、`hook-pacing` skill |
 | 准确性 | 说法逐条核对一手来源，标比喻边界和简化；独立审查 + 小白复述 | 剧本内四张表 | `fact-gate` skill |
 | 配音 | 配音先行，按实际时长排时间线，带逐字时间戳 | `timeline.json`、`voiceover.m4a` | `scripts/build_timeline.py`、`scripts/pacing_report.py`、`voice-beat-sync` skill |
+| 导演 | 逐镜安排场景、景别、表演、声音与转折 | `direction.json`、复看片段 | `scripts/director_check.py` |
 | 动画 | 代码渲染 HTML 动画，动作踩在词上；配音效与封面 | `index.html`（确定性 `seek(t)`） | `character-rig` skill、[动画质量规范](research/motion-quality-spec.md) |
 | 验收 | 主会话先抽帧把关；验收员 Agent 截帧检查状态、字幕、节拍、瑕疵 | 联系表、缺陷清单 | `scripts/contact_sheet.js`、`scripts/qa_check.js`、`scripts/frame_audit.js`、`scripts/keyframes.js` |
 | 配乐 | 每季一套免版税曲子（主题曲 + 讲解铺底），人声出来时音乐自动压低 | `music.json`、配乐版 MP4 | `scripts/music_probe.py`、`scripts/build_bgm.py`、`scripts/mix_bgm.sh`；曲子来源见 [assets/music/LICENSES.md](assets/music/LICENSES.md) |

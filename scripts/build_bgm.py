@@ -14,6 +14,7 @@ and scripts/export_mp4.sh's gain + limiter sets the final -16 LUFS.
 """
 
 import json
+import math
 import os
 import subprocess
 import sys
@@ -41,6 +42,24 @@ def plan(tl, cfg):
             {"t0": t_last, "t1": tl["total"], "track": "theme"}]
 
 
+def rest_filter(rests, duration):
+    """Apply timed rests to the assembled score before adding voice and effects."""
+    if not isinstance(rests, list):
+        raise ValueError("rests must be a list")
+    fades = []
+    previous = 0
+    for pair in rests:
+        if (not isinstance(pair, list) or len(pair) != 2 or
+                not all(type(n) in (int, float) and math.isfinite(n) for n in pair)
+                or not previous <= pair[0] < pair[1] <= duration):
+            raise ValueError("rests must be sorted, disjoint [start, end] pairs within the episode")
+        start, previous = pair
+        fades.append(f"clip(max(({start}-t)/0.08,(t-{previous})/0.08),0,1)")
+    if not fades:
+        return None
+    return "aeval=exprs='val(ch)*" + "*".join(fades) + "':c=same"
+
+
 def main():
     ep, src, dst = sys.argv[1:4]
     cfg = dict(DEFAULT)
@@ -48,6 +67,7 @@ def main():
         cfg.update(json.load(open(sys.argv[4])))
     tl = json.load(open(os.path.join(ep, "timeline.json")))
     total = tl["total"]
+    rests = rest_filter(cfg.get("rests", []), total)
     segs = plan(tl, cfg)
     tmp = tempfile.mkdtemp(prefix="bgm-")
     parts = []
@@ -77,6 +97,11 @@ def main():
             last = out
         subprocess.run(["ffmpeg", "-loglevel", "error", "-y", *ins, "-filter_complex", ";".join(chain), "-map", last, bed],
                        check=True)
+    if rests:
+        quiet_bed = os.path.join(tmp, "bed-with-rests.wav")
+        subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", bed, "-af", rests, quiet_bed],
+                       check=True)
+        bed = quiet_bed
     mixed = os.path.join(tmp, "mixed.m4a")
     subprocess.run(["sh", os.path.join(ROOT, "scripts", "mix_bgm.sh"), os.path.join(ep, "voiceover_sfx.m4a"), bed,
                     str(total), mixed, "0"], check=True, capture_output=True)
