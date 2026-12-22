@@ -10,7 +10,7 @@
 const fs = require("fs");
 const puppeteer = require("puppeteer-core");
 const S = (ms) => new Promise((r) => setTimeout(r, ms));
-const COL = "比特照卡片｜程序设计";
+const COL = process.env.ATS_COLLECTION?.trim() || "比特照卡片｜程序设计";
 
 function dy(md, section) {
   const b = fs.readFileSync(md, "utf8").split(/\n## /).find((x) => x.startsWith(section));
@@ -23,6 +23,8 @@ function dy(md, section) {
 
 (async () => {
   const [md, section, dir, key, when] = process.argv.slice(2);
+  const { timestamp, navigateMonth } = require("./schedule");
+  timestamp(when);
   const m = dy(md, section);
   const b = await puppeteer.connect({ browserURL: "http://127.0.0.1:9222", defaultViewport: null, protocolTimeout: 90000 });
   let g, fresh = true;
@@ -115,8 +117,17 @@ function dy(md, section) {
   const openPicker = async () => { if (!(await g.$(".semi-datepicker-switch"))) { const e = await g.$(TI); await e.evaluate((x) => x.scrollIntoView({ block: "center" })); await S(300); const bx = await e.boundingBox(); await g.mouse.click(bx.x + bx.width / 2, bx.y + bx.height / 2); await S(1200); } };
   for (let k = 0; k < 3 && (await cur()).slice(0, 10) != day; k++) {
     await openPicker();
-    const nav = await g.$eval(".semi-datepicker-navigation", (x) => x.innerText.replace(/\s+/g, ""));
-    if (nav != `${Y}年${Mo}月`) { await click(() => { const e = [...document.querySelectorAll(".semi-datepicker-navigation button")].pop(); if (!e) return false; e.setAttribute("data-q", "1"); return true; }); continue; }
+    await navigateMonth(when,
+      () => g.$eval(".semi-datepicker-navigation", x => x.innerText),
+      async dir => {
+        if (!await click(dir => {
+          const buttons = [...document.querySelectorAll(".semi-datepicker-navigation button")];
+          const e = dir > 0 ? buttons.at(-1) : buttons[0];
+          if (!e || e.disabled) return false;
+          e.setAttribute("data-q", "1");
+          return true;
+        }, dir)) throw Error("Month arrow not found");
+      });
     await click((D0) => { const e = [...document.querySelectorAll(".semi-datepicker-day")].find((x) => x.getBoundingClientRect().width > 0 && x.innerText.trim() == String(D0) && !/disabled|offset/.test(x.className)); if (!e) return false; e.setAttribute("data-q", "1"); return true; }, D0);
   }
   const wheel = async (cls, v, at) => {
@@ -147,6 +158,7 @@ function dy(md, section) {
   // 但「完成」不保证把图片提交到作品上——第一季 11 集全部没生效（列表缩略图仍是视频首帧）。
   // 因此封面不再计入 READY 条件；发布后必须去内容管理核对缩略图，必要时在 App 里修改封面。
   const ok = got.title == m.title && m.topics.every((t) => got.desc.includes("#" + t)) && got.collection && got.ai && got.time == when;
+  if (!ok) process.exitCode = 1;
   console.log(ok ? `READY ${key} ${when} (filled; click 发布 to schedule)` : "CHECK FAILED; page left open, rerun reuses it");
   console.log("WARNING 抖音封面：PC 端上传封面不可信（2026-12-13 第一季 11 集全部未生效）；发布后必须核对作品列表缩略图，必要时在 App 修改封面。");
   b.disconnect();

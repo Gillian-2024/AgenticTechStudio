@@ -2,7 +2,7 @@
 
 用多个 AI Agent 分工协作，把计算机知识做成面向小白、有趣且讲得对的科普短视频。从排课、写剧本、核对事实到动画成片，每一步都由 Agent 完成，人只在三个节点审核。整个流水线和每次踩的坑都公开在这个仓库里。
 
-**12-21 更新｜第三季「数据表示」18 集成片已通过人工审核，四平台排期进行中。** [查看全季安排](curriculum/s03-data-representation/outline.md) · [查看导演与视听复审流程](docs/directing.md)
+**12-22 更新｜第三季 18 集已定稿，四平台 72 个档期中已核验 61 个，11 个待预约窗口开放。** [查看全季安排](curriculum/s03-data-representation/outline.md) · [运行排期演练](docs/scheduling.md) · [查看导演与视听复审流程](docs/directing.md)
 
 **样片 01：插入排序**（48 秒）
 
@@ -29,9 +29,15 @@
 | 课程地图 | 初版规划 13 季、100 个核心知识点（[地图](curriculum/map.md)） |
 | 第一季「计算机网络」 | ✅ 导览、8 集、番外、总结共 11 集定稿（[大纲](curriculum/s01-network/outline.md)） |
 | 第二季「程序设计」 | ✅ 9 集正片、导览和总结共 11 集定稿并排期（[大纲](curriculum/s02-programming/outline.md) · [排期记录](episodes/bench/combo/s02-publish.md)） |
-| 第三季「数据表示」 | 导览、打码番外、15 集正片和总结共 18 集定稿。计划 12 月 24 日双更，之后日更至 1 月 9 日，已有预约待调整（[全季安排与复盘表](curriculum/s03-data-representation/outline.md)） |
+| 第三季「数据表示」 | 导览、打码番外、15 集正片和总结共 18 集定稿。计划 12 月 24 日双更，之后日更至 1 月 9 日，17 个旧档期已改期并核验（[全季安排与复盘表](curriculum/s03-data-representation/outline.md)） |
 | 第四季起 | 见课程地图，尚未制作 |
 | 技术练习：自建加密隧道，弄懂路由与加密原理 | ⏳ 未开始 |
+
+### 四平台预约进度
+
+截至 12 月 22 日，视频号已确认 18/18，B 站 15/18，小红书和抖音各 14/18。统计依据为管理页中的作品、定时状态和完整时间。实际发布另行核验。
+
+[定时发布与改期指南](docs/scheduling.md) 提供离线示例。公开脚本可预填表单、判断该新建还是编辑原稿，并检查跨年日期。自动提交需要在授权环境接入平台适配器。
 
 ## 怎么做的
 
@@ -108,7 +114,12 @@ flowchart TB
         D3 --> DC["独立视听审片"] --> H3{"人审视频"}
         H3 -- "否：微调" --> D1
         H3 -- "是" --> D4["出发布包<br/><small>脚本</small>"]
-        D4 --> H4["四平台手动发布<br/><small>人</small>"]
+        D4 --> S1A["按平台查重与核对预约窗口"]
+        S1A --> S2A["新建或编辑原稿，校验年月日与时分"]
+        S2A --> H4["人工确认或授权提交"]
+        H4 --> S3A{"管理页作品、定时状态和时间一致？"}
+        S3A -- 是 --> S4A["记录预约回执，待上线核验"]
+        S3A -- 否 --> S5A["保留锁，复核原稿，禁止重投"]
     end
 
     L1 ==>|大纲通过| L2
@@ -119,7 +130,7 @@ flowchart TB
     classDef script fill:#f1f1f1,stroke:#999,stroke-dasharray:4 3,color:#333
     class A1,A3,A4,A5,A6,B1,C1,DA,D0,D1,C3,M1,DC agent
     class H1,H2,H3,H4 human
-    class A2,S1,DB,D3,D4,P3 script
+    class A2,S1,DB,D3,D4,P3,S1A,S2A,S3A,S4A,S5A script
 ```
 
 > **蓝色 = Agent，橙色 = 人审，灰色虚线 = 脚本或主会话。** 角色分工见上一节；人审任务的写法见 [docs/review-tasks.md](docs/review-tasks.md)。
@@ -145,7 +156,7 @@ flowchart TB
 | 配乐 | 每季一套免版税曲子（主题曲 + 讲解铺底），人声出来时音乐自动压低 | `music.json`、配乐版 MP4 | `scripts/music_probe.py`、`scripts/build_bgm.py`、`scripts/mix_bgm.sh`；曲子来源见 [assets/music/LICENSES.md](assets/music/LICENSES.md) |
 | 导出 | 逐帧截图 + ffmpeg 合成，嵌入竖版封面；另出 16:9 和 4:3 横版封面（`scripts/cover_wide.js`），整条音轨固定增益到 -16 LUFS | MP4 | `scripts/render_frames.js`、`scripts/export_mp4.sh` |
 | 导览 / 总结 | 每季首尾各一集；总结用正片原画面闪回 | `guide.md`、`recap.md` | `scripts/grab_frames.js`（从正片页面截片段） |
-| 发布 | 个人号没有官方上传接口：四个平台都用浏览器自动化填表并设好定时，人点发布；标签和话题按「先相关、再热度」挑，匹配的平台活动一并参加 | `publish.md`（四平台标题、简介、标签、话题、活动）+ 成片 + 三比例封面 | `scripts/publish_{bili,xhs,douyin,wxchannels}.js`、`scripts/publish_pack.py`、[标签和活动规则](docs/publish-tags.md) |
+| 发布 | 按实际窗口补排，已有预约编辑原稿，提交后独立回读 | 发布包、计划与预约回执 | [排期决策](scripts/schedule.js) · [四平台操作说明](docs/scheduling.md) |
 
 ## 做了什么
 
@@ -161,6 +172,7 @@ flowchart TB
 | 12-13 | 第二季「程序设计」全部定稿：9 集正片 + 导览 + 总结，11 集排到 12-14 到 12-23（导览 12-14 10:00 全平台、每日一集、总结 12-23 12:00）；新增合集封面 1:1（`s02-collection-cover-1x1.png`）；四个发布脚本按第二季合集名适配，修 B 站分区单级显示 / 创作声明下拉 leave 动画 / 标签加话题上限 10，修视频号短标题字符限制（不认「」和逗号、≤16 字）；`final/` 按季分两个文件夹；流水线沉淀两条硬规则：每季必含导览和总结（大纲没列也补）、发布后必须逐一核对平台实际显示的封面（`episodes/bench/combo/s02-publish.md`） |
 | 12-20 | 更新第二季制作进度。第三季加入独立问题卡、复验步骤和发布后复盘，按首批反馈调整后续集数。 |
 | 12-21 | 第三季 18 集审片完成，进入四平台排期。[制作流水线](.claude/workflows/season-animate.js) 接入动画、表演和声音导演，新增[角色动作库](assets/characters/bit/README.md)、[导演表检查](scripts/director_check.py)和[成片抽帧复审](scripts/frame_audit.js)。 |
+| 12-22 | [四平台排期](docs/scheduling.md)加入首日双更、日更改期、窗口补排和提交超时查重。修复跨年选月，补充[预约与回执测试](tests/test_schedule.js)。 |
 
 ## 想自己做一遍，可以怎么做
 

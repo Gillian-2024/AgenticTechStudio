@@ -33,6 +33,8 @@ function bili(md, section) {
 
 (async () => {
   const [md, section, dir, key, when] = process.argv.slice(2);
+  const { timestamp, navigateMonth } = require("./schedule");
+  if (when !== undefined) timestamp(when);
   const m = bili(md, section);
   const b = await puppeteer.connect({ browserURL: "http://127.0.0.1:9222", defaultViewport: null, protocolTimeout: 90000 });
   // reuse an open upload page that already holds this episode's video, so a retry never uploads twice
@@ -225,13 +227,16 @@ function bili(md, section) {
     // date: the picker shows one month; step forward with its next arrow until the title matches
     await el(".date-picker-date");
     const [Y, M, D] = d.split("-").map(Number);
-    for (let i = 0; i < 3; i++) {
-      const t = await g.$eval(".date-picker-nav-title", (x) => x.innerText);
-      if (t == `${Y}年${M}月`) break;
-      await g.evaluate(() => { const n = document.querySelector(".date-picker-nav-wrp"); [...n.querySelectorAll("*")].filter((x) => x.offsetParent && !x.children.length && x.tagName != "P").pop()?.click(); });
-      await S(600);
-    }
-    await g.evaluate((D) => { const e = [...document.querySelectorAll(".date-picker-container .date-item, .date-picker-container .date-item-selected")].find((x) => x.innerText.trim() == String(D)); e.setAttribute("data-ats-d", "1"); }, D);
+    await navigateMonth(when,
+      () => g.$eval(".date-picker-nav-title", x => x.innerText),
+      dir => el(".date-picker-nav-wrp ." + (dir > 0 ? "next" : "prev") + "-btn-month:not(.date-select-disabled)"));
+    await g.evaluate(day => {
+      document.querySelectorAll("[data-ats-d]").forEach(x => x.removeAttribute("data-ats-d"));
+      const cells = [...document.querySelectorAll(".date-picker-container .date-item, .date-picker-container .date-item-selected")]
+        .filter(x => x.offsetWidth && !/disabled|placeholder/.test(x.className) && x.innerText.trim() === String(day));
+      if (cells.length !== 1) throw Error("Unavailable or ambiguous calendar day");
+      cells[0].setAttribute("data-ats-d", "1");
+    }, D);
     await el("[data-ats-d]");
     // time: two columns, hours 00-23 and minutes in 5-minute steps
     await el(".date-picker-timer");
@@ -241,6 +246,7 @@ function bili(md, section) {
     }
     await g.keyboard.press("Escape"); await S(500);
     const shown = await g.evaluate(() => [...document.querySelectorAll(".date-picker-date .date-show, .date-picker-timer .date-show")].map((x) => x.innerText.trim()).join(" "));
+    if (shown !== when) process.exitCode = 1;
     console.log(shown == when ? "READY " + key + " " + shown + " (form filled; click 立即投稿 to schedule)" : "TIME MISMATCH " + shown + " want " + when);
     b.disconnect();
     return;

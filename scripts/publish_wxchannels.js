@@ -10,7 +10,7 @@
 const fs = require("fs");
 const puppeteer = require("puppeteer-core");
 const S = (ms) => new Promise((r) => setTimeout(r, ms));
-const COL = "程序设计入门";
+const COL = process.env.ATS_COLLECTION?.trim() || "程序设计入门";
 const R = "document.querySelector('wujie-app').shadowRoot";
 
 function wx(md, section) {
@@ -26,6 +26,8 @@ function wx(md, section) {
 
 (async () => {
   const [md, section, dir, key, when] = process.argv.slice(2);
+  const { timestamp, navigateMonth } = require("./schedule");
+  timestamp(when);
   const m = wx(md, section);
   const b = await puppeteer.connect({ browserURL: "http://127.0.0.1:9222", defaultViewport: null, protocolTimeout: 90000 });
   let g, fresh = true;
@@ -102,11 +104,12 @@ function wx(md, section) {
   const DD = `${TI}.closest("dl").querySelector(".weui-desktop-picker__dd")`;
   for (let k = 0; k < 4 && (await ev(`${TI}.value`)) != when; k++) {
     if ((await ev(`getComputedStyle(${DD}).display`)) == "none") await press(TI);
-    for (let i = 0; i < 2; i++) {   // month labels "2026年" "12月"; step right until they match
-      const lab = await ev(`[...${DD}.querySelectorAll(".weui-desktop-picker__panel__label")].map((x) => x.innerText.trim()).join("")`);
-      if (lab == `${Y}年${Mo}月`) break;
-      await press(`${DD}.querySelector(".weui-desktop-btn__icon__right")`);
-    }
+    await navigateMonth(when,
+      () => ev(`[...${DD}.querySelectorAll(".weui-desktop-picker__panel__label")].map(x => x.innerText.trim()).join("")`),
+      async dir => {
+        const side = dir > 0 ? "right" : "left";
+        if (!await press(`${DD}.querySelector(".weui-desktop-btn__icon__${side}")`)) throw Error("Month arrow not found");
+      });
     await press(`[...${DD}.querySelectorAll(".weui-desktop-picker__table a")].find((a) => a.innerText.trim() == "${D0}" && !/faded|disabled/.test(a.className))`);
     await press(`${DD}.querySelector(".weui-desktop-picker__time input")`);
     await press(`[...${DD}.querySelectorAll(".weui-desktop-picker__time__hour li")].find((x) => x.innerText.trim() == "${hh}")`);
@@ -124,6 +127,7 @@ function wx(md, section) {
   })`);
   console.log(JSON.stringify(got));
   const ok = got.title == m.title && got.desc.includes(m.desc) && m.topics.every((t) => got.desc.includes("#" + t)) && got.collection == COL && /含AI生成内容/.test(got.mark) && got.time == when && got.cover;
+  if (!ok) process.exitCode = 1;
   console.log(ok ? `READY ${key} ${when} (filled; click 发表 to schedule)` : "CHECK FAILED; page left open, rerun reuses it");
   b.disconnect();
 })();

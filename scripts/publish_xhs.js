@@ -25,6 +25,8 @@ function xhs(md, section) {
 
 (async () => {
   const [md, section, dir, key, when] = process.argv.slice(2);
+  const { timestamp, navigateMonth } = require("./schedule");
+  timestamp(when);
   const m = xhs(md, section);
   const b = await puppeteer.connect({ browserURL: "http://127.0.0.1:9222", defaultViewport: null, protocolTimeout: 90000 });
   // reuse a publish page that already holds this video
@@ -96,7 +98,7 @@ function xhs(md, section) {
   // 原创声明 switch (may open a confirm dialog)
   const sw = (label) => g.evaluate((label) => { const w = [...document.querySelectorAll(".custom-switch-card")].find((x) => x.innerText.includes(label)); return !!w?.querySelector("input")?.checked; }, label);
   // 合集: join the season collection, creating it the first time
-  const COL = "比特照卡片｜程序设计";
+  const COL = process.env.ATS_COLLECTION?.trim() || "比特照卡片｜程序设计";
   if (!(await g.evaluate((n) => (document.querySelector(".collection-plugin-wrapper")?.innerText || "").includes(n), COL))) {
     await click(() => { const e = document.querySelector(".collection-plugin-wrapper"); e.setAttribute("data-q", "1"); return true; });
     if (!(await click((n) => { const e = [...document.querySelectorAll("*")].filter((x) => x.getBoundingClientRect().width > 0 && x.childElementCount == 0 && x.innerText?.trim() == n).pop(); if (!e) return false; e.setAttribute("data-q", "1"); return true; }, COL))) {
@@ -131,28 +133,42 @@ function xhs(md, section) {
   const [day, hm] = when.split(" "); const [Y, Mo, D] = day.split("-").map(Number); const [hh, mm] = hm.split(":");
   await click(() => { const e = [...document.querySelector(".post-time-switch-container").parentElement.querySelectorAll("input.d-text")].find((x) => /\d{4}-/.test(x.value)); e.setAttribute("data-q", "1"); return true; });
   const P = ".post-time-date-picker-popover-class";
-  for (let i = 0; i < 3; i++) {   // step months forward with the single-arrow (3rd header icon) until it matches
-    const t = await g.$eval(P + " .d-datepicker-selector", (x) => x.innerText.replace(/\s+/g, ""));
-    if (t == `${Y}年${Mo}月`) break;
-    await click((P) => { const e = document.querySelectorAll(P + " .d-datepicker-header .d-clickable")[2]; e.setAttribute("data-q", "1"); return true; }, P);
-  }
-  await click(({ P, D }) => { const e = [...document.querySelectorAll(P + " .d-datepicker-cell")].find((x) => !/disabled|placeholder/.test(x.className) && x.innerText.trim() == String(D)); if (!e) return false; e.setAttribute("data-q", "1"); return true; }, { P, D });
+  await navigateMonth(when,
+    () => g.$eval(P + " .d-datepicker-selector", x => x.innerText),
+    async dir => {
+      const moved = await click(({ P, dir }) => {
+        const icons = [...document.querySelectorAll(P + " .d-datepicker-header span.d-clickable")]
+          .filter(x => x.offsetWidth && x.querySelector("svg"));
+        if (icons.length !== 4) return false;
+        icons[dir > 0 ? 2 : 1].setAttribute("data-q", "1");
+        return true;
+      }, { P, dir });
+      if (!moved) throw Error("Month arrow not found");
+    });
+  if (!await click(({ P, D }) => {
+    const days = [...document.querySelectorAll(P + " .d-datepicker-cell")]
+      .filter(x => x.offsetWidth && !/disabled|placeholder/.test(x.className) && x.innerText.trim() === String(D));
+    if (days.length !== 1) return false;
+    days[0].setAttribute("data-q", "1");
+    return true;
+  }, { P, D })) throw Error("Unavailable or ambiguous calendar day");
   for (const [col, v] of [[0, hh], [1, mm]])
     await click(({ P, col, v }) => { const bar = document.querySelector(P)?.querySelectorAll(".d-timepicker-timebar")[col]; const e = bar && [...bar.querySelectorAll(".d-timepicker-time")].find((x) => x.innerText.trim() == v); if (!e) return false; e.scrollIntoView({ block: "center" }); e.setAttribute("data-q", "1"); return true; }, { P, col, v });
   await S(600);
 
-  const got = await g.evaluate(() => ({
+  const got = await g.evaluate((collection) => ({
     video: /重新上传/.test(document.body.innerText),
     title: document.querySelector('input[placeholder^="填写标题"]').value,
     body: document.querySelector(".tiptap.ProseMirror").innerText,
     topics: [...document.querySelectorAll(".tiptap.ProseMirror .tiptap-topic, .tiptap.ProseMirror [data-topic], .tiptap.ProseMirror a")].map((x) => x.innerText.trim()),
     original: !![...document.querySelectorAll(".custom-switch-card")].find((x) => x.innerText.includes("原创声明"))?.querySelector("input")?.checked,
     type: [...document.querySelectorAll(".d-select")].map((x) => x.innerText.trim()).find((t) => /AI合成|内容类型声明/.test(t)),
-    collection: (document.querySelector(".collection-plugin-wrapper")?.innerText || "").includes("比特照卡片"),
+    collection: (document.querySelector(".collection-plugin-wrapper")?.innerText || "").includes(collection),
     time: [...document.querySelector(".post-time-switch-container").parentElement.querySelectorAll("input.d-text")].map((x) => x.value).find((v) => /\d{4}-/.test(v)),
-  }));
+  }), COL);
   console.log(JSON.stringify(got));
   const ok = got.video && got.collection && got.title == m.title && got.original && /AI合成/.test(got.type || "") && got.time == when && m.topics.every((t) => got.body.includes("#" + t));
+  if (!ok) process.exitCode = 1;
   console.log(ok ? `READY ${key} ${when} (filled; click 发布 to schedule)` : "CHECK FAILED; page left open, rerun reuses it");
   b.disconnect();
 })();
