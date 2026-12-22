@@ -48,6 +48,17 @@ function decide(job, view) {
   timestamp(slot)
   assert(key && account && platform && hash, 'missing identity')
   if (view.complete !== true || view.blocked !== false || view.account !== account || view.platform !== platform) return 'hold'
+  if (!Array.isArray(view.rows)) return 'hold'
+  const ids = new Set()
+  for (const row of view.rows) {
+    if (!row?.id || !row.key || ids.has(row.id) ||
+        !['scheduled', 'published', 'review'].includes(row.status)) return 'hold'
+    ids.add(row.id)
+    if (row.status === 'scheduled' || row.slot) {
+      try { timestamp(row.slot) } catch { return 'hold' }
+    }
+    if (row.key !== key && (row.slot === slot || row.id === job.previousId)) return 'hold'
+  }
   const hits = view.rows.filter(r => r.key === key)
   if (hits.length > 1) return 'hold'
   const old = hits[0]
@@ -58,7 +69,6 @@ function decide(job, view) {
   if (old?.status === 'scheduled' && old.slot === slot) return 'confirmed'
   if (view.pending !== false || (old && old.status !== 'scheduled')) return 'verify'
   if (old) timestamp(old.slot)
-  if (view.rows.some(r => r.slot === slot)) return 'hold'
   const now = timestamp(view.now)
   if (timestamp(slot) <= now || (old && timestamp(old.slot) <= now)) return 'hold'
   const min = timestamp(view.earliest), max = timestamp(view.latest)
@@ -72,6 +82,9 @@ function decide(job, view) {
 async function runOne(job, adapter) {
   const before = await adapter.snapshot(job)
   const action = decide(job, before)
+  if (['confirmed', 'published'].includes(action) && before.pending === true) {
+    await adapter.record(job, before.rows.find(r => r.key === job.key))
+  }
   if (!['create', 'edit'].includes(action)) return action
   const id = before.rows.find(r => r.key === job.key)?.id
   const form = await adapter.prepare(job, action, id)
@@ -84,7 +97,8 @@ async function runOne(job, adapter) {
   const after = await adapter.snapshot(job)
   const state = decide(job, after)
   const row = after.rows.find(r => r.key === job.key)
-  if (state !== 'confirmed' || (id && row.id !== id)) return 'verify'
+  if (state === 'hold') return 'hold'
+  if (!['confirmed', 'published'].includes(state) || (id && row.id !== id)) return 'verify'
   await adapter.record(job, row)
   return state
 }

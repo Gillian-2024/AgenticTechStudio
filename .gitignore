@@ -8,3 +8,7 @@ out/
 .DS_Store
 __pycache__/
 assets/music/*.mp3
+
+# Private publishing plans, local receipts and browser session state
+.ats-local/
+*.private.json

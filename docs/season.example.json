@@ -1,0 +1,56 @@
+{
+  "season": "demo",
+  "first": "2030-12-31",
+  "port": 9333,
+  "platforms": {
+    "xhs": {
+      "account": "示例账号",
+      "collection": "示例合集",
+      "guide": "10:00",
+      "time": "12:00",
+      "final": "12:00",
+      "leadMinutes": 120,
+      "windowMinutes": 4320
+    },
+    "dy": {
+      "account": "示例账号",
+      "collection": "示例合集",
+      "guide": "10:00",
+      "time": "20:00",
+      "final": "12:00",
+      "leadMinutes": 120,
+      "windowMinutes": 4320
+    },
+    "bili": {
+      "account": "示例账号",
+      "guide": "10:00",
+      "time": "20:00",
+      "final": "12:00",
+      "leadMinutes": 120,
+      "windowMinutes": 4320
+    },
+    "wx": {
+      "account": "示例账号",
+      "collection": "示例合集",
+      "guide": "10:00",
+      "time": "20:00",
+      "final": "12:00",
+      "leadMinutes": 120,
+      "windowMinutes": 4320
+    }
+  },
+  "episodes": [
+    {
+      "key": "01",
+      "section": "第01集"
+    },
+    {
+      "key": "02",
+      "section": "第02集"
+    },
+    {
+      "key": "03",
+      "section": "第03集"
+    }
+  ]
+}

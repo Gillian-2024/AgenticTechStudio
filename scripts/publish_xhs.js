@@ -1,13 +1,12 @@
 // Fill one 小红书 video note and stop before 发布: upload video, set the 3:4 cover, title, body + topics,
 // 合集, 原创声明, 内容类型声明「笔记含AI合成内容」, 定时发布 time. The script never clicks 发布.
-// Runs in a background tab (focus emulation), never brings the window forward.
 //
 // Same Chrome as publish_bili.js (port 9222, logged-in profile ~/.cache/ats-publish-chrome).
 //
 // Usage: node publish_xhs.js <publish.md> <section> <final_dir> <file_key> "YYYY-MM-DD HH:MM"
 //   reads <key>.mp4 and <key>-cover-34.png (the vertical cover cropped to 3:4, y 205-1645)
 const fs = require("fs");
-const puppeteer = require("puppeteer-core");
+const { timestamp, navigateMonth } = require('./schedule');
 const S = (ms) => new Promise((r) => setTimeout(r, ms));
 
 function xhs(md, section) {
@@ -23,34 +22,25 @@ function xhs(md, section) {
   return { title, body, topics };
 }
 
-(async () => {
-  const [md, section, dir, key, when] = process.argv.slice(2);
-  const { timestamp, navigateMonth } = require("./schedule");
-  timestamp(when);
-  const m = xhs(md, section);
-  const b = await puppeteer.connect({ browserURL: "http://127.0.0.1:9222", defaultViewport: null, protocolTimeout: 90000 });
-  // reuse a publish page that already holds this video
-  let g, fresh = true;
-  for (const x of await b.pages())
-    if (x.url().includes("creator.xiaohongshu.com/publish") && (await x.evaluate((k) => document.body.innerText.includes(k + ".mp4"), key).catch(() => false))) { g = x; fresh = false; }
-  if (!g) g = await b.newPage();
+async function fill(g, m, dir, key, when, COL) {
+  if (when !== undefined) timestamp(when);
+  const fresh = true;
   { const c = await g.createCDPSession(); await c.send("Emulation.setFocusEmulationEnabled", { enabled: true }); }
+  await g.bringToFront();
   await g.setViewport({ width: 1440, height: 1300 });   // the cover dialog's 完成 sits below a 1000 px viewport
 
-  const click = async (fn, arg) => {   // tag the element in page, then a real mouse click on its centre
-    await g.evaluate(() => document.querySelectorAll("[data-q]").forEach((x) => x.removeAttribute("data-q")));
-    if (!(await g.evaluate(fn, arg))) return false;
-    const e = await g.$("[data-q]");
-    await e.evaluate((x) => x.scrollIntoView({ block: "center" })); await S(300);
-    const bx = await e.boundingBox(); if (!bx) return false;
-    await g.mouse.click(bx.x + bx.width / 2, bx.y + bx.height / 2); await S(1200); return true;
-  };
+  const { click } = controls(g);
   const byText = (t) => { const e = [...document.querySelectorAll("button,span,div")].filter((x) => x.getBoundingClientRect().width > 0 && x.childElementCount <= 1 && x.innerText?.trim() == t).pop(); if (!e) return false; e.setAttribute("data-q", "1"); return true; };
 
   if (fresh) {
-    await g.goto("https://creator.xiaohongshu.com/publish/publish?source=official&from=tab_switch", { waitUntil: "networkidle2" });
-    await (await g.waitForSelector('input[type=file]', { timeout: 30000 })).uploadFile(`${dir}/${key}.mp4`);
-    await g.waitForFunction(() => /重新上传/.test(document.body.innerText) && !!document.querySelector('input[placeholder^="填写标题"]'), { timeout: 240000 });
+    await g.goto("https://creator.xiaohongshu.com/publish/publish?source=official&from=tab_switch", { waitUntil: "domcontentloaded",timeout:45000 });
+    await S(2800);
+    if(/扫码登录|请先登录|操作过于频繁|安全验证|账号异常/.test(await g.evaluate(()=>document.body.innerText)))throw Error('login or account warning');
+
+  }
+  if(fresh||await g.evaluate(()=>document.body.innerText.includes("拖拽视频到此")&&!document.querySelector("input[type=file]")?.files.length&&!document.body.innerText.includes("重新上传"))){
+    await (await g.waitForSelector('input[type=file]' , { timeout: 30000 })).uploadFile(`${dir}/${key}.mp4`);
+    await g.waitForFunction(() => /重新上传/.test(document.body.innerText) && !!document.querySelector('input[placeholder^="填写标题"]'), { timeout: 240000, polling: 800 });
     await S(3000);
   }
   await click(byText, "我知道了");
@@ -66,6 +56,7 @@ function xhs(md, section) {
     img = await g.waitForSelector('input[type=file][accept^="image"]', { timeout: 8000 }).catch(() => null);
     if (!img) await g.mouse.move(10, 10);
   }
+  if (!img) throw Error("Cover selector missing");
   if (img) { await img.uploadFile(`${dir}/${key}-cover-34.png`); await S(5000); }
   else if (!(await coverOpen())) throw new Error("cover dialog did not open");
   await click(() => { const e = [...document.querySelectorAll(".circle-button-content, button, span")].filter((x) => x.getBoundingClientRect().width > 0 && x.innerText?.trim() == "完成").pop(); if (!e) return false; e.setAttribute("data-q", "1"); return true; });
@@ -97,16 +88,11 @@ function xhs(md, section) {
 
   // 原创声明 switch (may open a confirm dialog)
   const sw = (label) => g.evaluate((label) => { const w = [...document.querySelectorAll(".custom-switch-card")].find((x) => x.innerText.includes(label)); return !!w?.querySelector("input")?.checked; }, label);
-  // 合集: join the season collection, creating it the first time
-  const COL = process.env.ATS_COLLECTION?.trim() || "比特照卡片｜程序设计";
+  // 只选已有合集
   if (!(await g.evaluate((n) => (document.querySelector(".collection-plugin-wrapper")?.innerText || "").includes(n), COL))) {
     await click(() => { const e = document.querySelector(".collection-plugin-wrapper"); e.setAttribute("data-q", "1"); return true; });
     if (!(await click((n) => { const e = [...document.querySelectorAll("*")].filter((x) => x.getBoundingClientRect().width > 0 && x.childElementCount == 0 && x.innerText?.trim() == n).pop(); if (!e) return false; e.setAttribute("data-q", "1"); return true; }, COL))) {
-      await click(byText, "创建合集");
-      const mk = '[...document.querySelectorAll(".d-modal-mask")].find((e) => e.getBoundingClientRect().width > 0 && e.innerText.includes("创建合集"))';
-      await (await g.evaluateHandle(new Function(`return ${mk}.querySelector("input")`))).click(); await g.keyboard.type(COL);
-      await (await g.evaluateHandle(new Function(`return ${mk}.querySelector("textarea")`))).click(); await g.keyboard.type("小老鼠比特摘下信封系上围裙，在作坊里照着指令卡干活，9 集学完程序设计入门");
-      await click(new Function(`const e = [...${mk}.querySelectorAll("button")].find((x) => x.innerText.trim() == "创建并加入"); e.setAttribute("data-q", "1"); return true;`));
+      throw Error('未命中已有合集，不新建，留待检查')
     }
     await S(1000);
   }
@@ -129,6 +115,39 @@ function xhs(md, section) {
   // 定时发布: switch on, then type into the time input
   if (!(await sw("定时发布")))
     await click(() => { const w = [...document.querySelectorAll(".custom-switch-card")].find((x) => x.innerText.includes("定时发布")); w.querySelector(".d-switch").setAttribute("data-q", "1"); return true; });
+  await setSlot(g, when);
+  const got = await g.evaluate((collection) => ({
+    video: /重新上传/.test(document.body.innerText),
+    title: document.querySelector('input[placeholder^="填写标题"]').value,
+    body: document.querySelector(".tiptap.ProseMirror").innerText,
+    topics: [...document.querySelectorAll(".tiptap.ProseMirror .tiptap-topic, .tiptap.ProseMirror [data-topic], .tiptap.ProseMirror a")].map((x) => x.innerText.trim()),
+    original: !![...document.querySelectorAll(".custom-switch-card")].find((x) => x.innerText.includes("原创声明"))?.querySelector("input")?.checked,
+    type: [...document.querySelectorAll(".d-select")].map((x) => x.innerText.trim()).find((t) => /AI合成|内容类型声明/.test(t)),
+    collection: (document.querySelector(".collection-plugin-wrapper")?.innerText || "").includes(collection),
+    time: [...document.querySelector(".post-time-switch-container").parentElement.querySelectorAll("input.d-text")].map((x) => x.value).find((v) => /\d{4}-/.test(v)),
+  }), COL);
+
+  const ok = got.video && got.collection && got.title == m.title && got.original && /AI合成/.test(got.type || "") && got.time == when && m.topics.every((t) => got.body.includes("#" + t));
+  if (!ok) throw Error("Form rejected");
+  console.log(ok ? `READY ${key} ${when} (filled; click 发布 to schedule)` : "CHECK FAILED; inspect the open page before retrying");
+
+}
+
+function controls(g) {
+  const click = async (fn, arg) => {   // tag the element in page, then a real mouse click on its centre
+    await g.evaluate(() => document.querySelectorAll("[data-q]").forEach((x) => x.removeAttribute("data-q")));
+    if (!(await g.evaluate(fn, arg))) return false;
+    const e = await g.$("[data-q]");
+    await e.evaluate((x) => x.scrollIntoView({ block: "center" })); await S(300);
+    const bx = await e.boundingBox(); if (!bx) return false;
+    await g.mouse.click(bx.x + bx.width / 2, bx.y + bx.height / 2); await S(1200); return true;
+  };
+  return { click };
+}
+
+async function setSlot(g, when) {
+  timestamp(when);
+  const { click } = controls(g);
   // the time input opens a calendar + hour/minute columns; pick day, hour, minute (picking the minute closes it)
   const [day, hm] = when.split(" "); const [Y, Mo, D] = day.split("-").map(Number); const [hh, mm] = hm.split(":");
   await click(() => { const e = [...document.querySelector(".post-time-switch-container").parentElement.querySelectorAll("input.d-text")].find((x) => /\d{4}-/.test(x.value)); e.setAttribute("data-q", "1"); return true; });
@@ -155,20 +174,7 @@ function xhs(md, section) {
   for (const [col, v] of [[0, hh], [1, mm]])
     await click(({ P, col, v }) => { const bar = document.querySelector(P)?.querySelectorAll(".d-timepicker-timebar")[col]; const e = bar && [...bar.querySelectorAll(".d-timepicker-time")].find((x) => x.innerText.trim() == v); if (!e) return false; e.scrollIntoView({ block: "center" }); e.setAttribute("data-q", "1"); return true; }, { P, col, v });
   await S(600);
+}
 
-  const got = await g.evaluate((collection) => ({
-    video: /重新上传/.test(document.body.innerText),
-    title: document.querySelector('input[placeholder^="填写标题"]').value,
-    body: document.querySelector(".tiptap.ProseMirror").innerText,
-    topics: [...document.querySelectorAll(".tiptap.ProseMirror .tiptap-topic, .tiptap.ProseMirror [data-topic], .tiptap.ProseMirror a")].map((x) => x.innerText.trim()),
-    original: !![...document.querySelectorAll(".custom-switch-card")].find((x) => x.innerText.includes("原创声明"))?.querySelector("input")?.checked,
-    type: [...document.querySelectorAll(".d-select")].map((x) => x.innerText.trim()).find((t) => /AI合成|内容类型声明/.test(t)),
-    collection: (document.querySelector(".collection-plugin-wrapper")?.innerText || "").includes(collection),
-    time: [...document.querySelector(".post-time-switch-container").parentElement.querySelectorAll("input.d-text")].map((x) => x.value).find((v) => /\d{4}-/.test(v)),
-  }), COL);
-  console.log(JSON.stringify(got));
-  const ok = got.video && got.collection && got.title == m.title && got.original && /AI合成/.test(got.type || "") && got.time == when && m.topics.every((t) => got.body.includes("#" + t));
-  if (!ok) process.exitCode = 1;
-  console.log(ok ? `READY ${key} ${when} (filled; click 发布 to schedule)` : "CHECK FAILED; page left open, rerun reuses it");
-  b.disconnect();
-})();
+module.exports = { setSlot, parse: xhs, fill }
+if (require.main === module) require('./publishing/standalone')(module.exports, "xhs")

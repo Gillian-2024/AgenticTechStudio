@@ -54,7 +54,7 @@ function fake() {
     prepare:async()=>({...job,id:'draft',checked:true,mode:'scheduled'}),
     reserve:async()=>{calls.push('lock'); view={...view,pending:true}; return true},
     submit:async(j,action,id)=>{calls.push([action,id]);view={...view,rows:[row]}},
-    record:async()=>calls.push('receipt')}
+    record:async()=>{calls.push('receipt');view={...view,pending:false}}}
 }
 test('edit in place and confirm only once',async()=>{
   const a=fake()

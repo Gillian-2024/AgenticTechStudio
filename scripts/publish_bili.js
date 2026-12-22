@@ -3,8 +3,6 @@
 // then either click 存草稿 or (with a 5th arg "YYYY-MM-DD HH:MM") turn on 定时发布, pick that time and stop
 // with the form filled, ready for a human to click 立即投稿. B站 drafts drop the SRT, so scheduled posts
 // are filled live on the upload page. The script itself never clicks 立即投稿.
-// Runs in a background tab: focus emulation keeps the page "visible" so B站 does not throttle it, and the
-// window is never brought to the front.
 //
 // Needs a Chrome started with --remote-debugging-port=9222 and a profile already logged in to B站
 // (Chrome 136+ refuses remote debugging on the default profile, so use a separate one):
@@ -15,7 +13,7 @@
 //   section: the publish.md heading start, e.g. "导览" "第1集" "番外" "总结"
 //   file_key: s01-guide / s01-e01 ...; reads <key>.mp4, <key>.srt, <key>-cover-43.png, <key>-cover-169.png
 const fs = require("fs");
-const puppeteer = require("puppeteer-core");
+const { timestamp, navigateMonth } = require('./schedule');
 const S = (ms) => new Promise((r) => setTimeout(r, ms));
 
 function bili(md, section) {
@@ -31,21 +29,17 @@ function bili(md, section) {
   return { title: get("标题"), zone: get("分区").split("›")[0].trim(), intro, tags: get("标签").split("、"), topic: get("话题") };
 }
 
-(async () => {
-  const [md, section, dir, key, when] = process.argv.slice(2);
-  const { timestamp, navigateMonth } = require("./schedule");
+async function fill(g, m, dir, key, when, COL) {
   if (when !== undefined) timestamp(when);
-  const m = bili(md, section);
-  const b = await puppeteer.connect({ browserURL: "http://127.0.0.1:9222", defaultViewport: null, protocolTimeout: 90000 });
-  // reuse an open upload page that already holds this episode's video, so a retry never uploads twice
-  let g, fresh = true;
-  for (const x of await b.pages())
-    if (x.url().includes("upload/video/frame") && (await x.evaluate((k) => (document.querySelector(".file-list-v2-container, [class*=file-item]")?.innerText || "").startsWith(k), key))) { g = x; fresh = false; }
-  if (!g) g = await b.newPage();
+  const fresh = true;
   // keep a background tab live and wide enough (a narrow viewport scrolls sideways and clicks miss)
   { const c = await g.createCDPSession(); await c.send("Emulation.setFocusEmulationEnabled", { enabled: true }); }
+  await g.bringToFront();
   await g.setViewport({ width: 1440, height: 1000 });
-  if (fresh) await g.goto("https://member.bilibili.com/platform/upload/video/frame", { waitUntil: "networkidle2" });
+  if (fresh) await g.goto("https://member.bilibili.com/platform/upload/video/frame", { waitUntil: "domcontentloaded",timeout:45000 });
+    await S(2800);
+    if(/扫码登录|请先登录|操作过于频繁|安全验证|账号异常/.test(await g.evaluate(()=>document.body.innerText)))throw Error('login or account warning');
+
   // real mouse click on the last visible leaf with this text (Vue dropdowns ignore el.click());
   // found in one evaluate and tagged, since walking every node by handle times out on this page
   const clickVis = async (t, scope = "body") => {
@@ -81,9 +75,15 @@ function bili(md, section) {
     if (!want) await clickVis("确认关闭");   // turning 二创 off asks for confirmation
   };
 
-  if (fresh) {
-    // the watermark only applies to a video uploaded after it is ticked, so tick it before uploading
-    await (await g.waitForSelector("input[type=file]", { timeout: 30000 })).uploadFile(`${dir}/${key}.mp4`);
+  const ccOpen=()=>g.evaluate(()=>document.body.innerText.includes("上传文件") && document.body.innerText.includes("上传字幕"));
+  const matched=await g.evaluate(want=>[...document.querySelectorAll(".tag-pre-wrp .label-item-v2-content")].map(e=>e.innerText.trim()).sort().join()===want,[...m.tags,...(m.topic?[m.topic]:[])].sort().join())
+  if (!(await ccOpen())&&!matched) {
+  if (fresh || await g.evaluate(()=>!!document.querySelector(".upload-wrp .bcc-upload-wrapper")&&!document.querySelector('input[placeholder="请输入稿件标题"]')&&document.body.innerText.includes('点击上传或将视频拖拽到此区域'))) {
+    await g.waitForSelector(".upload-wrp .bcc-upload-wrapper",{timeout:30000})
+    await S(2100)
+    if(await g.evaluate(()=>/操作频繁|已达上限|达到上限|安全验证|账号异常|风控|已达今日|投稿次数|请完成验证/.test(document.body.innerText)))throw Error('平台限制，停止')
+    const file=await g.$(".upload-wrp .bcc-upload-wrapper input[type=file]")
+    await file.uploadFile(dir+"/"+key+".mp4")
     await g.waitForSelector('input[placeholder="请输入稿件标题"]', { timeout: 60000 });
     await S(3000);
     await clickText("知道了");
@@ -137,7 +137,8 @@ function bili(md, section) {
   const openClaim = async () => { for (let i = 0; i < 3 && !(await claimOpen()); i++) await open(CL); };
   for (let i = 0; i < 3; i++) {   // retry: the first open sometimes closes again before the click lands
     if (await g.evaluate(() => document.querySelector('input[placeholder="请选择符合您视频内容的创作声明"]').closest(".bcc-select").querySelector("li.selected")?.innerText.trim() == "含AI生成内容")) break;
-    await openClaim(); await clickVis("含AI生成内容", "[data-ats-claim]"); await S(800);
+    if(!await claimOpen()){await g.$eval(CL,x=>{x.scrollIntoView({block:"center"});x.click()});await S(850)}
+    await g.evaluate(()=>[...document.querySelectorAll("[data-ats-claim] li")].find(e=>e.innerText.trim()=="含AI生成内容"&&e.offsetWidth)?.click());await S(850);
   }
   if (!(await g.evaluate(() => !!document.querySelector('input[placeholder="请选择符合您视频内容的创作声明"]').closest(".bcc-select").querySelector(".auth-content .option-text-selected")))) {
     await openClaim(); await clickVis("内容为自制：未经作者允许，禁止转载", "[data-ats-claim]"); await S(600);
@@ -153,6 +154,9 @@ function bili(md, section) {
   }
   await S(1500);   // changing 分区 resets the auto tags, so tags come after it
 
+  for(let i=0;i<12;i++){
+    const n=await g.evaluate(()=>{const e=[...document.querySelectorAll(".tag-pre-wrp .close")].find(e=>e.offsetWidth);if(!e)return 0;e.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true}));return 1});if(!n)break;await S(450)
+  }
   // clear the tag box (B站 pre-fills tags from the file name / 分区)
   for (let i = 0; i < 15; i++) {
     const n = await g.evaluate(() => { document.querySelectorAll("[data-ats-x]").forEach((x) => x.removeAttribute("data-ats-x"));
@@ -182,15 +186,27 @@ function bili(md, section) {
     await S(1200);
   }
 
+  }
+  const waitUploaded=async()=>{
+    for(let n=0;n<125;n++){
+      const active=await g.evaluate(()=>[document.querySelector(".file-list-v2-container, [class*=file-item]")?.innerText||"",document.body.innerText])
+      if(/请完成验证|安全验证|账号异常|频繁|上传失败|上传受限|上传上限|已达到上限/.test(active[1]))throw Error("上传异常，请检查页面")
+      if(active[0].includes("上传完成")&&!/等待上传|上传中\.\.\./.test(active[1]))return
+      await S(2100)
+    }
+    throw Error("未完成上传")
+  }
   // CC subtitles: the dialog opens a native file chooser, language defaults to 中文
   if (!(await g.evaluate(() => /已上传【中文】字幕/.test(document.body.innerText)))) {
-    await g.evaluate(() => { const e = [...document.querySelectorAll("button")].find((x) => x.innerText.trim() == "上传字幕" && x.getBoundingClientRect().width > 0); e.setAttribute("data-ats-sb", "1"); e.scrollIntoView({ block: "center" }); });
-    await S(400);
-    { const bx = await (await g.$("[data-ats-sb]")).boundingBox(); await g.mouse.click(bx.x + bx.width / 2, bx.y + bx.height / 2); }
-    await g.waitForFunction(() => [...document.querySelectorAll("*")].some((x) => x.getBoundingClientRect().width > 0 && x.childElementCount <= 2 && x.innerText?.trim() == "上传文件"), { timeout: 10000 });
-    await g.evaluate(() => { const e = [...document.querySelectorAll("*")].filter((x) => x.getBoundingClientRect().width > 0 && x.childElementCount <= 2 && x.innerText?.trim() == "上传文件").pop(); e.setAttribute("data-ats-up", "1"); });
+    await waitUploaded()
+    if(!(await ccOpen())) {
+      await g.evaluate(()=>[...document.querySelectorAll("button")].find(x=>x.innerText.trim()==="上传字幕"&&x.offsetWidth)?.click())
+    }
+    for(let tries=0;tries<18 && !(await ccOpen());tries++)await S(750);
+    await g.evaluate(() => { const e = [...document.querySelectorAll("*")].filter((x) => x.getBoundingClientRect().width > 0 && x.innerText?.trim() == "上传文件").pop(); if(!e)throw Error('未打开上传字幕弹窗');e.setAttribute("data-ats-up", "1"); });
+    await S(1300);
     const ub = await (await g.$("[data-ats-up]")).boundingBox();
-    const [fc] = await Promise.all([g.waitForFileChooser({ timeout: 10000 }), g.mouse.click(ub.x + ub.width / 2, ub.y + ub.height / 2)]);
+    const [fc] = await Promise.all([g.waitForFileChooser({ timeout: 14000 }), g.mouse.click(ub.x + ub.width / 2, ub.y + ub.height / 2)]);
     await fc.accept([`${dir}/${key}.srt`]); await S(2500);
     await clickVis("确认"); await S(1500);
   }
@@ -202,6 +218,31 @@ function bili(md, section) {
   await S(400); await g.click(".ql-editor");
   for (const [i, l] of m.intro.entries()) { if (i) await g.keyboard.press("Enter"); await g.keyboard.type(l); }
 
+  // Recheck after the upload has finished. The platform's suggested metadata may have reset fields.
+  await waitUploaded()
+  const cc='input[placeholder="请选择符合您视频内容的创作声明"]'
+  for(let a=0;a<2;a++){
+    if(await g.evaluate(()=>document.querySelector("[data-ats-claim] li.selected")?.innerText.trim()==="含AI生成内容"))break
+    await g.$eval(cc,x=>{x.scrollIntoView({block:'center'});x.click()});await S(850)
+    await g.evaluate(()=>[...document.querySelectorAll("[data-ats-claim] li")].find(e=>e.innerText.trim()==="含AI生成内容"&&e.offsetWidth)?.click());await S(1050)
+  }
+  if(!(await g.$eval(cc,x=>!!x.closest(".bcc-select").querySelector(".auth-content .option-text-selected")))){
+    if(!await g.$eval(cc,x=>x.closest(".bcc-select").querySelector(".bcc-select-list-wrap")?.getBoundingClientRect()?.height>0)){
+       await g.$eval(cc,x=>{x.scrollIntoView({block:"center"});x.click()});await S(900)
+    }
+    await g.evaluate(()=>{const e=[...document.querySelectorAll('[data-ats-claim] .auth-content *')].find(e=>e.offsetWidth&&e.childElementCount===0&&e.innerText?.trim()==='内容为自制：未经作者允许，禁止转载');e?.click()})
+    await S(650);await g.keyboard.press("Escape");await S(460)
+  }
+  for(const k of m.tags) {
+   if(await g.evaluate(k=>[...document.querySelectorAll(".tag-pre-wrp .label-item-v2-content")].some(e=>e.innerText.trim()===k),k))continue
+   const tgi='input[placeholder="按回车键Enter创建标签"]'
+   await g.$eval(tgi,x=>{x.scrollIntoView({block:"center"});x.focus();x.select()});await S(300)
+   await g.keyboard.press('Backspace');await g.keyboard.type(k);await S(600);await g.keyboard.press('Enter');await S(1100);
+  }
+  if(!await g.$eval(".ql-editor",x=>x.innerText.trim())){
+    await g.$eval(".ql-editor",(x,text)=>{const q=x.closest(".ql-container")?.__quill;if(q)q.setText(text,"user");else{x.focus();document.execCommand("insertText",false,text)}},m.intro.join("\n"))
+    await S(800)
+  }
   const got = await g.evaluate(() => ({
     upload: document.querySelector(".file-list-v2-container, [class*=file-item]")?.innerText.replace(/\n+/g, " "),
     cover: !!document.querySelector(".cover-main .cover-img"),
@@ -218,9 +259,25 @@ function bili(md, section) {
   const want = [...m.tags, ...(m.topic ? [m.topic] : [])].sort().join();
   const ok = got.cover && got.title == m.title && got.claim == "含AI生成内容" && got.ownWork && (got.zone == m.zone || got.zone == m.zone.split(" › ")[0]) && got.tags.slice().sort().join() == want
     && got.srt && got.watermark && !got.recreate && got.intro.replace(/\s+/g, "") == m.intro.join("").replace(/\s+/g, "");
-  console.log(JSON.stringify(got));
-  if (!ok) { console.log("CHECK FAILED, nothing saved; page left open, rerun reuses it"); b.disconnect(); process.exit(1); }
+
+  if (!ok) { console.log("CHECK FAILED, nothing saved; inspect the open page before retrying"); throw Error("Form rejected"); }
   if (when) {
+    await setSlot(g, when);
+    const shown = await g.evaluate(() => [...document.querySelectorAll(".date-picker-date .date-show, .date-picker-timer .date-show")].map((x) => x.innerText.trim()).join(" "));
+    if (shown !== when) throw Error("Time mismatch");
+    console.log(shown == when ? "READY " + key + " " + shown + " (form filled; click 立即投稿 to schedule)" : "TIME MISMATCH " + shown + " want " + when);
+
+    return;
+  }
+  await clickText("存草稿");
+  await S(4000);
+  console.log(g.url().includes("draft") ? "SAVED " + key : "SAVE UNCLEAR " + g.url());
+  await g.close();
+
+}
+
+async function setSlot(g, when) {
+  timestamp(when);
     const [d, hm] = when.split(" "); const [hh, mm] = hm.split(":");
     const el = async (sel) => { const e = await g.$(sel); await e.evaluate((x) => x.scrollIntoView({ block: "center" })); await S(300); const bx = await e.boundingBox(); await g.mouse.click(bx.x + bx.width / 2, bx.y + bx.height / 2); await S(900); };
     if (!(await g.$(".time-container .switch-container-active"))) await el(".time-container .switch-container");
@@ -245,15 +302,7 @@ function bili(md, section) {
       await el(`[data-ats-t="${col}"]`);
     }
     await g.keyboard.press("Escape"); await S(500);
-    const shown = await g.evaluate(() => [...document.querySelectorAll(".date-picker-date .date-show, .date-picker-timer .date-show")].map((x) => x.innerText.trim()).join(" "));
-    if (shown !== when) process.exitCode = 1;
-    console.log(shown == when ? "READY " + key + " " + shown + " (form filled; click 立即投稿 to schedule)" : "TIME MISMATCH " + shown + " want " + when);
-    b.disconnect();
-    return;
-  }
-  await clickText("存草稿");
-  await S(4000);
-  console.log(g.url().includes("draft") ? "SAVED " + key : "SAVE UNCLEAR " + g.url());
-  await g.close();
-  b.disconnect();
-})();
+}
+
+module.exports = { setSlot, parse: bili, fill }
+if (require.main === module) require('./publishing/standalone')(module.exports, "bili")

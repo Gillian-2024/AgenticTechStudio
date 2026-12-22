@@ -1,16 +1,14 @@
 // Fill one 视频号 post and stop before 发表: upload video, 3:4 cover, 描述 + 话题, 短标题, 合集,
 // 视频标注「含AI生成内容」, 定时发表 time. The script never clicks 发表.
-// Runs in a background tab (focus emulation), never brings the window forward.
 //
 // 视频号助手 renders the form inside <wujie-app>'s shadow root on the main page (the iframe it also loads
 // stays hidden), and its controls only react to real mousedown/mouseup at the element's centre.
-// The 合集 title limit is 10 characters, so 视频号 uses "计算机网络入门" (created once from the post page).
+// Choose an existing collection explicitly.
 //
 // Usage: node publish_wxchannels.js <publish.md> <section> <final_dir> <file_key> "YYYY-MM-DD HH:MM"
 const fs = require("fs");
-const puppeteer = require("puppeteer-core");
+const { timestamp, navigateMonth } = require('./schedule');
 const S = (ms) => new Promise((r) => setTimeout(r, ms));
-const COL = process.env.ATS_COLLECTION?.trim() || "程序设计入门";
 const R = "document.querySelector('wujie-app').shadowRoot";
 
 function wx(md, section) {
@@ -24,35 +22,31 @@ function wx(md, section) {
   return { title, desc, topics };
 }
 
-(async () => {
-  const [md, section, dir, key, when] = process.argv.slice(2);
-  const { timestamp, navigateMonth } = require("./schedule");
-  timestamp(when);
-  const m = wx(md, section);
-  const b = await puppeteer.connect({ browserURL: "http://127.0.0.1:9222", defaultViewport: null, protocolTimeout: 90000 });
-  let g, fresh = true;
-  for (const x of await b.pages())
-    if (x.url().includes("channels.weixin.qq.com/platform/post/create") && (await x.evaluate((k) => document.body.dataset.atsKey == k, key).catch(() => false))) { g = x; fresh = false; }
-  if (!g) g = await b.newPage();
+async function fill(g, m, dir, key, when, COL) {
+  if (when !== undefined) timestamp(when);
+  const fresh = true;
   { const c = await g.createCDPSession(); await c.send("Emulation.setFocusEmulationEnabled", { enabled: true }); }
+  await g.bringToFront();
   await g.setViewport({ width: 1440, height: 1500 });
 
-  const ev = (js) => g.evaluate(new Function(`const r = ${R}; return (${js});`));
-  const press = async (js) => {   // scroll into view, then a real mousedown/up at the centre
-    const bx = await ev(`(() => { const e = ${js}; if (!e) return null; e.scrollIntoView({ block: "center" }); const b = e.getBoundingClientRect(); return b.width ? [b.x, b.y, b.width, b.height] : null; })()`);
-    if (!bx) return false;
-    await S(300);
-    const b2 = await ev(`(() => { const e = ${js}; const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height]; })()`);
-    await g.mouse.move(b2[0] + b2[2] / 2, b2[1] + b2[3] / 2); await S(150); await g.mouse.down(); await S(80); await g.mouse.up(); await S(1500);
-    return true;
-  };
+  const { ev, press } = controls(g);
   const input = async (js) => (await g.evaluateHandle(new Function(`const r = ${R}; return (${js}) || null;`))).asElement();
 
   if (fresh) {
-    await g.goto("https://channels.weixin.qq.com/platform/post/create", { waitUntil: "networkidle2" });
-    await g.waitForFunction(new Function(`try { return !!${R}.querySelector("input[type=file]"); } catch (e) { return false; }`), { timeout: 30000 });
-    await (await input(`r.querySelector("input[type=file][accept^=video]")`)).uploadFile(`${dir}/${key}.mp4`);
-    await g.waitForFunction(new Function(`try { const r = ${R}; return !!r.querySelector(".vertical-cover-wrap .edit-btn") && !/上传中|处理中/.test(r.querySelector(".post-edit-wrap")?.innerText || ""); } catch (e) { return false; }`), { timeout: 300000 });
+    await g.goto("https://channels.weixin.qq.com/platform/post/create", { waitUntil: "domcontentloaded",timeout:45000 });
+    await S(2800);
+    if(/扫码登录|请先登录|操作过于频繁|安全验证|账号异常/.test(await g.evaluate(()=>document.body.innerText)))throw Error('login or account warning');
+
+  }
+  if(!await g.evaluate(k=>document.body.dataset.atsKey===k,key)){
+    await g.waitForFunction(new Function(`try { return !!${R}.querySelector("input[type=file]"); } catch (e) { return false; }`), { timeout: 30000,polling:500 });
+    if(!await g.evaluate(k=>document.body.dataset.atsUploading===k,key)){
+      const blank=await ev(`!r.querySelector(".vertical-cover-wrap .edit-btn") && !!r.querySelector("input[type=file][accept^=video]") && !r.querySelector("input[type=file][accept^=video]").files.length && !r.querySelector(".input-editor")?.innerText.trim()`)
+      if(!blank)throw Error('未确认空表，不重复上传')
+      await (await input(`r.querySelector("input[type=file][accept^=video]")`)).uploadFile(`${dir}/${key}.mp4`);
+      await g.evaluate(k=>document.body.dataset.atsUploading=k,key)
+    }
+    await g.waitForFunction(new Function(`try { const r = ${R}; return !!r.querySelector(".vertical-cover-wrap .edit-btn") && !/上传中|处理中/.test(r.querySelector(".post-edit-wrap")?.innerText || ""); } catch (e) { return false; }`), { timeout: 300000,polling:750 });
     await g.evaluate((k) => { document.body.dataset.atsKey = k; }, key);
     await S(3000);
   }
@@ -73,7 +67,7 @@ function wx(md, section) {
   if (!(await ev(`${ED}.innerText.includes(${JSON.stringify(m.desc)})`))) {
     await press(ED);
     await g.keyboard.down("Meta"); await g.keyboard.press("a"); await g.keyboard.up("Meta"); await g.keyboard.press("Backspace");
-    await g.keyboard.type(m.desc + " ");
+    await ev(ED+".focus()"); await g.keyboard.type(m.desc + " ");
     for (const t of m.topics) { await g.keyboard.type("#" + t, { delay: 40 }); await S(800); await g.keyboard.press("Space"); await S(300); }
   }
 
@@ -88,9 +82,41 @@ function wx(md, section) {
   // 合集
   if ((await ev(`r.querySelector(".post-album-display").innerText.trim()`)) != COL) {
     await press(`r.querySelector(".post-album-display-wrap")`);
-    await press(`[...r.querySelectorAll(".post-album-wrap .filter-wrap .name")].find((x) => x.innerText.trim() == "${COL}")`);
+    await S(1300);await press(`[...r.querySelectorAll("li,div,span")].filter((x) => x.offsetWidth&&x.innerText?.trim() == ${JSON.stringify(COL)}).pop()`);
   }
 
+  await setSlot(g, when);
+  const got = await ev(`({
+    title: ${T}.value,
+    desc: r.querySelector(".input-editor").innerText,
+    collection: r.querySelector(".post-album-display").innerText.trim(),
+    mark: r.querySelector(".mark-tag-select .select-display").innerText.trim(),
+    time: r.querySelector("input[placeholder=请选择发表时间]")?.value,
+    cover: !!document.body.dataset.atsCover,
+  })`);
+
+  const ok = got.title == m.title && got.desc.includes(m.desc) && m.topics.every((t) => got.desc.includes("#" + t)) && got.collection == COL && /含AI生成内容/.test(got.mark) && got.time == when && got.cover;
+  if (!ok) throw Error("Form rejected");
+  console.log(ok ? `READY ${key} ${when} (filled; click 发表 to schedule)` : "CHECK FAILED; inspect the open page before retrying");
+
+}
+
+function controls(g) {
+  const ev = (js) => g.evaluate(new Function(`const r = ${R}; return (${js});`));
+  const press = async (js) => {   // scroll into view, then a real mousedown/up at the centre
+    const bx = await ev(`(() => { const e = ${js}; if (!e) return null; e.scrollIntoView({ block: "center" }); const b = e.getBoundingClientRect(); return b.width ? [b.x, b.y, b.width, b.height] : null; })()`);
+    if (!bx) return false;
+    await S(300);
+    const b2 = await ev(`(() => { const e = ${js}; const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height]; })()`);
+    await g.mouse.move(b2[0] + b2[2] / 2, b2[1] + b2[3] / 2); await S(150); await g.mouse.down(); await S(80); await g.mouse.up(); await S(1500);
+    return true;
+  };
+  return { ev, press };
+}
+
+async function setSlot(g, when) {
+  timestamp(when);
+  const { ev, press } = controls(g);
   // 视频标注
   if (!/含AI生成内容/.test(await ev(`r.querySelector(".mark-tag-select .select-display").innerText`))) {
     await press(`r.querySelector(".mark-tag-select")`);
@@ -116,18 +142,7 @@ function wx(md, section) {
     await press(`[...${DD}.querySelectorAll(".weui-desktop-picker__time__minute li")].find((x) => x.innerText.trim() == "${mm}")`);
   }
   await g.mouse.click(1350, 200); await S(600);
+}
 
-  const got = await ev(`({
-    title: ${T}.value,
-    desc: r.querySelector(".input-editor").innerText,
-    collection: r.querySelector(".post-album-display").innerText.trim(),
-    mark: r.querySelector(".mark-tag-select .select-display").innerText.trim(),
-    time: ${TI}?.value,
-    cover: !!document.body.dataset.atsCover,
-  })`);
-  console.log(JSON.stringify(got));
-  const ok = got.title == m.title && got.desc.includes(m.desc) && m.topics.every((t) => got.desc.includes("#" + t)) && got.collection == COL && /含AI生成内容/.test(got.mark) && got.time == when && got.cover;
-  if (!ok) process.exitCode = 1;
-  console.log(ok ? `READY ${key} ${when} (filled; click 发表 to schedule)` : "CHECK FAILED; page left open, rerun reuses it");
-  b.disconnect();
-})();
+module.exports = { setSlot, parse: wx, fill }
+if (require.main === module) require('./publishing/standalone')(module.exports, "wx")
