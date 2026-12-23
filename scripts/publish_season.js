@@ -74,7 +74,8 @@ async function tick(input, ledger, live, factory, sleep=wait) {
   return results
 }
 
-async function main([file, mode='--plan', token]){
+async function main([file, mode='--plan', token,...rest]){
+  if(mode==='--audit-receipts')return require('./publishing/receipts').audit(file,token,...rest)
   assert(file && ['--plan','--audit','--apply','--watch'].includes(mode),
     'Usage: node scripts/publish_season.js season.json [--plan | --audit | --apply SHA256 | --watch SHA256]')
   const input=load(file)

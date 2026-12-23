@@ -32,7 +32,7 @@ function normalize(raw,jobs,job,prior) {
   const status=/未通过|发布失败|已拒绝|审核中|转码中|处理中/.test(text)?'review':
     /定时发布|将于/.test(text)?'scheduled':
     /已发布|修改描述和封面|发布于/.test(text)?'published':
-    !match && readTime(text)?'review':null
+    !match && (readTime(text)||/\d{4}年\d{2}月\d{2}日\s+\d{2}:\d{2}:\d{2}/.test(text))?'review':null
   assert(status && title,'incomplete list entry')
   if (!match && /…|\.\.\./.test(title)) {
     const prefix=title.split(/…|\.\.\./)[0]
@@ -70,34 +70,80 @@ function visibleRows(selector, account, nameSelector) {
   return {rows,text,accountOK}
 }
 
+// Some dashboards show the account only on the signed-in home page.
+async function verifyHome(page,k,account) {
+  const home={
+    wx:['https://channels.weixin.qq.com/platform','.finder-info .finder-nickname'],
+    dy:['https://creator.douyin.com/creator-micro/home','[class*="home-micro-"] [class^="header-"] > [class^="left-"] > [class^="name-"]'],
+    bili:['https://account.bilibili.com/account/home','.home-top-msg-name']
+  }[k]
+  if(!home)return false
+  const tab=await page.browserContext().newPage()
+  try {
+    await tab.goto(home[0],{waitUntil:'domcontentloaded'})
+    for(let i=0;i<12;i++){
+      await wait(650)
+      assert(new URL(tab.url()).origin===new URL(home[0]).origin,'unexpected account site')
+      const {names,text}=await tab.evaluate(sel=>({
+        names:[...document.querySelectorAll(sel)].filter(x=>x.offsetWidth).map(x=>x.innerText.trim()),
+        text:document.body.innerText
+      }),home[1])
+      assert(!warning.test(text),'account verification')
+      if(names.length){
+        assert(names.length===1 && names[0]===account,'account mismatch')
+        return true
+      }
+    }
+    throw Error('account unavailable')
+  } finally {await tab.close();await page.bringToFront()}
+}
+
+// Douyin appends cards to one continuous list. Two historical uploads may
+// have the same title and minute. Keep both, never deduplicate target works.
+function indexHistory(rows,now) {
+  const counts=new Map()
+  for(const row of rows){
+    if(!row.id.startsWith('title-') || row.key!=='other-'+row.id.slice(6) ||
+       !row.slot || row.slot>=now || row.status==='scheduled')continue
+    const index=counts.get(row.id)||0
+    counts.set(row.id,index+1)
+    if(index)row.id+=':history:'+index
+  }
+}
+
 async function inspect(page,k,profile,job,jobs,prior,locate=false) {
   const [url,selector,totalPattern]=portals[k]
-  const nameSelector=profile.nameSelector||'.name,.user-name,.nickname,[class*="userName"],[class*="account-name"],[class*="user-name"],[class*="nickname"],header span,.account-info span,.cc-header-v2__user-name'
+  const nameSelector=profile.nameSelector||(k==='xhs'?'.user-info .name-box':':not(*)')
   const scan=()=>page.evaluate(visibleRows,profile.rowSelector||selector,job.account,nameSelector)
   const seen=new Map()
-  let total, identity=false
+  await page.bringToFront()
+  let total, identity=false, stalled=0
   for(let pass=0;pass<100;pass++){
     await wait(900)
     assert(new URL(page.url()).origin===new URL(url).origin,'unexpected site')
+    if(k==='wx' && new URL(page.url()).pathname==='/login.html'){
+      assert(pass<10,'login required')
+      continue
+    }
     const data=await scan()
     assert(!warning.test(data.text),'account verification')
-    if(!identity && !data.accountOK) {
-      const avatar=profile.avatar||({wx:'img.avatar',bili:'.cc-header-v2__avatar',dy:'[class*=avatar-wrapper]',xhs:'header img'})[k]
-      if(await page.$(avatar)) {
-        await page.hover(avatar); await wait(800)
-        identity=(await scan()).accountOK
-        await page.mouse.move(10,150)
-      }
-    }
+    if(!identity && !data.accountOK && data.rows.length && !profile.nameSelector)
+      identity=await verifyHome(page,k,job.account)
     identity ||= data.accountOK
     const count=data.text.match(totalPattern)?.[1]
     if(count===undefined || !identity) {
-      assert(pass<10,'account or total unverified')
+      assert(pass<15,'account or total unverified')
       continue
     }
     total ??= Number(count)
     assert(total===Number(count),'list changed during scan')
+    const before=seen.size
     const rows=data.rows.map(r=>normalize(r,jobs,job,prior))
+    if(k==='dy'){
+      // Require the final snapshot itself to contain the entire list.
+      seen.clear()
+      indexHistory(rows,nowCN())
+    }
     if(locate && rows.some(r=>r.key===job.key))return {rows}
     assert(new Set(rows.map(r=>r.id)).size===rows.length,'ambiguous duplicate rows')
     for(const row of rows) {
@@ -119,6 +165,9 @@ async function inspect(page,k,profile,job,jobs,prior,locate=false) {
     }
     assert(seen.size<total,'list larger than counter')
     if(!rows.length) { assert(pass<12,"empty list");continue }
+    stalled=seen.size===before?stalled+1:0
+    assert(stalled<4,'pagination stalled')
+    if(stalled && k==='bili'){await wait(1000);continue}
     const moved=await page.evaluate(selector=>{
       const root=document.querySelector('wujie-app')?.shadowRoot||document
       const next=[...root.querySelectorAll('button,a,li,span')].reverse().find(x=>x.offsetWidth&&x.innerText.trim()==='下一页'&&!x.disabled&&!/disabled/.test(x.className))
@@ -127,11 +176,16 @@ async function inspect(page,k,profile,job,jobs,prior,locate=false) {
       last?.scrollIntoView({block:'end'})
       const container=last?.closest('.content')
       if(container)container.scrollTop=container.scrollHeight
-      return !!last
+      const rect=last?.getBoundingClientRect()
+      return rect && [rect.left+rect.width/2,Math.max(1,Math.min(innerHeight-10,rect.bottom-20))]
     },profile.rowSelector||selector)
     assert(moved,'missing page')
-    await wait(900)
+    if(k==='dy' && Array.isArray(moved)){
+      await page.mouse.move(...moved)
+      await page.mouse.wheel({deltaY:1900})
+    }
+    await wait(1200)
   }
   throw Error('partial list, stopped')
 }
-module.exports={portals,wait,warning,readTime,normalize,visibleRows,inspect}
+module.exports={indexHistory,portals,wait,warning,readTime,normalize,visibleRows,inspect}

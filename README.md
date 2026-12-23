@@ -2,7 +2,7 @@
 
 用多个 AI Agent 分工协作，把计算机知识做成面向小白、有趣且讲得对的科普短视频。从排课、写剧本、核对事实到动画成片，每一步都由 Agent 完成，人只在三个节点审核。整个流水线和每次踩的坑都公开在这个仓库里。
 
-**12-22 更新｜四平台整季发布已接入统一入口。第三季 72 个档期中，50 个预约已核对，11 个有定时记录待复核，11 个待开放。** [查看全季安排](curriculum/s03-data-representation/outline.md) · [运行排期演练](docs/scheduling.md) · [查看导演与视听复审流程](docs/directing.md)
+**12-23 更新｜新版执行器已独立只读核对第三季 61/61 条已有预约。全季 72 个档期，另有 11 个待补排。** [查看全季安排](curriculum/s03-data-representation/outline.md) · [运行排期演练](docs/scheduling.md) · [查看导演与视听复审流程](docs/directing.md)
 
 **样片 01：插入排序**（48 秒）
 
@@ -35,9 +35,9 @@
 
 ### 四平台预约进度
 
-12 月 22 日的本地回执中，视频号 18 条、B 站 15 条、抖音 14 条、小红书 14 条时间匹配。其中小红书 11 条同时显示审核中，保留原稿待复核。实际上线另查。
+12 月 23 日通过[只读核验](docs/scheduling.md#只读核对历史预约)扫描四个平台共 171 张作品卡片。视频号 18 条、B 站 15 条、抖音 14 条、小红书 14 条均与已有预约时间一致。此前小红书待复核的 11 条均显示定时发布。实际上线另查。
 
-下一季复制[计划模板](docs/season.example.json)，按[操作指南](docs/scheduling.md)准备素材。用[整季入口](scripts/publish_season.js)离线预览、只读查重，再按批准的计划提交或等窗口补排。新入口已做本地回放和模拟页面测试，尚未接管在途发布。
+下一季复制[计划模板](docs/season.example.json)，按[操作指南](docs/scheduling.md)准备素材。用[整季入口](scripts/publish_season.js)离线预览、只读查重，再按批准的计划提交或等窗口补排。已实测线上只读核验，新版提交和改期未接管在途任务。
 
 ## 怎么做的
 
@@ -173,6 +173,7 @@ flowchart TB
 | 12-20 | 更新第二季制作进度。第三季加入独立问题卡、复验步骤和发布后复盘，按首批反馈调整后续集数。 |
 | 12-21 | 第三季 18 集审片完成，进入四平台排期。[制作流水线](.claude/workflows/season-animate.js) 接入动画、表演和声音导演，新增[角色动作库](assets/characters/bit/README.md)、[导演表检查](scripts/director_check.py)和[成片抽帧复审](scripts/frame_audit.js)。 |
 | 12-22 | [四平台排期](docs/scheduling.md)接入整季计划、首日双更、日更改期、跨年选月和窗口补排。加入原稿识别、提交前持久锁、断点核验与异常暂停，补充[回执测试](tests/test_publishing.js)和[日历测试](tests/test_publish_calendar.js)。 |
+| 12-23 | [整季执行器](scripts/publish_season.js)支持直接核验旧回执，修复账号识别、滚动加载、分页及双时间字段识别，保留历史同名卡片并拦截目标歧义。[测试](tests/test_receipts.js) |
 
 ## 想自己做一遍，可以怎么做
 
